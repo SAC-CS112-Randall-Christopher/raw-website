@@ -142,6 +142,12 @@ export const pages: PageContent[] = [
             "linkLabel": "Explore field-service workflows"
           },
           {
+            "title": "Get the approved quote to dispatch",
+            "text": "Test one accepted revision, service location and scope before connecting estimating and scheduling.",
+            "href": "/insights/quote-to-job-handoff-checklist",
+            "linkLabel": "Read the quote-to-job handoff checklist"
+          },
+          {
             "title": "Keep a useful system in place",
             "text": "A Python script, SQL report, spreadsheet improvement or API connection may solve the problem without replacing core software. We review exports, permissions and vendor access first.",
             "href": "/workflow-automation-examples",
