@@ -80,3 +80,21 @@ test("offline inspection guide has verified entry points and bounded synthetic r
   for (const link of ["/gis-and-field-operations", "/gis-modernization", "/insights/ai-integration-readiness-checklist", "https://doc.arcgis.com/en/field-maps/11.4/prepare-maps/prepare-maps-for-download.htm", "https://doc.esri.com/en/arcgis-survey123/latest/capture/field-app/submitsurveyresults.html"]) assert.ok(html.includes(`href="${link}"`));
   for (const link of ["/insights", "/gis-and-field-operations"]) assert.ok((await render(link)).includes(`href="${path}"`));
 });
+
+test("quote-to-job guide preserves accepted scope and is discoverable from the buyer journey", async () => {
+  const route = "/insights/quote-to-job-handoff-checklist";
+  const html = await render(route);
+  const article = schemas(html).find(node => node["@type"] === "Article");
+  const sitemap = await render("/sitemap.xml");
+  assert.equal(article.mainEntityOfPage, `https://randallautomationworks.com${route}`);
+  assert.ok(html.includes(`rel="canonical" href="https://randallautomationworks.com${route}"`));
+  assert.doesNotMatch(html, /noindex/);
+  assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1);
+  assert.match(html, /Fictional example/);
+  assert.match(html, /no second job/);
+  assert.match(html, /no silent overwrite/i);
+  assert.ok(html.includes('href="/contact?service=automation&amp;from=small-business"'));
+  assert.ok((await render("/insights")).includes(`href="${route}"`));
+  assert.ok((await render("/small-businesses")).includes(`href="${route}"`));
+  assert.ok(sitemap.includes(`https://randallautomationworks.com${route}</loc>`));
+});
