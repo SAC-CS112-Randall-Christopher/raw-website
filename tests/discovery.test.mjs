@@ -98,3 +98,80 @@ test("quote-to-job guide preserves accepted scope and is discoverable from the b
   assert.ok((await render("/small-businesses")).includes(`href="${route}"`));
   assert.ok(sitemap.includes(`https://randallautomationworks.com${route}</loc>`));
 });
+
+test("service pages connect visible offers and answers to the same business identity", async () => {
+  const homeNodes = schemas(await render("/"));
+  const business = homeNodes.find(node => node["@type"] === "Organization");
+  for (const slug of ["it-services", "ai-services", "cloud-backups", "business-software"]) {
+    const url = `https://randallautomationworks.com/${slug}`;
+    const html = await render(`/${slug}`);
+    const nodes = schemas(html);
+    const service = nodes.find(node => node["@type"] === "Service");
+    const page = nodes.find(node => node["@type"] === "WebPage");
+    const faq = nodes.find(node => node["@type"] === "FAQPage");
+    const offer = business.hasOfferCatalog.itemListElement.find(item => item.itemOffered.url === url)?.itemOffered;
+    assert.equal(service["@id"], offer["@id"], slug);
+    assert.equal(service.provider["@id"], business["@id"], slug);
+    assert.equal(service.name, offer.name, slug);
+    assert.equal(service.mainEntityOfPage["@id"], page["@id"], slug);
+    assert.equal(page.mainEntity["@id"], service["@id"], slug);
+    assert.equal(page.isPartOf["@id"], "https://randallautomationworks.com/#website", slug);
+    assert.ok(text(html).includes(text(service.description)), `${slug}: visible service description`);
+    assert.ok(text(html).includes(text(service.name)), `${slug}: visible service name`);
+    assert.ok(faq.mainEntity.length >= 3, `${slug}: useful service answers`);
+    assert.equal(page.hasPart["@id"], faq["@id"], slug);
+    assert.ok(html.includes('id="faq"'), `${slug}: linked visible FAQ section`);
+    for (const question of faq.mainEntity) {
+      assert.ok(text(html).includes(text(question.name)), question.name);
+      assert.ok(text(html).includes(text(question.acceptedAnswer.text)), question.name);
+    }
+    assert.equal(service.offers, undefined, "No invented price or offer terms");
+    assert.equal(service.aggregateRating, undefined, "No invented ratings");
+  }
+});
+
+test("general answers, about page and contact page have accurate page identities", async () => {
+  const html = await render("/frequently-asked-questions");
+  const faq = schemas(html).find(node => node["@type"] === "FAQPage");
+  assert.ok(faq.mainEntity.length >= 8);
+  for (const question of faq.mainEntity) {
+    assert.ok(text(html).includes(text(question.name)), question.name);
+    assert.ok(text(html).includes(text(question.acceptedAnswer.text)), question.name);
+  }
+  const about = schemas(await render("/about")).find(node => node["@type"] === "AboutPage");
+  assert.equal(about.about["@id"], "https://randallautomationworks.com/about#chris-randall");
+  const contactHtml = await render("/contact?service=it&from=review");
+  const contact = schemas(contactHtml).find(node => node["@type"] === "ContactPage");
+  assert.equal(contact.url, "https://randallautomationworks.com/contact");
+  assert.ok(contactHtml.includes('rel="canonical" href="https://randallautomationworks.com/contact"'));
+});
+
+test("company identity links are visible and do not introduce unverified business details", async () => {
+  const html = await render("/");
+  const business = schemas(html).find(node => node["@type"] === "Organization");
+  assert.equal(business.alternateName, "RAW");
+  assert.deepEqual(business.areaServed, ["Montrose", "Grand Junction", "Western Colorado"]);
+  assert.equal(business.sameAs.length, 3);
+  for (const url of business.sameAs) assert.ok(html.includes(`href="${url.replaceAll("&", "&amp;")}"`), url);
+  assert.ok(business.sameAs.includes("https://www.linkedin.com/company/randall-automation-works/"));
+  assert.ok(business.sameAs.includes("https://www.facebook.com/profile.php?id=61596442131168"));
+  assert.ok(business.sameAs.includes("https://x.com/RandallAutoRAW"));
+  for (const field of ["address", "openingHours", "openingHoursSpecification", "aggregateRating", "review", "taxID"]) assert.equal(business[field], undefined, field);
+});
+
+test("public discovery permits useful previews while review-only demos remain noindex", async () => {
+  for (const path of ["/", "/it-services", "/ai-services", "/cloud-backups", "/business-software", "/frequently-asked-questions"]) {
+    const html = await render(path);
+    const robots = html.match(/<meta name="robots" content="([^"]+)"/)?.[1];
+    assert.match(robots, /max-image-preview:large/, path);
+    assert.match(robots, /max-snippet:-1/, path);
+    assert.doesNotMatch(robots, /noindex|nosnippet/, path);
+  }
+  const demo = await render("/demo-portal");
+  assert.match(demo, /<meta name="robots" content="noindex, follow"/);
+  const robots = await render("/robots.txt");
+  assert.match(robots, /User-Agent: \*/i);
+  assert.match(robots, /Allow: \//i);
+  assert.match(robots, /Disallow: \/admin\//i);
+  assert.doesNotMatch(robots, /OAI-SearchBot|GPTBot|Google-Extended/);
+});

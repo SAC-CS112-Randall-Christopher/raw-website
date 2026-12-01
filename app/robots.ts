@@ -1,10 +1,12 @@
 import type { MetadataRoute } from "next";
+import { siteUrl } from "../lib/discovery";
 
 export default function robots(): MetadataRoute.Robots {
-  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://randallautomationworks.com";
   return {
+    // The wildcard includes search crawlers such as Googlebot, Bingbot and
+    // OAI-SearchBot. Do not add bot-specific groups that lose this exclusion.
     rules: { userAgent: "*", allow: "/", disallow: ["/admin/"] },
-    sitemap: `${base}/sitemap.xml`,
-    host: base,
+    sitemap: `${siteUrl}/sitemap.xml`,
+    host: siteUrl,
   };
 }

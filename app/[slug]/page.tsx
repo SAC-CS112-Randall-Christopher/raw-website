@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ContactForm } from "../../components/contact-form";
 import { PageHeroVisual } from "../../components/page-hero-visual";
+import { primaryServices as servicePages, publicSearchRobots, serializeStructuredData, serviceArea, siteUrl } from "../../lib/discovery";
 import { pageBySlug, pages } from "../page-content";
 
 const contactEmail = "chris@randallautomationworks.com";
@@ -10,18 +11,11 @@ const contactEmailLink = `mailto:${contactEmail}`;
 const contactPhone = "(970) 787-2161";
 const contactPhoneLink = "tel:+19707872161";
 const bookingLink = "https://calendar.app.google/Qwnjw6tS5TdDo5Hh7";
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://randallautomationworks.com";
 const aiSystemPages = [
   { href: "/ai-services", label: "AI setup & training" },
   { href: "/responsible-ai-and-security", label: "AI setup overview" },
   { href: "/local-ai-deployments", label: "Local AI setup" },
   { href: "/hosted-ai-deployments", label: "Hosted & managed AI" },
-];
-const servicePages = [
-  { href: "/it-services", label: "IT Setup & Support", contact: "it" },
-  { href: "/ai-services", label: "AI Setup & Training", contact: "ai" },
-  { href: "/cloud-backups", label: "Cloud & Backups", contact: "cloud" },
-  { href: "/business-software", label: "Business Software", contact: "software" },
 ];
 
 export function generateStaticParams() {
@@ -36,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: { absolute: page.metaTitle },
     description: page.metaDescription,
     alternates: { canonical: `/${page.slug}` },
-    robots: page.indexable === false ? { index: false, follow: true } : { index: true, follow: true },
+    robots: page.indexable === false ? { index: false, follow: true } : publicSearchRobots,
     openGraph: {
       type: "website",
       locale: "en_US",
@@ -64,10 +58,13 @@ export default async function InteriorPage({ params }: { params: Promise<{ slug:
   const servicePage = servicePages.find((item) => item.href === `/${slug}`);
   const contactHref = servicePage ? `/contact?service=${servicePage.contact}` : "/contact";
   const isCorePage = Boolean(servicePage) || ["services", "small-businesses", "workflow-automation-examples", "about", "contact", "how-engagements-work", "frequently-asked-questions"].includes(slug);
+  const pageUrl = `${siteUrl}/${page.slug}`;
+  const hasFaqs = Boolean(page.faqs?.length);
 
   const breadcrumbData = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    "@id": `${pageUrl}#breadcrumb`,
     itemListElement: isAiSystemChild
       ? [
           { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
@@ -80,12 +77,57 @@ export default async function InteriorPage({ params }: { params: Promise<{ slug:
         ],
   };
 
+  const pageData = {
+    "@context": "https://schema.org",
+    "@type": slug === "about" ? "AboutPage" : slug === "contact" ? "ContactPage" : "WebPage",
+    "@id": `${pageUrl}#webpage`,
+    url: pageUrl,
+    name: page.metaTitle,
+    description: page.lead,
+    inLanguage: "en-US",
+    isPartOf: { "@id": `${siteUrl}/#website` },
+    publisher: { "@id": `${siteUrl}/#business` },
+    breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
+    about: { "@id": slug === "about" ? `${siteUrl}/about#chris-randall` : `${siteUrl}/#business` },
+    ...(servicePage ? { mainEntity: { "@id": `${pageUrl}#service` } } : {}),
+    ...(hasFaqs ? { hasPart: { "@id": `${pageUrl}#faq` } } : {}),
+  };
+  const serviceData = servicePage && {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": `${pageUrl}#service`,
+    name: servicePage.label,
+    serviceType: servicePage.label,
+    url: pageUrl,
+    description: page.lead,
+    provider: { "@id": `${siteUrl}/#business` },
+    areaServed: serviceArea,
+    mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
+  };
+  // The same entries are rendered below. This describes visible answers; it is
+  // not a promise of a search feature or placement in an AI-generated answer.
+  const faqData = hasFaqs && {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "@id": `${pageUrl}#faq`,
+    url: `${pageUrl}#faq`,
+    isPartOf: { "@id": `${pageUrl}#webpage` },
+    mainEntity: page.faqs!.map(({ question, answer }) => ({
+      "@type": "Question",
+      name: question,
+      acceptedAnswer: { "@type": "Answer", text: answer },
+    })),
+  };
+
   return (
     <main id="main-content">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbData) }}
+        dangerouslySetInnerHTML={{ __html: serializeStructuredData(breadcrumbData) }}
       />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeStructuredData(pageData) }} />
+      {serviceData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeStructuredData(serviceData) }} />}
+      {faqData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeStructuredData(faqData) }} />}
       <section className="page-hero">
         <div className="shell page-hero-inner">
           <div><p className="eyebrow">{page.eyebrow}</p><h1>{page.title}</h1></div>
@@ -151,6 +193,12 @@ export default async function InteriorPage({ params }: { params: Promise<{ slug:
                     {section.callout && <aside className="content-callout"><h3>{section.callout.title}</h3><p>{section.callout.text}</p></aside>}
                   </section>
                 ))}
+                {hasFaqs && <section className="content-section" id="faq" aria-labelledby="faq-heading">
+                  <h2 id="faq-heading">Common questions</h2>
+                  <div className="plain-card-grid">
+                    {page.faqs!.map(({ question, answer }) => <article className="plain-card" key={question}><h3>{question}</h3><p>{answer}</p></article>)}
+                  </div>
+                </section>}
               </div>
             </div>
           )}

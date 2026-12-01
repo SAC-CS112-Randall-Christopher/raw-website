@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { bookingLink } from "../components/site-shell";
+import { HomeHeroPreload } from "../components/home-hero-preload";
+import { publicSearchRobots } from "../lib/discovery";
 
 const description = "AI and IT services for small businesses in Montrose and Western Colorado. Computer and Wi-Fi support, business email, backups, AI training and business software.";
 
@@ -8,7 +10,7 @@ export const metadata: Metadata = {
   title: { absolute: "AI & IT Services in Montrose, CO | Randall Automation Works" },
   description,
   alternates: { canonical: "/" },
-  robots: { index: true, follow: true },
+  robots: publicSearchRobots,
   openGraph: {
     type: "website", locale: "en_US", siteName: "Randall Automation Works", url: "/",
     title: "AI & IT Services for Small Businesses | RAW",
@@ -58,6 +60,7 @@ function ServiceIcon({ kind }: { kind: string }) {
 export default function Home() {
   return (
     <main id="main-content">
+      <HomeHeroPreload />
       <section className="raw-hero" aria-labelledby="home-title">
         <div className="shell raw-hero-copy">
           <p className="eyebrow">Montrose · Western Colorado</p>
