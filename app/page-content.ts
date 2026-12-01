@@ -1,6 +1,7 @@
 export type InfoCard = { title: string; text: string; label?: string; details?: string[]; href?: string; linkLabel?: string };
 export type ContentSection = { heading: string; intro?: string; bullets?: string[]; cards?: InfoCard[]; callout?: { title: string; text: string } };
-export type PageContent = { slug: string; navLabel: string; metaTitle: string; eyebrow: string; title: string; lead: string; metaDescription: string; aside: string; sections: ContentSection[]; indexable?: boolean };
+export type PageFaq = { question: string; answer: string };
+export type PageContent = { slug: string; navLabel: string; metaTitle: string; eyebrow: string; title: string; lead: string; metaDescription: string; aside: string; sections: ContentSection[]; faqs?: PageFaq[]; indexable?: boolean };
 
 export const pages: PageContent[] = [
   {
@@ -128,6 +129,24 @@ export const pages: PageContent[] = [
     "lead": "Help with computers, printers, Wi-Fi, business email and the software your staff depends on. Work directly with Chris Randall in Montrose to plan a setup or troubleshoot a problem.",
     "metaDescription": "Computer, printer, Wi-Fi and business email help for small businesses in Montrose and Western Colorado. Microsoft 365 and Google Workspace setup and support.",
     "aside": "Tell us what is not working, which devices or applications are involved and when you need help. Appointment timing is confirmed before work begins.",
+    "faqs": [
+      {
+        "question": "Can you help with Microsoft 365 or Google Workspace?",
+        "answer": "Yes. RAW can configure business email, calendars, shared files and staff accounts in Microsoft 365 or Google Workspace. We review account ownership, permissions, subscription costs and any migration work before making changes."
+      },
+      {
+        "question": "Can you visit our business in Montrose or Grand Junction?",
+        "answer": "RAW is based in Montrose and serves businesses in Grand Junction and other Western Colorado communities. We review the problem and location to arrange remote or on-site help. Appointment availability, travel and costs are confirmed before work begins."
+      },
+      {
+        "question": "Can I book a single IT appointment?",
+        "answer": "Yes. You can arrange one-time help for a defined setup or troubleshooting task. Describe the equipment and problem so Chris can agree on the work, timing and price with you. A larger repair, replacement or project is discussed separately."
+      },
+      {
+        "question": "What does an ongoing IT support plan cover?",
+        "answer": "The plan names the devices, accounts or applications covered, routine maintenance, support hours, response expectations and costs. Coverage is agreed for your setup before service begins, including which hardware, licenses or provider charges are separate."
+      }
+    ],
     "sections": [
       {
         "heading": "Help with the tools you use every day",
@@ -192,6 +211,20 @@ export const pages: PageContent[] = [
     "lead": "Choose AI tools that fit your business, set them up and learn how to use them with confidence. RAW helps Western Colorado teams with everyday AI, document work and assistants using approved information.",
     "metaDescription": "Practical AI setup and employee training in Montrose and Western Colorado. Business tools, document help and assistants with clear access and review steps.",
     "aside": "Bring a task you would like help with: a draft, a document, a recurring report or questions your team answers repeatedly.",
+    "faqs": [
+      {
+        "question": "Can you train employees who are new to AI?",
+        "answer": "Yes. Training can start with choosing a useful task, asking clear questions and checking the result against source information. We use approved examples from your team's work and agree on which tools and information employees may use."
+      },
+      {
+        "question": "Do I need new computers or a custom AI assistant?",
+        "answer": "We start by reviewing your existing tools and equipment. The recommendation depends on your task, information and budget. A custom assistant or local AI setup is considered when it serves a defined need, with hardware, subscriptions and maintenance reviewed before you commit."
+      },
+      {
+        "question": "What should I bring to an AI consultation?",
+        "answer": "Bring a description of one task, the tools you use and what a useful result would look like. Start with a general description through the contact form. Chris will agree with you on how to review any business documents or account access needed for the work."
+      }
+    ],
     "sections": [
       {
         "heading": "Practical help at your starting point",
@@ -280,6 +313,20 @@ export const pages: PageContent[] = [
     "lead": "Move files or applications, organize staff access and put backups in place with recovery checks. RAW helps small businesses in Montrose and Western Colorado understand what is covered and who looks after it.",
     "metaDescription": "Cloud migration, shared-file access, business backups, recovery checks and account setup for small businesses in Montrose and Western Colorado.",
     "aside": "Start with where your files and applications live today, who needs access and which information would be hardest to replace.",
+    "faqs": [
+      {
+        "question": "How do you check whether a backup can be restored?",
+        "answer": "We agree on a recovery check, such as restoring sample files or testing an application recovery process. The result records what was restored, what was not covered and the steps needed to repeat it. Backup frequency, retention and responsibility for failed backups are part of the plan."
+      },
+      {
+        "question": "How is a cloud migration planned around business hours?",
+        "answer": "We review which files, applications and people are affected, then agree on timing, access and checks after the move. The plan identifies any expected interruption and how to return to the previous setup if needed. Staff confirm that the agreed work can be completed in the new system."
+      },
+      {
+        "question": "Can RAW host and maintain a business application?",
+        "answer": "For an application RAW installs or agrees to manage, support can include hosting configuration, updates, backup checks and troubleshooting. The agreement identifies the provider charges, routine work, support hours and response expectations before service begins."
+      }
+    ],
     "sections": [
       {
         "heading": "Organize the systems behind your work",
@@ -345,6 +392,20 @@ export const pages: PageContent[] = [
     "lead": "Set up an application, improve a report, connect existing tools or build something specific. RAW helps Western Colorado businesses bring useful information to the people who need it.",
     "metaDescription": "Business software setup, integrations, reporting, custom tools and GIS support in Montrose and Western Colorado. Practical help with existing or new systems.",
     "aside": "Bring the application or spreadsheet you use today and an example of what you need it to do. We will review the options and costs with you.",
+    "faqs": [
+      {
+        "question": "Can you connect the software we already use?",
+        "answer": "RAW starts with your existing applications, spreadsheets and records. We check the available connections, exports, permissions and provider costs before recommending an integration. The proposed work identifies the information to transfer and how missing records, duplicates or failures will be handled."
+      },
+      {
+        "question": "When does a custom business tool make sense?",
+        "answer": "A custom tool is worth considering when a specific need remains after reviewing the features and configuration of your current software. We define the result, compare the setup and ongoing costs, and agree on ownership, hosting and maintenance before building."
+      },
+      {
+        "question": "What happens when a software project is handed over?",
+        "answer": "We test the agreed workflow with representative examples and the people who will use it. The handoff includes useful instructions and the ownership, account access, licenses and ongoing responsibilities specified in the project agreement. Any follow-up work is identified with you."
+      }
+    ],
     "sections": [
       {
         "heading": "Useful improvements to everyday work",
@@ -1047,56 +1108,57 @@ export const pages: PageContent[] = [
     "lead": "What RAW can help with, how work is arranged and what to expect from AI, software and ongoing support.",
     "metaDescription": "Answers about small-business IT help, AI setup and training, appointments, pricing, software ownership and ongoing support from RAW in Western Colorado.",
     "aside": "Have a question about your own setup? Send Chris a short description and we will discuss the right next step.",
-    "sections": [
+    "faqs": [
       {
-        "heading": "Can you help with ordinary computer, printer or Wi-Fi problems?",
-        "intro": "Yes. IT Setup & Support includes computer and printer setup, connection troubleshooting, business email, Microsoft 365 and Google Workspace. Describe the issue and equipment so we can agree on the work and appointment timing."
+        "question": "Can you help with ordinary computer, printer or Wi-Fi problems?",
+        "answer": "Yes. IT Setup & Support includes computer and printer setup, connection troubleshooting, business email, Microsoft 365 and Google Workspace. Describe the issue and equipment so we can agree on the work and appointment timing."
       },
       {
-        "heading": "Do you offer on-site and remote help?",
-        "intro": "We discuss the location, access and type of work to choose a remote or on-site appointment. RAW is based in Montrose and serves Western Colorado. Availability, travel and scheduling are confirmed before work begins."
+        "question": "Do you offer on-site and remote help?",
+        "answer": "We discuss the location, access and type of work to choose a remote or on-site appointment. RAW is based in Montrose and serves Grand Junction and other Western Colorado communities. Availability, travel and scheduling are confirmed before work begins."
       },
       {
-        "heading": "Do we need to know which AI tool or service to choose?",
-        "intro": "No. Bring a task you want help with and the tools you use today. We can review suitable options, costs and setup needs, then teach your team how to use and check the results."
+        "question": "Do we need to know which AI tool or service to choose?",
+        "answer": "No. Bring a task you want help with and the tools you use today. We can review suitable options, costs and setup needs, then teach your team how to use and check the results."
       },
       {
-        "heading": "Is our business too small?",
-        "intro": "RAW works with small businesses, including owner-operated businesses and small teams. The starting point is a useful problem to solve and a scope that fits your needs."
+        "question": "Is our business too small?",
+        "answer": "RAW works with small businesses, including owner-operated businesses and small teams. The starting point is a useful problem to solve and a scope that fits your needs."
       },
       {
-        "heading": "Do we need to replace our software or use Connected Frontiers?",
-        "intro": "No. We first review your existing applications, spreadsheets and shared files. Connected Frontiers is a product option when it fits your requirements. You can hire RAW for IT help, AI training or a software project on its own."
+        "question": "Do we need to replace our software or use Connected Frontiers?",
+        "answer": "No. We first review your existing applications, spreadsheets and shared files. Connected Frontiers is a product option when it fits your requirements. You can hire RAW for IT help, AI training or a software project on its own."
       },
       {
-        "heading": "How is work priced?",
-        "intro": "We agree on the scope, price and timing before starting. Work may be arranged as a service appointment, a defined project or an ongoing support plan. Hardware, software subscriptions, AI usage and other provider costs are identified separately. More complex work may begin with a separately priced assessment."
+        "question": "How is work priced?",
+        "answer": "We agree on the scope, price and timing before starting. Work may be arranged as a service appointment, a defined project or an ongoing support plan. Hardware, software subscriptions, AI usage and other provider costs are identified separately. More complex work may begin with a separately priced assessment."
       },
       {
-        "heading": "Can you provide ongoing support?",
-        "intro": "Yes, for systems and responsibilities agreed in a support plan. The agreement names the covered devices or applications, routine tasks, support hours, response expectations and costs. New projects and changes are discussed before additional work begins."
+        "question": "Can you provide ongoing support?",
+        "answer": "Yes, for systems and responsibilities agreed in a support plan. The agreement names the covered devices or applications, routine tasks, support hours, response expectations and costs. New projects and changes are discussed before additional work begins."
       },
       {
-        "heading": "Does every project use AI?",
-        "intro": "No. Computer setup, file access, backups, reporting and many software connections use ordinary IT tools or clear rules. AI is considered where it helps with the task and the result can be reviewed."
+        "question": "Does every project use AI?",
+        "answer": "No. Computer setup, file access, backups, reporting and many software connections use ordinary IT tools or clear rules. AI is considered where it helps with the task and the result can be reviewed."
       },
       {
-        "heading": "Will AI output always be correct?",
-        "intro": "No. AI can misunderstand information or produce incorrect content. Setup and training include checking source information and reviewing results before decisions or consequential actions."
+        "question": "Will AI output always be correct?",
+        "answer": "No. AI can misunderstand information or produce incorrect content. Setup and training include checking source information and reviewing results before decisions or consequential actions."
       },
       {
-        "heading": "How is our information handled when using AI?",
-        "intro": "We agree on approved information, user access and provider accounts before setup. Retention and training terms depend on the selected service and configuration. Client information is not used to train public models without authorization."
+        "question": "How is our information handled when using AI?",
+        "answer": "We agree on approved information, user access and provider accounts before setup. Retention and training terms depend on the selected service and configuration. Client information is not used to train public models without authorization."
       },
       {
-        "heading": "Can this connect to SCADA or utility operations?",
-        "intro": "Only approved read-only exports or separated reporting pathways may be considered initially. The consultancy does not perform autonomous control, write-enabled AI access, PLC programming or safety-critical operational decisions. Qualified operators retain operational authority."
+        "question": "Can this connect to SCADA or utility operations?",
+        "answer": "Only approved read-only exports or separated reporting pathways may be considered initially. The consultancy does not perform autonomous control, write-enabled AI access, PLC programming or safety-critical operational decisions. Qualified operators retain operational authority."
       },
       {
-        "heading": "Who owns our data and the resulting work?",
-        "intro": "Client data remains client-owned. The written agreement identifies ownership of deliverables, licenses, reusable components, provider accounts and third-party services, along with the handoff and ongoing responsibilities."
+        "question": "Who owns our data and the resulting work?",
+        "answer": "Client data remains client-owned. The written agreement identifies ownership of deliverables, licenses, reusable components, provider accounts and third-party services, along with the handoff and ongoing responsibilities."
       }
-    ]
+    ],
+    "sections": []
   },
   {
     "slug": "contact",

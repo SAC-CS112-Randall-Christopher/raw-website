@@ -1,4 +1,94 @@
-# Public discovery release — October 25, 2026
+# AI & IT search discovery — December 1, 2026
+
+## Current release
+
+The approved AI & IT brand was published in PR #36. This follow-up strengthens
+public service discovery while preserving that design and the existing release
+pipeline. The four core services have stable Service/WebPage identities, matching
+visible questions and answers, canonical URLs, and links to RAW's Organization.
+The same FAQ source renders visible answers and descriptive JSON-LD. Company
+LinkedIn, Facebook and X URLs supplied by Chris now appear in both the footer and
+Organization identity. Public pages allow useful snippets and image previews;
+private review pages and the authenticated gateway retain their existing controls.
+
+No new city landing pages, invented business addresses, prices, opening hours,
+customer reviews, certifications or security promises were added. Content and
+sitemap dates describe actual changes. Existing article publication dates remain.
+The brand/theme archive is in RAW's private Marketing & Content folder in Drive;
+production code remains authoritative in this repository.
+
+## Validation and limits
+
+- Production build, exact media integrity checks, all 51 automated tests and lint passed.
+- Four added integration tests cover service/page/business identities, visible FAQ
+  consistency, company-profile links, public preview directives and private noindex.
+- Cloudflare bot settings were read on December 1: AI scraper blocking and AI-search
+  blocking are disabled, and managed robots.txt is off. Existing general bot
+  protection remains enabled; no security or model-training preference was changed.
+- A generic Python HTTP client received Cloudflare error 1010 from the public site.
+  That is not evidence that verified Googlebot or OAI-SearchBot is blocked. The
+  normal hosted browser successfully loaded the site in the preceding release.
+  Verify real crawler outcomes with Search Console; do not disable protection on
+  the basis of this synthetic request.
+- Search Console opened its sign-in landing page in this session. Index status,
+  sitemap submission, search performance and the property-level Search generative
+  AI control are not verified yet. OpenSEO was offered as an optional connection
+  for actual Search Console reporting; it is not confirmed connected.
+- Device-sized browser testing was unavailable in the brand release. No Core Web
+  Vitals pass or mobile field-data result is claimed without separate evidence.
+
+## Search intent baseline
+
+Semrush US keyword overview, retrieved December 1, 2026 (estimates, not RAW traffic):
+
+| Search phrase | Estimated monthly searches in US dataset |
+| --- | ---: |
+| it services montrose | 50 |
+| computer repair montrose co | 70 |
+| it support grand junction | 20 |
+| small business it support | 4,400 |
+| ai consulting small business | 40 |
+| ai training for small business | 10 |
+
+The generic phrase is national and cannot be treated as local lead volume. Missing
+or zero-volume terms do not prove no local demand. Preserve the customer-friendly
+service names; these estimates do not justify adding unsupported repair services,
+keyword stuffing or thin near-duplicate city pages.
+
+## Account-level follow-up
+
+1. Open the verified randallautomationworks.com property in Google Search Console.
+2. Confirm the canonical sitemap at https://randallautomationworks.com/sitemap.xml
+   is accepted, then inspect the homepage and four service URLs. Request indexing
+   where appropriate; requests do not guarantee indexing or ranking.
+3. Under Settings → Search generative AI, verify the property is included. Google's
+   documented default is inclusion; do not claim RAW's account state from that default.
+4. Check the business's Google Business Profile for matching name, phone, website,
+   actual service area and current services. Use real business hours and service
+   categories; do not publish a private/home address or invent a storefront.
+5. Compare search impressions, clicks, inquiries and booked conversations after
+   enough time/data accumulates. Use Search Console's available generative-AI reports
+   for AI visibility. This release alone is not evidence of more leads or citations.
+
+## Current primary guidance
+
+- Google AI optimization: https://developers.google.com/search/docs/fundamentals/ai-optimization-guide
+- Google Search generative AI control: https://support.google.com/webmasters/answer/16908024
+- Google Organization data: https://developers.google.com/search/docs/appearance/structured-data/organization
+- Google robots metadata: https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag
+- OpenAI crawlers: https://developers.openai.com/api/docs/bots
+- Google documentation updates: https://developers.google.com/search/updates
+
+Google's current guidance says SEO fundamentals also support generative search,
+there is no special required AI schema, and llms.txt does not improve Google Search
+visibility. FAQ rich results were retired in May 2026. The visible Q&A here helps
+customers and supplies accurate descriptive structured content; it is not a promise
+of a retired search feature. OAI-SearchBot controls ChatGPT search crawling separately
+from GPTBot training; the existing wildcard crawl policy permits public search.
+
+---
+
+## Historical October 25, 2026 release record
 
 Release through the existing GitHub → Cloudflare Workers Builds connection.
 An executor-side Cloudflare login and MAIN are not requirements for that route.

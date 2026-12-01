@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import { MarketingMeasurement } from "../components/marketing-measurement";
 import { FontPreloads } from "../components/font-preloads";
 import { Footer, Header } from "../components/site-shell";
+import { companyProfiles, primaryServices, publicSearchRobots, serializeStructuredData, serviceArea, siteUrl } from "../lib/discovery";
 import "./fonts.css";
 import "../public/brand/raw-brand-tokens.css";
 import "./globals.css";
 import "./raw-brand.css";
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://randallautomationworks.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -37,7 +36,7 @@ export const metadata: Metadata = {
       "Everyday IT support, practical AI help, cloud and backups, and business software. Based in Montrose, serving Western Colorado.",
     images: ["/opengraph-image.png"],
   },
-  robots: { index: true, follow: true },
+  robots: publicSearchRobots,
   icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/brand/raw-favicon-32.png", sizes: "32x32", type: "image/png" }], shortcut: "/favicon.svg", apple: "/brand/raw-favicon-180.png" },
 };
 
@@ -46,11 +45,13 @@ const structuredData = {
   "@type": "Organization",
   "@id": `${siteUrl}/#business`,
   name: "Randall Automation Works",
+  alternateName: "RAW",
   legalName: "Randall Automation Works LLC",
   brand: { "@type": "Brand", name: "Connected Frontiers", url: "https://connectedfrontiers.com/" },
   url: siteUrl,
   image: `${siteUrl}/opengraph-image.png`,
-  logo: `${siteUrl}/logo-horizontal.svg`,
+  logo: { "@type": "ImageObject", url: `${siteUrl}/brand/raw-mark.png`, width: 1260, height: 660 },
+  sameAs: companyProfiles.map(({ url }) => url),
   email: "chris@randallautomationworks.com",
   telephone: "+1-970-787-2161",
   location: { "@type": "Place", name: "Montrose, Colorado" },
@@ -59,50 +60,37 @@ const structuredData = {
     "@id": `${siteUrl}/about#chris-randall`,
     name: "Chris Randall",
     jobTitle: "Founder",
+    url: `${siteUrl}/about`,
+    worksFor: { "@id": `${siteUrl}/#business` },
     description:
       "Utility operations and technology specialist with hands-on experience in Python, SQL, JSON integration, Visual Basic, GIS, IT infrastructure, cybersecurity, agentic workflows, RAG knowledge systems and responsible AI configuration.",
   },
   description:
     "AI and IT services for small businesses in Montrose and Western Colorado: IT setup and support, AI setup and training, cloud and backups, and business software.",
-  areaServed: [
-    "Montrose",
-    "Grand Junction",
-    "Delta",
-    "Ouray",
-    "Ridgway",
-    "Gunnison",
-    "Telluride",
-    "Glenwood Springs",
-    "Durango",
-    "Cortez",
-  ],
+  areaServed: serviceArea,
   hasOfferCatalog: {
     "@type": "OfferCatalog",
     name: "AI and IT services",
     itemListElement: [
+      ...primaryServices.map(({ label, href }) => ({
+        "@type": "Offer",
+        itemOffered: {
+          "@type": "Service",
+          "@id": `${siteUrl}${href}#service`,
+          name: label,
+          url: `${siteUrl}${href}`,
+          provider: { "@id": `${siteUrl}/#business` },
+          areaServed: serviceArea,
+        },
+      })),
       { "@type": "Offer", itemOffered: { "@type": "Service", name: "Connected Frontiers workspace setup", url: "https://connectedfrontiers.com/", description: "Business workspace configuration and systems integration with Randall Automation Works.", provider: { "@id": `${siteUrl}/#business` } } },
-      ...[
-      { name: "IT Setup & Support", path: "/it-services" },
-      { name: "AI Setup & Training", path: "/ai-services" },
-      { name: "Cloud & Backups", path: "/cloud-backups" },
-      { name: "Business Software", path: "/business-software" },
-    ].map(({ name, path }) => ({
-      "@type": "Offer",
-      itemOffered: {
-        "@type": "Service",
-        name,
-        url: `${siteUrl}${path}`,
-        provider: { "@id": `${siteUrl}/#business` },
-        areaServed: "Western Colorado",
-      },
-    })),
     ],
   },
 };
 
 const websiteSchema = {
   "@context": "https://schema.org", "@type": "WebSite", "@id": `${siteUrl}/#website`,
-  name: "Randall Automation Works", url: siteUrl, inLanguage: "en-US",
+  name: "Randall Automation Works", alternateName: "RAW", url: siteUrl, inLanguage: "en-US",
   publisher: { "@id": `${siteUrl}/#business` },
 };
 
@@ -118,9 +106,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Footer />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+          dangerouslySetInnerHTML={{ __html: serializeStructuredData(structuredData) }}
         />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema).replace(/</g, "\\u003c") }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeStructuredData(websiteSchema) }} />
       </body>
     </html>
   );

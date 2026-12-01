@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { MobileNav } from "./mobile-nav";
+import { companyProfiles } from "../lib/discovery";
 
 const contactEmail = "chris@randallautomationworks.com";
 const contactEmailLink = `mailto:${contactEmail}`;
@@ -52,6 +53,7 @@ export function Footer() {
             <a href={contactPhoneLink}>{contactPhone}</a>
             <a href={bookingLink} target="_blank" rel="noreferrer">Book a free 30-minute consultation</a>
           </div>
+          <p aria-label="RAW company profiles">{companyProfiles.map(({ label, url }, index) => <span key={url}>{index > 0 && " · "}<a href={url} rel="me">{label}</a></span>)}</p>
         </div>
         <div>
           <h2>Services</h2>

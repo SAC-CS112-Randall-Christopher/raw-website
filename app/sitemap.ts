@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
 import { pages } from "./page-content";
+import { siteUrl } from "../lib/discovery";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://randallautomationworks.com";
+  const base = siteUrl;
   const indexablePages = pages.filter((page) => page.indexable !== false);
   // Dates record actual content edits, rather than the time of each build.
   const modifiedDates: Record<string, string> = {
