@@ -12,9 +12,16 @@ const contactPhoneLink = "tel:+19707872161";
 const bookingLink = "https://calendar.app.google/Qwnjw6tS5TdDo5Hh7";
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://randallautomationworks.com";
 const aiSystemPages = [
+  { href: "/ai-services", label: "AI setup & training" },
   { href: "/responsible-ai-and-security", label: "AI setup overview" },
   { href: "/local-ai-deployments", label: "Local AI setup" },
   { href: "/hosted-ai-deployments", label: "Hosted & managed AI" },
+];
+const servicePages = [
+  { href: "/it-services", label: "IT Setup & Support", contact: "it" },
+  { href: "/ai-services", label: "AI Setup & Training", contact: "ai" },
+  { href: "/cloud-backups", label: "Cloud & Backups", contact: "cloud" },
+  { href: "/business-software", label: "Business Software", contact: "software" },
 ];
 
 export function generateStaticParams() {
@@ -54,7 +61,9 @@ export default async function InteriorPage({ params }: { params: Promise<{ slug:
   if (!page) notFound();
   const isAiSystemPage = aiSystemPages.some((item) => item.href === `/${slug}`);
   const isAiSystemChild = slug === "local-ai-deployments" || slug === "hosted-ai-deployments";
-  const isCorePage = ["services", "workflow-automation-examples", "about", "contact"].includes(slug);
+  const servicePage = servicePages.find((item) => item.href === `/${slug}`);
+  const contactHref = servicePage ? `/contact?service=${servicePage.contact}` : "/contact";
+  const isCorePage = Boolean(servicePage) || ["services", "small-businesses", "workflow-automation-examples", "about", "contact", "how-engagements-work", "frequently-asked-questions"].includes(slug);
 
   const breadcrumbData = {
     "@context": "https://schema.org",
@@ -82,6 +91,7 @@ export default async function InteriorPage({ params }: { params: Promise<{ slug:
           <div><p className="eyebrow">{page.eyebrow}</p><h1>{page.title}</h1></div>
           <div className="page-hero-side">
             <p className="lead">{page.lead}</p>
+            {servicePage && <Link className="text-link" href={contactHref}>Ask Chris about this service</Link>}
             {!isCorePage && <PageHeroVisual slug={slug} />}
           </div>
         </div>
@@ -91,12 +101,12 @@ export default async function InteriorPage({ params }: { params: Promise<{ slug:
           {slug === "contact" ? (
             <div className="contact-layout">
               <aside className="contact-context">
-                <p className="eyebrow eyebrow-light">A useful first conversation</p>
-                <h2>Book a free 30-minute consultation.</h2>
-                <p>Use the booking page to choose a convenient time, or send a message if you would rather start by email.</p>
-                <a className="button button-sand" href={bookingLink} target="_blank" rel="noreferrer">Book a free 30-minute consultation</a>
-                <p>Helpful context includes:</p>
-                <ul><li>What happens today</li><li>Who is involved</li><li>What regularly goes wrong or takes too long</li><li>Which tools hold the information</li><li>What a useful result would look like</li></ul>
+                <p className="eyebrow eyebrow-light">Your local contact at RAW</p>
+                <h2>Talk to Chris.</h2>
+                <p>Use the form to describe what you need help with. If you prefer a conversation, choose a time for a free 30-minute consultation.</p>
+                <a className="button button-sand" href={bookingLink} target="_blank" rel="noreferrer">Book a free consultation</a>
+                <p>A few useful details:</p>
+                <ul><li>What needs fixing, setting up or improving</li><li>The computers, software or tools involved</li><li>Your business location</li><li>When you need help</li></ul>
                 <div className="contact-details">
                   <a href={contactEmailLink}>{contactEmail}</a>
                   <a href={contactPhoneLink}>{contactPhone}</a>
@@ -109,19 +119,25 @@ export default async function InteriorPage({ params }: { params: Promise<{ slug:
             <div className="content-grid">
               <aside className="page-aside">
                 <p>{page.aside}</p>
-                {isAiSystemPage && (
+                {(servicePage || slug === "services") && (
+                  <nav className="aside-link-tree" aria-label="RAW services">
+                    <strong>How RAW can help</strong>
+                    {servicePages.map(item => <Link aria-current={item.href === `/${slug}` ? "page" : undefined} href={item.href} key={item.href}>{item.label}</Link>)}
+                  </nav>
+                )}
+                {isAiSystemPage && !servicePage && (
                   <nav className="aside-link-tree" aria-label="AI systems pages">
                     <strong>Explore AI setup</strong>
                     {aiSystemPages.map((item) => (
                       <Link aria-current={item.href === `/${slug}` ? "page" : undefined} href={item.href} key={item.href}>
-                        {item.label}<span aria-hidden="true">→</span>
+                        {item.label}
                       </Link>
                     ))}
                   </nav>
                 )}
                 {slug === "services" && (
                   <Link className="aside-resource-link" href="/insights/first-ai-automation-project">
-                    Read the first-project guide <span aria-hidden="true">→</span>
+                    Read the first AI project guide
                   </Link>
                 )}
               </aside>
@@ -131,7 +147,7 @@ export default async function InteriorPage({ params }: { params: Promise<{ slug:
                     <h2>{section.heading}</h2>
                     {section.intro && <p>{section.intro}</p>}
                     {section.bullets && <ul className="content-list">{section.bullets.map((item) => <li key={item}>{item}</li>)}</ul>}
-                    {section.cards && <div className="plain-card-grid">{section.cards.map((card) => <article className="plain-card" key={card.title}>{card.label && <p className="card-label">{card.label}</p>}<h3>{card.title}</h3><p>{card.text}</p>{card.details && <ul className="card-details">{card.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>}{card.href && <Link className="text-link" href={card.href}>{card.linkLabel ?? "Learn more"} <span aria-hidden="true">→</span></Link>}</article>)}</div>}
+                    {section.cards && <div className="plain-card-grid">{section.cards.map((card) => <article className="plain-card" key={card.title}>{card.label && <p className="card-label">{card.label}</p>}<h3>{card.title}</h3><p>{card.text}</p>{card.details && <ul className="card-details">{card.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>}{card.href && <Link className="text-link" href={card.href}>{card.linkLabel ?? "Learn more"}</Link>}</article>)}</div>}
                     {section.callout && <aside className="content-callout"><h3>{section.callout.title}</h3><p>{section.callout.text}</p></aside>}
                   </section>
                 ))}
@@ -145,10 +161,10 @@ export default async function InteriorPage({ params }: { params: Promise<{ slug:
           <div className="shell cta-inner">
             <div>
               <p className="eyebrow eyebrow-light">A practical next step</p>
-              <h2>Bring the workflow that keeps causing friction.</h2>
-              <p>Start with a free 30-minute conversation about one task, question or idea.</p>
+              <h2>What do you need help with?</h2>
+              <p>Tell Chris about the problem, the project or the tool you want to use. We’ll agree on a useful next step.</p>
             </div>
-            <a className="button button-sand" href={bookingLink} target="_blank" rel="noreferrer">Book a free 30-minute consultation</a>
+            <div className="raw-cta-actions"><Link className="button button-sand" href={contactHref}>Contact Chris</Link><a href={bookingLink} target="_blank" rel="noreferrer">Book a free consultation</a></div>
           </div>
         </section>
       )}

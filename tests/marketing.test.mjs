@@ -60,9 +60,10 @@ function formHarness(providerOk) {
     FormData: class extends FormData { constructor(form) { super(); for (const [key, value] of Object.entries(form.fields)) this.set(key, value); } },
   };
   const client = loadTs("lib/marketing-client.ts", context, { "./marketing-events": definitions });
+  const contactServices = loadTs("lib/contact-services.ts", context);
   const component = loadTs("components/contact-form.tsx", context, {
     react: { useState: value => [value, next => statuses.push(next)], useRef: value => ({ current: value }), useEffect() {} },
-    "../lib/marketing-client": client, "../lib/marketing-events": definitions,
+    "../lib/marketing-client": client, "../lib/marketing-events": definitions, "../lib/contact-services": contactServices,
   });
   const form = { fields: { name: "Test only", email: "test@example.invalid", message: "Private message", consent: "on" }, reportValidity: () => true, resets: 0, reset() { this.resets++; } };
   return { context, client, form, calls, statuses, submit: component.ContactForm().props.onSubmit };

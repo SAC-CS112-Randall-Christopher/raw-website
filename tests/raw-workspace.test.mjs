@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import test from "node:test";
 const media = JSON.parse(await readFile(new URL("../docs/raw-demo-media.json", import.meta.url), "utf8"));
 
-test("promotes Connected Frontiers and preserves existing media for old links", async () => {
+test("keeps Connected Frontiers discoverable and preserves existing media for old links", async () => {
   const { default: worker } = await import("../dist/server/index.js");
   const env = { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } };
   const ctx = { waitUntil() {}, passThroughOnException() {} };
@@ -16,7 +16,8 @@ test("promotes Connected Frontiers and preserves existing media for old links", 
   }
   const homepage = await (await request("/")).text();
   assert.match(homepage, /Connected Frontiers/);
-  for (const target of ["https://connectedfrontiers.com/", "https://connectedfrontiers.com/platform/", "https://connectedfrontiers.com/industries/", "https://connectedfrontiers.com/how-it-works/"]) assert.ok(homepage.includes(`href="${target}"`), target);
+  for (const target of ["https://connectedfrontiers.com/", "/business-software"]) assert.ok(homepage.includes(`href="${target}"`), target);
+  assert.ok((await (await request("/business-software")).text()).includes('href="https://connectedfrontiers.com/platform/"'));
   assert.doesNotMatch(homepage, /RAW Business Workspace|RAW Workspace|RAW Harness|<video/);
   assert.match(homepage, /href="\/small-businesses"/);
   assert.doesNotMatch(await (await request("/sitemap.xml")).text(), /\/raw-workspace/);

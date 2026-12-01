@@ -5,79 +5,413 @@ export type PageContent = { slug: string; navLabel: string; metaTitle: string; e
 export const pages: PageContent[] = [
   {
     "slug": "services",
-    "navLabel": "Solutions",
-    "metaTitle": "Business Software & Automation Solutions | Randall Automation Works",
-    "eyebrow": "Solutions",
-    "title": "Connect what you have. Build what’s missing.",
-    "lead": "A connected workspace, a recurring report or a better field handoff. Start with one useful change.",
-    "metaDescription": "Connected Frontiers, custom business automation and GIS integration for Western Colorado. Practical solutions around the software you already use.",
-    "aside": "Start with Connected Frontiers when it fits. Scope a focused integration when your work needs something different.",
+    "navLabel": "Services",
+    "metaTitle": "AI & IT Services for Small Businesses | Montrose, CO | RAW",
+    "eyebrow": "AI & IT Services for Small Businesses",
+    "title": "Technology help for the work in front of you.",
+    "lead": "Set up a computer, fix unreliable Wi-Fi, get business email working or put AI to useful work. Randall Automation Works helps small businesses in Montrose and across Western Colorado.",
+    "metaDescription": "AI and IT services in Montrose and Western Colorado: computers, Wi-Fi, business email, AI training, cloud backups and business software.",
+    "aside": "Tell Chris what you need help with. We will agree on the work, cost and timing before getting started.",
     "sections": [
       {
-        "heading": "Three ways to move work forward",
+        "heading": "Four ways RAW can help",
         "cards": [
           {
-            "label": "01 / Connected office",
-            "title": "Connected Frontiers",
-            "text": "Bring tasks, documents, dashboards and follow-up together. Explore industry workflows and discuss a setup shaped around your team.",
-            "href": "https://connectedfrontiers.com/platform/",
-            "linkLabel": "Explore Connected Frontiers"
+            "title": "IT Setup & Support",
+            "text": "Computers, printers, Wi-Fi, networks and business email. Get help with Microsoft 365, Google Workspace and the tools your team uses every day.",
+            "label": "Everyday technology",
+            "href": "/it-services",
+            "linkLabel": "Explore IT help"
           },
           {
-            "label": "02 / Reporting & automation",
-            "title": "Make repeat work repeatable.",
-            "text": "Connect approved records, prepare recurring reports and handle predictable steps with clear business rules. Add AI where questions and documents make it useful.",
-            "href": "/workflow-automation-examples",
-            "linkLabel": "See focused examples"
+            "title": "AI Setup & Training",
+            "text": "Choose useful AI tools, set up business accounts and teach your team how to use them. Build assistants and document tools around approved business information.",
+            "label": "Useful AI",
+            "href": "/ai-services",
+            "linkLabel": "Explore AI help"
           },
           {
-            "label": "03 / GIS & field operations",
-            "title": "Close the field-to-office gap.",
-            "text": "Connect inspections, asset records and office reporting. Make incomplete records and the next person responsible easy to identify.",
+            "title": "Cloud & Backups",
+            "text": "Move files and applications, organize access and set up backups with recovery checks. Discuss hosting and care for the applications RAW agrees to manage.",
+            "label": "Files and systems",
+            "href": "/cloud-backups",
+            "linkLabel": "Explore cloud and backup help"
+          },
+          {
+            "title": "Business Software",
+            "text": "Set up applications, connect existing tools, improve reports or build a custom tool. Bring office and field information together with practical GIS support.",
+            "label": "Work that runs better",
+            "href": "/business-software",
+            "linkLabel": "Explore software help"
+          }
+        ]
+      },
+      {
+        "heading": "An appointment, a project or ongoing help",
+        "intro": "Start with the problem you have today. A service appointment can cover a defined setup or troubleshooting task. A larger project gets a written scope and delivery plan. Ongoing support covers the systems and responsibilities we agree to manage.",
+        "bullets": [
+          "Confirm the work, access needed, cost and timing before starting",
+          "Review any hardware, software subscriptions and other ongoing costs",
+          "Check the result with the people using it and leave useful instructions",
+          "Define support hours and response expectations when ongoing care is included"
+        ],
+        "cards": [
+          {
+            "title": "See how the work is arranged",
+            "text": "Know what to expect from the first conversation through setup, testing and handoff.",
+            "href": "/how-engagements-work",
+            "linkLabel": "How working with RAW works"
+          }
+        ]
+      },
+      {
+        "heading": "Help that fits your organization",
+        "cards": [
+          {
+            "title": "Small businesses",
+            "text": "Practical help for an office, a service business or a team working between jobsites and the desk.",
+            "href": "/small-businesses",
+            "linkLabel": "See small-business examples"
+          },
+          {
+            "title": "GIS and field teams",
+            "text": "Maps, GPS collection, inspections and asset records connected to useful office information.",
             "href": "/gis-and-field-operations",
-            "linkLabel": "Explore GIS workflows"
-          }
-        ]
-      },
-      {
-        "heading": "A clear scope. A working handoff.",
-        "intro": "We agree on the workflow, deliverables, price and ongoing costs before implementation. Test with representative work, then document and train the people using it. Optional support keeps maintenance and responsibilities clear.",
-        "cards": [
-          {
-            "title": "AI setup & information access",
-            "text": "Choose local or hosted AI, approved sources and the review steps appropriate to your business.",
-            "href": "/responsible-ai-and-security",
-            "linkLabel": "AI setup options"
+            "linkLabel": "Explore GIS and field work"
           },
           {
-            "title": "Utilities & special districts",
-            "text": "Reporting, GIS and administrative workflows with qualified people in charge. No autonomous infrastructure control.",
+            "title": "Utilities and special districts",
+            "text": "Reporting, administration and GIS support with qualified people retaining operational authority.",
             "href": "/utilities-and-special-districts",
-            "linkLabel": "Utility services"
+            "linkLabel": "Explore utility services"
           }
         ]
       },
       {
-        "heading": "Code-first automation and systems integration",
-        "intro": "Python automation, SQL reporting, C# integrations, JSON and APIs, or Visual Basic and VBA: use the tool that fits the work. AI helps with language and documents where it adds value.",
+        "heading": "Useful guides before a larger AI project",
+        "intro": "For work that involves business information or connected systems, these guides explain the choices and checks in more detail.",
         "cards": [
           {
-            "title": "Before expanding a pilot",
-            "text": "Test source-backed answers, difficult cases and the work left for your reviewer.",
+            "title": "Choose a useful first project",
+            "text": "Start with a task your team can describe and a result they can check.",
+            "href": "/insights/first-ai-automation-project",
+            "linkLabel": "Read the first-project guide"
+          },
+          {
+            "title": "Try an assistant with real examples",
+            "text": "Check answers, difficult questions and the work left for your team before expanding a pilot.",
             "href": "/insights/ai-assistant-pilot-acceptance-tests",
-            "linkLabel": "Build an acceptance pack"
+            "linkLabel": "Read the pilot testing guide"
           },
           {
-            "title": "Before the assistant acts",
-            "text": "Set approval boundaries and test changed proposals, duplicate attempts and uncertain outcomes.",
+            "title": "Decide what needs approval",
+            "text": "Set clear review steps before an assistant sends messages or changes business records.",
             "href": "/insights/ai-assistant-action-approval",
-            "linkLabel": "Review action approvals"
+            "linkLabel": "Read about action approvals"
           },
           {
-            "title": "Before connecting business systems",
-            "text": "Confirm access, record ownership, freshness and failure handling.",
+            "title": "Prepare your software connections",
+            "text": "Review access, information ownership and what should happen when a connection fails.",
             "href": "/insights/ai-integration-readiness-checklist",
-            "linkLabel": "Read the readiness checklist"
+            "linkLabel": "Read the connection checklist"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "it-services",
+    "navLabel": "IT Setup & Support",
+    "metaTitle": "Small-Business IT Support in Montrose, CO | RAW",
+    "eyebrow": "IT Setup & Support",
+    "title": "Get your everyday business technology working.",
+    "lead": "Help with computers, printers, Wi-Fi, business email and the software your staff depends on. Work directly with Chris Randall in Montrose to plan a setup or troubleshoot a problem.",
+    "metaDescription": "Computer, printer, Wi-Fi and business email help for small businesses in Montrose and Western Colorado. Microsoft 365 and Google Workspace setup and support.",
+    "aside": "Tell us what is not working, which devices or applications are involved and when you need help. Appointment timing is confirmed before work begins.",
+    "sections": [
+      {
+        "heading": "Help with the tools you use every day",
+        "cards": [
+          {
+            "title": "Computers and printers",
+            "text": "Set up a new workstation, move approved files and settings, connect a printer or investigate a computer that is slowing work down. Review replacement or repair options when needed."
+          },
+          {
+            "title": "Networks and Wi-Fi",
+            "text": "Troubleshoot connection problems, review coverage and configure network equipment around your office and devices. Discuss equipment and installation needs before making changes."
+          },
+          {
+            "title": "Business email and shared files",
+            "text": "Configure Microsoft 365 or Google Workspace, business mailboxes, calendars and shared files. Set up staff access and help people use the tools consistently."
+          },
+          {
+            "title": "New staff and changing access",
+            "text": "Prepare accounts and devices for a new employee, adjust permissions when roles change and document account ownership and recovery contacts."
+          }
+        ]
+      },
+      {
+        "heading": "A clear plan for the appointment",
+        "bullets": [
+          "Describe the problem and the equipment or accounts involved",
+          "Agree on a remote or on-site appointment, timing and the work to cover",
+          "Review access and backup needs before changes to files or settings",
+          "Test the result with you and explain any remaining work or replacement options"
+        ],
+        "callout": {
+          "title": "Know what happens next",
+          "text": "You receive a plain-language explanation of what changed, how to use it and any follow-up that needs a separate decision."
+        }
+      },
+      {
+        "heading": "Support for the systems you choose",
+        "intro": "If you need recurring help, we can agree on the devices or applications covered, routine tasks, support hours and response expectations. Hardware, licenses and provider costs are identified before you commit.",
+        "cards": [
+          {
+            "title": "Tell Chris what you need help with",
+            "text": "Start with the computer, printer, connection or email problem in front of you.",
+            "href": "/contact?service=it",
+            "linkLabel": "Ask about IT help"
+          },
+          {
+            "title": "Check your files and backups",
+            "text": "Review where business files live, who can access them and how recovery will be checked.",
+            "href": "/cloud-backups",
+            "linkLabel": "Explore Cloud & Backups"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "ai-services",
+    "navLabel": "AI Setup & Training",
+    "metaTitle": "AI Setup & Training for Small Businesses | Montrose, CO | RAW",
+    "eyebrow": "AI Setup & Training",
+    "title": "Put AI to work on something useful.",
+    "lead": "Choose AI tools that fit your business, set them up and learn how to use them with confidence. RAW helps Western Colorado teams with everyday AI, document work and assistants using approved information.",
+    "metaDescription": "Practical AI setup and employee training in Montrose and Western Colorado. Business tools, document help and assistants with clear access and review steps.",
+    "aside": "Bring a task you would like help with: a draft, a document, a recurring report or questions your team answers repeatedly.",
+    "sections": [
+      {
+        "heading": "Practical help at your starting point",
+        "cards": [
+          {
+            "title": "Choose and set up AI tools",
+            "text": "Compare options against the work, budget and information involved. Configure business accounts, user access and useful starting instructions."
+          },
+          {
+            "title": "Teach your team",
+            "text": "Practice with the tasks employees actually do. Learn how to ask useful questions, check answers and recognize when more information or human judgment is needed."
+          },
+          {
+            "title": "Work with documents and reports",
+            "text": "Prepare drafts, summarize approved documents and help staff find information. Keep source material available so the person using the result can check it."
+          },
+          {
+            "title": "Build an assistant for your business",
+            "text": "Explore an assistant for approved policies, procedures or other business information. Agree on who can access each source and how answers and suggested actions will be reviewed."
+          }
+        ]
+      },
+      {
+        "heading": "Start with one task your team can check",
+        "intro": "Choose a useful example, try it with representative information and compare the result with the way you work today. Review subscription and usage costs before deciding how widely to use it.",
+        "bullets": [
+          "Choose the task and what a good result looks like",
+          "Agree on the information and provider accounts that may be used",
+          "Test everyday examples and cases where the answer is uncertain",
+          "Give staff practical instructions and an agreed route for help"
+        ],
+        "callout": {
+          "title": "Your team stays responsible for decisions",
+          "text": "AI can produce incomplete or incorrect answers. The setup includes review steps suited to the work, especially before sending information or changing records."
+        }
+      },
+      {
+        "heading": "Go further when the work calls for it",
+        "cards": [
+          {
+            "title": "AI assistant setup options",
+            "text": "Review approved sources, permissions and how a business assistant can connect to your existing tools.",
+            "href": "/responsible-ai-and-security",
+            "linkLabel": "Explore assistant setup"
+          },
+          {
+            "title": "Local AI",
+            "text": "Discuss running an appropriate model on your equipment, including hardware, maintenance and access needs.",
+            "href": "/local-ai-deployments",
+            "linkLabel": "Explore local AI"
+          },
+          {
+            "title": "Hosted AI",
+            "text": "Review hosted access, provider accounts, usage costs and support for an agreed application.",
+            "href": "/hosted-ai-deployments",
+            "linkLabel": "Explore hosted AI"
+          },
+          {
+            "title": "Choose your first project",
+            "text": "Use the guide to turn an idea into a task with a useful, checkable result.",
+            "href": "/insights/first-ai-automation-project",
+            "linkLabel": "Read the first-project guide"
+          }
+        ]
+      },
+      {
+        "heading": "Set up tools, train staff or build a small pilot",
+        "intro": "We agree on the work, price and timing before starting. Ongoing support can cover the tools and responsibilities identified in your plan.",
+        "cards": [
+          {
+            "title": "Tell us what you want AI to help with",
+            "text": "You do not need to choose a model or write a technical brief before talking.",
+            "href": "/contact?service=ai",
+            "linkLabel": "Ask about AI help"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "cloud-backups",
+    "navLabel": "Cloud & Backups",
+    "metaTitle": "Cloud Migration & Business Backups | Montrose, CO | RAW",
+    "eyebrow": "Cloud & Backups",
+    "title": "Keep business files accessible and plan for recovery.",
+    "lead": "Move files or applications, organize staff access and put backups in place with recovery checks. RAW helps small businesses in Montrose and Western Colorado understand what is covered and who looks after it.",
+    "metaDescription": "Cloud migration, shared-file access, business backups, recovery checks and account setup for small businesses in Montrose and Western Colorado.",
+    "aside": "Start with where your files and applications live today, who needs access and which information would be hardest to replace.",
+    "sections": [
+      {
+        "heading": "Organize the systems behind your work",
+        "cards": [
+          {
+            "title": "Move files and applications",
+            "text": "Plan a move to an appropriate cloud service or a new system. Review accounts, file ownership, compatibility and the order of the move, then check the result with staff."
+          },
+          {
+            "title": "Set up useful backups",
+            "text": "Identify the files and systems to cover, choose a backup schedule and retention period, and document where the copies are stored. Review provider costs and responsibility for failed backups."
+          },
+          {
+            "title": "Check recovery",
+            "text": "Restore agreed sample files or test an application recovery process. Record the result, missing coverage and the steps someone will need when recovery matters."
+          },
+          {
+            "title": "Manage account access",
+            "text": "Configure individual access, multifactor authentication and recovery contacts where supported. Review permissions when staff join, change roles or leave."
+          }
+        ]
+      },
+      {
+        "heading": "A plan you can understand",
+        "bullets": [
+          "List the files, applications and accounts included",
+          "Confirm owners, staff access and provider billing",
+          "Agree on the backup schedule, retention and recovery checks",
+          "Plan migration timing and how to return to the previous setup if needed",
+          "Document routine checks and what the support agreement covers"
+        ],
+        "callout": {
+          "title": "Make recovery part of the setup",
+          "text": "File syncing and backups serve different purposes. We review what can be recovered, from which point in time, and how an agreed recovery check will be carried out."
+        }
+      },
+      {
+        "heading": "Hosting and ongoing care",
+        "intro": "For applications RAW installs or agrees to manage, a support plan can include hosting configuration, updates, backup checks and troubleshooting. Provider charges, routine work, support hours and response expectations are agreed before service begins.",
+        "cards": [
+          {
+            "title": "Discuss your files, backups or cloud move",
+            "text": "Bring a description of the current setup and the work you need it to support.",
+            "href": "/contact?service=cloud",
+            "linkLabel": "Ask about cloud and backup help"
+          },
+          {
+            "title": "Connect the applications you use",
+            "text": "Review software setup, reporting and integrations alongside the hosting and support they require.",
+            "href": "/business-software",
+            "linkLabel": "Explore Business Software"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "business-software",
+    "navLabel": "Business Software",
+    "metaTitle": "Business Software Setup & Integration | Western Colorado | RAW",
+    "eyebrow": "Business Software",
+    "title": "Make your software fit the way your business works.",
+    "lead": "Set up an application, improve a report, connect existing tools or build something specific. RAW helps Western Colorado businesses bring useful information to the people who need it.",
+    "metaDescription": "Business software setup, integrations, reporting, custom tools and GIS support in Montrose and Western Colorado. Practical help with existing or new systems.",
+    "aside": "Bring the application or spreadsheet you use today and an example of what you need it to do. We will review the options and costs with you.",
+    "sections": [
+      {
+        "heading": "Useful improvements to everyday work",
+        "cards": [
+          {
+            "title": "Choose and set up software",
+            "text": "Review business needs, available features, subscriptions and setup work. Configure fields, permissions and everyday processes, then help staff get started."
+          },
+          {
+            "title": "Connect existing tools",
+            "text": "Reduce repeated entry between forms, inboxes, spreadsheets and business applications. Check required information and keep duplicates or failed transfers visible for review."
+          },
+          {
+            "title": "Improve reports and spreadsheets",
+            "text": "Turn approved exports or database records into useful reports. Check totals and missing information against the source, then make the recurring work easier to repeat."
+          },
+          {
+            "title": "Build a custom tool",
+            "text": "Create a focused application, form or script when the available software leaves a specific gap. Agree on ownership, hosting, maintenance and the result to deliver before building."
+          }
+        ]
+      },
+      {
+        "heading": "Connect the office and the field",
+        "intro": "Bring job information, inspections, photos, maps and asset records into a process your team can follow. GIS and field applications can be scoped around existing equipment, software and data.",
+        "cards": [
+          {
+            "title": "GIS and field operations",
+            "text": "Explore ArcGIS, QGIS, GPS collection, inspections and reporting for teams working with locations and assets.",
+            "href": "/gis-and-field-operations",
+            "linkLabel": "Explore GIS services"
+          },
+          {
+            "title": "From an approved quote to the job",
+            "text": "Check that the accepted scope, location and next responsible person reach the team doing the work.",
+            "href": "/insights/quote-to-job-handoff-checklist",
+            "linkLabel": "Read the quote-to-job guide"
+          }
+        ]
+      },
+      {
+        "heading": "Connected Frontiers is one option",
+        "intro": "Connected Frontiers is a business workspace developed by RAW. Explore it when shared tasks, documents and reporting would help. Software selection starts with your requirements and can include improving the tools you already use.",
+        "cards": [
+          {
+            "title": "Explore Connected Frontiers",
+            "text": "Review the platform and discuss the available setup and connections for your business.",
+            "href": "https://connectedfrontiers.com/platform/",
+            "linkLabel": "Explore the platform"
+          }
+        ]
+      },
+      {
+        "heading": "Agree on a result, then test it with your team",
+        "intro": "Projects include a defined scope, costs, representative examples, instructions and a handoff. Ongoing care can cover the software and connections named in your support agreement.",
+        "cards": [
+          {
+            "title": "Tell Chris what your software needs to do",
+            "text": "Start with one report, connection, application or recurring task.",
+            "href": "/contact?service=software",
+            "linkLabel": "Ask about software help"
+          },
+          {
+            "title": "See practical examples",
+            "text": "Explore reporting, customer follow-up and GIS patterns that can be adapted to an agreed project.",
+            "href": "/workflow-automation-examples",
+            "linkLabel": "See examples"
           }
         ]
       }
@@ -100,90 +434,111 @@ export const pages: PageContent[] = [
   {
     "slug": "small-businesses",
     "navLabel": "Small Businesses",
-    "metaTitle": "Small-Business Workflow Automation in Montrose, CO | RAW",
-    "eyebrow": "Small-business workflow automation",
-    "title": "Less re-entering. Better follow-up. Reports you can use.",
-    "lead": "Connect the forms, inboxes, spreadsheets and business software your team already uses. Randall Automation Works helps small businesses in Montrose, Grand Junction and Western Colorado start with one recurring problem and a clear way to measure improvement.",
-    "metaDescription": "Small-business workflow automation in Montrose and Western Colorado: customer follow-up, recurring reports, spreadsheet integration and Connected Frontiers setup.",
-    "aside": "Bring one real example of the work: the starting information, the tools involved and what a useful result should look like.",
+    "metaTitle": "AI & IT Help for Small Businesses | Montrose, CO | RAW",
+    "eyebrow": "AI & IT Services for Small Businesses",
+    "title": "Practical technology help for your small business.",
+    "lead": "Get help with the computer, email account, software or recurring task holding up your day. Randall Automation Works serves small businesses in Montrose, Grand Junction and communities across Western Colorado.",
+    "metaDescription": "Small-business AI and IT help in Montrose and Western Colorado: computers, email, software setup, backups, training and easier reporting.",
+    "aside": "You do not need an IT department or a technical project brief. Tell Chris what is happening and what you need to get done.",
     "sections": [
       {
-        "heading": "Three practical places to start",
-        "intro": "These are examples of work we can scope together, rather than published client results or promises of a particular saving.",
+        "heading": "Start with the problem in front of you",
         "cards": [
           {
-            "title": "Stop entering the same details twice",
-            "text": "An inquiry arrives in a form or inbox, then someone copies it into a spreadsheet and creates a task. A focused integration can check required details, prepare the record and assign the next step. Staff review missing information and duplicates."
+            "title": "Get the office working",
+            "text": "Set up a computer, connect a printer, troubleshoot Wi-Fi or organize business email and shared files.",
+            "href": "/it-services",
+            "linkLabel": "Explore IT Setup & Support"
           },
           {
-            "title": "Make customer follow-up visible",
-            "text": "Track who owns each request, what is waiting and when to follow up. Prepare reminders and communication drafts while your team stays responsible for customer commitments."
+            "title": "Find a useful place for AI",
+            "text": "Choose tools, set up business accounts and train staff using examples from their daily work.",
+            "href": "/ai-services",
+            "linkLabel": "Explore AI Setup & Training"
           },
           {
-            "title": "Build the recurring report once",
-            "text": "Combine approved spreadsheet or database exports into a repeatable report. Check totals and exceptions against the source, then give the responsible employee a reviewable summary."
+            "title": "Know how your files are protected",
+            "text": "Review staff access, backups and an agreed recovery check before the information is needed in a hurry.",
+            "href": "/cloud-backups",
+            "linkLabel": "Explore Cloud & Backups"
+          },
+          {
+            "title": "Make the business software easier to use",
+            "text": "Set up applications, connect records or improve a report your team rebuilds every week.",
+            "href": "/business-software",
+            "linkLabel": "Explore Business Software"
           }
         ]
       },
       {
-        "heading": "Choose a workspace or a focused connection",
-        "intro": "You can start with a shared workspace, move one workflow into it or connect existing tools. The right choice depends on where the information lives and who needs to act.",
+        "heading": "Examples from an ordinary working day",
+        "intro": "These are examples of work we can scope together. The right setup depends on your team, software and information.",
         "cards": [
           {
-            "title": "A shared place for the work",
-            "text": "Explore Connected Frontiers when tasks, documents, reporting and handoffs need a common home. Review the proposed setup and available connections before deciding what to move.",
-            "href": "https://connectedfrontiers.com/industries/professional-services/",
-            "linkLabel": "Explore client delivery and approvals"
+            "title": "Bring a new employee on board",
+            "text": "Prepare the email account, computer and shared-file access the employee needs. Leave a clear record of which accounts belong to the business."
           },
           {
-            "title": "Field visits and follow-up",
-            "text": "For service teams, connect visit preparation, missing information and office follow-through. GPS collection and GIS integration can be scoped separately when locations or mapped assets matter.",
-            "href": "https://connectedfrontiers.com/industries/field-service/",
-            "linkLabel": "Explore field-service workflows"
+            "title": "Stop entering the same details twice",
+            "text": "Check the information arriving in a form or inbox and prepare the next record or task. Keep missing details and duplicates visible for staff review."
           },
           {
-            "title": "Get the approved quote to dispatch",
-            "text": "Test one accepted revision, service location and scope before connecting estimating and scheduling.",
+            "title": "Get an approved quote to the right people",
+            "text": "Carry the accepted scope, service location and next step from the office to scheduling and the team doing the job.",
             "href": "/insights/quote-to-job-handoff-checklist",
             "linkLabel": "Read the quote-to-job handoff checklist"
           },
           {
-            "title": "Keep a useful system in place",
-            "text": "A Python script, SQL report, spreadsheet improvement or API connection may solve the problem without replacing core software. We review exports, permissions and vendor access first.",
-            "href": "/workflow-automation-examples",
-            "linkLabel": "See focused automation examples"
+            "title": "Prepare the recurring report",
+            "text": "Bring approved spreadsheet or database exports together, check totals and exceptions, and give the responsible employee a report they can review."
           }
         ]
       },
       {
-        "heading": "What a first project includes",
-        "bullets": [
-          "One agreed workflow, the people involved and its current starting point",
-          "A review of existing software, exports, permissions and required connections",
-          "A written scope covering deliverables, price, ongoing costs and responsibilities",
-          "Testing with representative records, missing information and failure cases",
-          "Employee review, operating instructions, training and a clear recovery path"
-        ],
-        "callout": {
-          "title": "Measure the work before and after",
-          "text": "Compare time per task, turnaround, corrections, overdue follow-ups and total running cost. Establish the baseline with your team; no percentage saving is assumed."
-        }
-      },
-      {
-        "heading": "Does this need AI?",
-        "intro": "Often it does not. Use ordinary automation for clear rules and predictable records. AI can help with variable documents, internal search and draft summaries when it adds value and people can review the result.",
+        "heading": "Work with your current tools or review a new option",
+        "intro": "We review what you use today before proposing a change. Connected Frontiers is one option for shared tasks, documents and reporting; a smaller setup or connection may meet the immediate need.",
         "cards": [
           {
-            "title": "Seven workflows to evaluate",
-            "text": "Use the practical guide to choose work worth automating and understand what should stay human.",
+            "title": "Client work and follow-up",
+            "text": "Explore Connected Frontiers for shared delivery information, approvals and follow-up.",
+            "href": "https://connectedfrontiers.com/industries/professional-services/",
+            "linkLabel": "Explore client delivery and approvals"
+          },
+          {
+            "title": "Field visits and office follow-through",
+            "text": "Explore visit preparation, missing information and follow-up for a service team.",
+            "href": "https://connectedfrontiers.com/industries/field-service/",
+            "linkLabel": "Explore field-service workflows"
+          },
+          {
+            "title": "A focused connection or report",
+            "text": "See examples of improvements built around existing records and tools.",
+            "href": "/workflow-automation-examples",
+            "linkLabel": "See practical examples"
+          }
+        ]
+      },
+      {
+        "heading": "Know the scope and cost before work begins",
+        "intro": "We agree on the result, timing, price and any ongoing hardware or service costs. Setup includes checking the result with you and explaining how to use it. Ongoing support covers the systems, tasks and hours named in your agreement.",
+        "cards": [
+          {
+            "title": "Choose a recurring task worth improving",
+            "text": "The small-business guide walks through reporting, follow-up and other everyday work where automation can help.",
             "href": "/insights/ai-automation-for-small-business",
             "linkLabel": "Read the small-business automation guide"
           },
           {
-            "title": "Discuss one recurring problem",
-            "text": "Tell Chris what happens today, which tools you use and where work gets delayed. Start with a free 30-minute conversation.",
+            "title": "Discuss a recurring task",
+            "text": "Tell Chris which tools are involved and where work gets delayed or repeated.",
             "href": "/contact?service=automation&from=small-business",
-            "linkLabel": "Discuss your workflow"
+            "linkLabel": "Ask about reporting or automation"
+          },
+          {
+            "title": "Tell us what you need help with",
+            "text": "Start with a brief description. We will discuss the right service and next step.",
+            "href": "/contact",
+            "linkLabel": "Contact Chris"
           }
         ]
       }
@@ -562,29 +917,57 @@ export const pages: PageContent[] = [
     ]
   },
   {
-    slug: "how-engagements-work", navLabel: "How Engagements Work", metaTitle: "How Engagements Work | Randall Automation Works", eyebrow: "How engagements work",
-    title: "A measured path from operational problem to useful system.",
-    lead: "Begin with a clear question, test the idea in a controlled scope and expand only after employees and results support it.",
-    metaDescription: "How AI consulting engagements work: introductory conversation, paid assessment, roadmap, controlled pilot, measured review and managed support.",
-    aside: "Most work is packaged around defined deliverables and milestones so scope and cost are understood before implementation.",
-    sections: [
-      { heading: "1. Short introductory conversation", intro: "Discuss the organization, the frustrating workflow and the people affected. This is a fit check—not a full technical assessment.", bullets: ["Clarify the operational problem", "Identify likely stakeholders", "Discuss timing and broad constraints", "Determine whether a paid assessment is appropriate"] },
-      { heading: "2. Paid workflow or AI-readiness assessment", intro: "Observe the actual work, information and systems involved before proposing a solution.", bullets: ["Employee and manager interviews", "Current-state workflow map", "Information and system inventory", "Risk and data-readiness review", "Opportunity ranking"] },
-      { heading: "3. Prioritized roadmap", intro: "Receive a practical set of options organized by expected value, complexity, risk and dependency.", callout: { title: "An assessment does not obligate a build", text: "The roadmap belongs to the client and can support an informed decision about whether, when and how to proceed." } },
-      { heading: "4. Controlled pilot", intro: "Implement one defined workflow with agreed success measures, access boundaries and human review.", bullets: ["Written scope and deliverables", "Client responsibilities and dependencies", "Testing plan", "Documentation and training", "Fallback and correction process"] },
-      { heading: "5. Review measured results", intro: "Compare the pilot with the original process using time, accuracy, usability, information quality, operational impact and ongoing cost." },
-      { heading: "6. Expand only if justified", intro: "If the pilot proves useful, broaden it carefully or apply the pattern to another workflow." },
-      { heading: "7. Optional managed support", intro: "Choose a defined support plan for monitoring, controlled improvements, employee assistance, documentation and access reviews." },
-    ],
+    "slug": "how-engagements-work",
+    "navLabel": "How Working with RAW Works",
+    "metaTitle": "How AI & IT Services Work | Randall Automation Works",
+    "eyebrow": "Working with RAW",
+    "title": "Tell us what you need. Agree on the work. Get it done.",
+    "lead": "A clear starting point for an IT appointment, AI training or a larger software project. Work directly with Chris, with the cost and timing agreed before work begins.",
+    "metaDescription": "How to arrange AI and IT help from RAW: discuss the problem, agree on scope and cost, schedule the work, check the result and choose any ongoing support.",
+    "aside": "Start with a free 30-minute introductory conversation or send a short description of the problem. A service appointment or project is arranged separately.",
+    "sections": [
+      {
+        "heading": "1. Tell Chris what you need help with",
+        "intro": "Describe what is happening, the devices or software involved and when you need a result. We will discuss whether a service appointment, training session or project is the right fit."
+      },
+      {
+        "heading": "2. Agree on the work and cost",
+        "intro": "Confirm the result to deliver, the work included, timing and price. Hardware, subscriptions, provider usage and other ongoing costs are identified. A complex project may begin with a separately priced review so you can choose an informed next step.",
+        "callout": {
+          "title": "A useful review stands on its own",
+          "text": "If a paid assessment is the right starting point, its findings and recommendations are part of the agreed deliverable. A later implementation is a separate decision."
+        }
+      },
+      {
+        "heading": "3. Schedule and prepare",
+        "intro": "Agree on remote or on-site work, the people involved and the access needed. For changes to files or systems, review backup needs, likely disruption and how to return to the previous setup if needed."
+      },
+      {
+        "heading": "4. Check the result together",
+        "intro": "Try the setup with the people who will use it. Check representative work, explain any remaining issues and leave instructions suited to the job. Larger projects include agreed milestones and acceptance checks."
+      },
+      {
+        "heading": "5. Choose any ongoing help",
+        "intro": "A support plan can cover agreed devices, applications, backups or software connections. The agreement identifies routine tasks, support hours, response expectations, provider costs and how future changes are approved.",
+        "cards": [
+          {
+            "title": "Tell us what you need help with",
+            "text": "Bring a problem, an idea or a setup you want to improve.",
+            "href": "/contact",
+            "linkLabel": "Contact Chris"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "about",
     "navLabel": "About",
-    "metaTitle": "About Chris Randall | Automation & GIS in Montrose, CO",
+    "metaTitle": "About Chris Randall | AI & IT Services in Montrose, CO",
     "eyebrow": "The person behind RAW",
-    "title": "A practical background. A personal commitment.",
-    "lead": "I’m Chris Randall, founder of Randall Automation Works. My growing family and I are putting down roots in Montrose, Colorado, and I’m building a business around helping people make their everyday work run better.",
-    "metaDescription": "Meet Chris Randall in Montrose, Colorado. A background in plumbing, customer service, business operations, IT and GIS shapes his practical approach to automation.",
+    "title": "Local IT experience. A practical approach.",
+    "lead": "I’m Chris Randall, founder of Randall Automation Works. I help small businesses with everyday IT, useful AI and software that makes work easier. My growing family and I are putting down roots in Montrose, Colorado.",
+    "metaDescription": "Meet Chris Randall, providing AI and IT services in Montrose and Western Colorado. Practical experience in IT, GIS, field work and business operations.",
     "aside": "Based in Montrose. Building lasting relationships with businesses, utilities and field teams across Western Colorado.",
     "sections": [
       {
@@ -610,24 +993,24 @@ export const pages: PageContent[] = [
         ]
       },
       {
-        "heading": "Technical depth with everyday context.",
-        "intro": "Along the way, I’ve developed specialized experience in IT, GIS, software and automation. I enjoy figuring out how systems work and connecting them in ways that make sense to the people using them.",
+        "heading": "Technology that helps with everyday work.",
+        "intro": "Along the way, I’ve developed specialized experience in IT, GIS, software and automation. I enjoy figuring out why something is not working, explaining the options and helping people get useful results from their technology.",
         "cards": [
           {
-            "title": "Software, data and automation",
-            "text": "Python scripting, C# integrations, SQL reporting, JSON, APIs and SDKs, plus Visual Basic and VBA for established office workflows. The goal is useful connections and less repetitive work."
+            "title": "Business software and reporting",
+            "text": "Application setup, useful reports and connections that reduce repetitive work. My tools include Python, C#, SQL, JSON, APIs and SDKs, plus Visual Basic and VBA for established office processes."
           },
           {
             "title": "GIS, assets and field operations",
             "text": "Web maps, spatial data, field forms and asset records that connect field observations with office reporting, planning and follow-up."
           },
           {
-            "title": "Practical AI systems",
+            "title": "Practical AI and training",
             "text": "Assistants that search approved information, help with documents and support defined workflows, with appropriate permissions and human review. I use AI where it helps and straightforward code where the rules are clear."
           },
           {
-            "title": "Reliable systems and handoffs",
-            "text": "IT infrastructure, access controls, backup and recovery, employee training and practical documentation. A useful improvement should keep working after the initial setup."
+            "title": "Everyday IT and ongoing care",
+            "text": "Computers, business email, networks, access controls, backup and recovery, employee training and practical documentation. Support is arranged around the systems and responsibilities we agree to manage."
           }
         ]
       },
@@ -637,7 +1020,7 @@ export const pages: PageContent[] = [
       },
       {
         "heading": "What I’m building.",
-        "intro": "Connected Frontiers brings that same perspective into a business workspace: helping people, information and everyday work fit together. Custom automation, reporting and GIS projects start with the same question—what would make the work easier for your team?",
+        "intro": "Connected Frontiers brings that same perspective into a business workspace for shared tasks, documents and reporting. It is one option within RAW’s software services. IT appointments, AI training, reporting and GIS projects begin with your own needs and the tools that fit them.",
         "cards": [
           {
             "title": "Connected Frontiers",
@@ -656,30 +1039,75 @@ export const pages: PageContent[] = [
     ]
   },
   {
-    slug: "frequently-asked-questions", navLabel: "Frequently Asked Questions", metaTitle: "AI Automation FAQ | Randall Automation Works", eyebrow: "Frequently asked questions",
-    title: "Straight answers about scope, security, cost and what AI can actually do.",
-    lead: "A useful engagement starts with realistic expectations and clearly understood responsibility.",
-    metaDescription: "Frequently asked questions about AI consulting, workflow assessments, security, pricing, utility boundaries and managed support.",
-    aside: "Have a question that is not covered here? Ask it directly during an initial conversation.",
-    sections: [
-      { heading: "Do we need to know what should be automated?", intro: "No. A workflow assessment is designed to identify and rank opportunities with employees and managers." },
-      { heading: "Do we need to replace our current software?", intro: "Usually not. The first question is whether existing spreadsheets, databases, shared drives and applications can be connected or used more consistently." },
-      { heading: "Does every automation project use AI?", intro: "No. Many reliable improvements come from a focused Python program, SQL query, JSON or API connection, Visual Basic tool or a clearer process. AI is recommended only when it adds value that simpler rule-based automation cannot provide as well." },
-      { heading: "Is our organization too small?", intro: "Organizations with roughly 2–100 employees often benefit because repetitive work and knowledge bottlenecks affect a larger share of the team." },
-      { heading: "How is work priced?", intro: "Most assessments and implementations are scoped as defined fixed-price or milestone-based packages. Hourly rates can apply to advisory work and out-of-scope support. Ongoing services may use a monthly support package. Third-party software and AI usage are separate and disclosed." },
-      { heading: "Will AI output always be correct?", intro: "No. AI can misunderstand information or generate incorrect content. Workflows use source links, review steps, limits and qualified human judgment appropriate to the risk." },
-      { heading: "Does AI train on our data?", intro: "Client information is not used to train public models without authorization. Specific retention and training terms depend on the selected service and account configuration and are reviewed before use." },
-      { heading: "Can this connect to SCADA?", intro: "Only approved read-only exports or separated reporting pathways may be considered initially. The consultancy does not perform autonomous control, write-enabled AI access, PLC programming or safety-critical operational decisions." },
-      { heading: "What happens after a pilot?", intro: "The client reviews measured results and decides whether to stop, adjust, expand or place the workflow under a defined managed-support plan." },
-      { heading: "Who owns the resulting work?", intro: "Client ownership, licenses, reusable components and third-party services are identified in the written agreement. Client data remains client-owned." },
-    ],
+    "slug": "frequently-asked-questions",
+    "navLabel": "Frequently Asked Questions",
+    "metaTitle": "AI & IT Services FAQ | Randall Automation Works",
+    "eyebrow": "Frequently asked questions",
+    "title": "Straight answers before you get started.",
+    "lead": "What RAW can help with, how work is arranged and what to expect from AI, software and ongoing support.",
+    "metaDescription": "Answers about small-business IT help, AI setup and training, appointments, pricing, software ownership and ongoing support from RAW in Western Colorado.",
+    "aside": "Have a question about your own setup? Send Chris a short description and we will discuss the right next step.",
+    "sections": [
+      {
+        "heading": "Can you help with ordinary computer, printer or Wi-Fi problems?",
+        "intro": "Yes. IT Setup & Support includes computer and printer setup, connection troubleshooting, business email, Microsoft 365 and Google Workspace. Describe the issue and equipment so we can agree on the work and appointment timing."
+      },
+      {
+        "heading": "Do you offer on-site and remote help?",
+        "intro": "We discuss the location, access and type of work to choose a remote or on-site appointment. RAW is based in Montrose and serves Western Colorado. Availability, travel and scheduling are confirmed before work begins."
+      },
+      {
+        "heading": "Do we need to know which AI tool or service to choose?",
+        "intro": "No. Bring a task you want help with and the tools you use today. We can review suitable options, costs and setup needs, then teach your team how to use and check the results."
+      },
+      {
+        "heading": "Is our business too small?",
+        "intro": "RAW works with small businesses, including owner-operated businesses and small teams. The starting point is a useful problem to solve and a scope that fits your needs."
+      },
+      {
+        "heading": "Do we need to replace our software or use Connected Frontiers?",
+        "intro": "No. We first review your existing applications, spreadsheets and shared files. Connected Frontiers is a product option when it fits your requirements. You can hire RAW for IT help, AI training or a software project on its own."
+      },
+      {
+        "heading": "How is work priced?",
+        "intro": "We agree on the scope, price and timing before starting. Work may be arranged as a service appointment, a defined project or an ongoing support plan. Hardware, software subscriptions, AI usage and other provider costs are identified separately. More complex work may begin with a separately priced assessment."
+      },
+      {
+        "heading": "Can you provide ongoing support?",
+        "intro": "Yes, for systems and responsibilities agreed in a support plan. The agreement names the covered devices or applications, routine tasks, support hours, response expectations and costs. New projects and changes are discussed before additional work begins."
+      },
+      {
+        "heading": "Does every project use AI?",
+        "intro": "No. Computer setup, file access, backups, reporting and many software connections use ordinary IT tools or clear rules. AI is considered where it helps with the task and the result can be reviewed."
+      },
+      {
+        "heading": "Will AI output always be correct?",
+        "intro": "No. AI can misunderstand information or produce incorrect content. Setup and training include checking source information and reviewing results before decisions or consequential actions."
+      },
+      {
+        "heading": "How is our information handled when using AI?",
+        "intro": "We agree on approved information, user access and provider accounts before setup. Retention and training terms depend on the selected service and configuration. Client information is not used to train public models without authorization."
+      },
+      {
+        "heading": "Can this connect to SCADA or utility operations?",
+        "intro": "Only approved read-only exports or separated reporting pathways may be considered initially. The consultancy does not perform autonomous control, write-enabled AI access, PLC programming or safety-critical operational decisions. Qualified operators retain operational authority."
+      },
+      {
+        "heading": "Who owns our data and the resulting work?",
+        "intro": "Client data remains client-owned. The written agreement identifies ownership of deliverables, licenses, reusable components, provider accounts and third-party services, along with the handoff and ongoing responsibilities."
+      }
+    ]
   },
   {
-    slug: "contact", navLabel: "Contact", metaTitle: "Contact | Randall Automation Works", eyebrow: "Contact",
-    title: "What should work better together?",
-    lead: "Tell me about one task, the tools you use and what you would like to improve. We can start with a free 30-minute conversation.",
-    metaDescription: "Contact Randall Automation Works to discuss a workflow assessment, automation pilot, GIS integration or responsible AI project.",
-    aside: "Please do not send passwords, protected records, confidential customer data or sensitive operational information through the contact form.", sections: [],
+    "slug": "contact",
+    "navLabel": "Contact",
+    "metaTitle": "Contact Chris for AI & IT Help | Montrose, CO | RAW",
+    "eyebrow": "Contact Chris",
+    "title": "Tell us what you need help with.",
+    "lead": "A computer problem, business email, backups, useful AI or a software idea—start with a short description. Chris will follow up to discuss the work and timing. You can also book a free 30-minute introductory conversation.",
+    "metaDescription": "Contact Chris Randall for small-business AI and IT help in Montrose and Western Colorado. Discuss computer support, email, backups, AI tools or business software.",
+    "aside": "Please do not send passwords, protected records, confidential customer data or sensitive operational information through the contact form.",
+    "sections": []
   },
   {
     slug: "privacy", navLabel: "Privacy Policy", metaTitle: "Privacy Policy | Randall Automation Works", eyebrow: "Privacy policy",

@@ -1,0 +1,32 @@
+/* RAW brand foundation. Import once; values are semantic and reusable. */
+:root {
+  --raw-charcoal: #111617;
+  --raw-charcoal-raised: #1B2427;
+  --raw-paper: #EEECE7;
+  --raw-copper: #DFAD86;
+  --raw-copper-deep: #92552F;
+  --raw-blue: #73B5D9;
+  --raw-blue-deep: #245F79;
+  --raw-blue-gray: #527889;
+  --raw-text-on-dark: #EEECE7;
+  --raw-muted-on-dark: #B6C0C3;
+  --raw-text-on-light: #111617;
+  --raw-muted-on-light: #4D5E63;
+  --raw-line-on-dark: #354347;
+  --raw-line-on-light: #CBCBC4;
+  --raw-font-sans: "Manrope", Arial, sans-serif;
+  --raw-font-serif: "Source Serif 4", Georgia, serif;
+  --raw-radius-button: 4px;
+  --raw-radius-card: 8px;
+  --raw-space-1: 4px;
+  --raw-space-2: 8px;
+  --raw-space-3: 12px;
+  --raw-space-4: 16px;
+  --raw-space-6: 24px;
+  --raw-space-8: 32px;
+  --raw-space-12: 48px;
+  --raw-space-16: 64px;
+  --raw-space-24: 96px;
+}
+/* Copper and clear blue are accents/text on charcoal. On paper, use
+   charcoal body text and deep blue links. Blue-gray is decorative. */

@@ -1,10 +1,12 @@
 # Randall Automation Works website
 
-A portable, static-first Next.js website for Randall Automation Works, a Western Colorado AI automation and systems-integration consultancy. The site contains no required staging-platform branding, authentication, runtime APIs or hard-coded staging URL.
+A portable Next.js website for Randall Automation Works, offering AI and IT services to small businesses in Montrose and Western Colorado. The site introduces everyday IT support, AI setup and training, cloud and backups, and business software before its more specialized capabilities.
 
 ## Current status
 
-The selected brand name is **Randall Automation Works**, founded by Chris Randall. **R.A.W.** is used only as a secondary monogram paired with the full business name. The permanent domain is `randallautomationworks.com`. Before a broader public launch, confirm the legal entity, optional scheduling link and final legal language.
+The business is **Randall Automation Works LLC**, founded by Chris Randall, and uses **RAW** as its short name. The descriptor is **AI & IT Services for Small Businesses**. The permanent domain is `randallautomationworks.com`.
+
+The current identity follows the copper, charcoal and blue business card. See [`BRAND.md`](./BRAND.md), the outlined logo masters and tokens in `public/brand/`, and the visual guide in `design/raw-brand-2026/`. Historical concepts are retained for reference. Use the current masters for the website, documents, email and social graphics.
 
 The contact form validates in the browser and submits to a client-owned Formspree endpoint. Business email and phone links provide a direct fallback.
 
@@ -82,7 +84,9 @@ Keep the honeypot, consent language and warning against submitting sensitive inf
 - `app/page.tsx` — home page
 - `app/[slug]/page.tsx` — static interior-page renderer
 - `app/page-content.ts` — page copy and metadata
-- `app/globals.css` — complete responsive visual system
+- `app/globals.css` — shared responsive layouts
+- `app/raw-brand.css` — current brand application and homepage
+- `public/brand/` — canonical logo, graphics and design tokens
 - `components/site-shell.tsx` — shared header and footer
 - `components/contact-form.tsx` — replaceable form adapter
 - `app/sitemap.ts` and `app/robots.ts` — SEO foundations

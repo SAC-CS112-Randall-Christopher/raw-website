@@ -2,72 +2,132 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { bookingLink } from "../components/site-shell";
 
-// Include the homepage in route metadata so client history restores its head.
+const description = "AI and IT services for small businesses in Montrose and Western Colorado. Computer and Wi-Fi support, business email, backups, AI training and business software.";
+
 export const metadata: Metadata = {
-  title: { absolute: "AI Setup & Automation in Montrose, CO | Randall Automation Works" },
-  description: "AI assistant and LLM setup, workflow automation and systems integration based in Montrose, Colorado, serving Western Colorado businesses and utilities.",
+  title: { absolute: "AI & IT Services in Montrose, CO | Randall Automation Works" },
+  description,
   alternates: { canonical: "/" },
   robots: { index: true, follow: true },
   openGraph: {
-    type: "website",
-    locale: "en_US",
-    siteName: "Randall Automation Works",
-    url: "/",
-    title: "Your software works. We make it work together.",
-    description: "Custom AI assistants and connected workflows, based in Montrose and serving Western Colorado businesses and utilities.",
-    images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "Randall Automation Works" }],
+    type: "website", locale: "en_US", siteName: "Randall Automation Works", url: "/",
+    title: "AI & IT Services for Small Businesses | RAW",
+    description,
+    images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "RAW — AI & IT Services for Small Businesses" }],
   },
   twitter: {
-    card: "summary_large_image",
-    title: "Randall Automation Works",
-    description: "AI setup and workflow automation based in Montrose, Colorado, serving Western Colorado organizations.",
-    images: ["/opengraph-image.png"],
+    card: "summary_large_image", title: "AI & IT Services for Small Businesses | RAW",
+    description, images: ["/opengraph-image.png"],
   },
 };
 
-const opportunities = [
-  { number: "01", tag: "OFFICE & CUSTOMER WORK", title: "One customer. The whole picture.", text: "Bring priorities, shared information and next steps into a workspace shaped around your team.", href: "https://connectedfrontiers.com/platform/", link: "Explore Connected Frontiers" },
-  { number: "02", tag: "REPORTING & AUTOMATION", title: "Build the report. Skip the repeat work.", text: "Turn approved database records and exports into repeatable reports. Use clear rules for routine steps and AI to help explore the information.", href: "/workflow-automation-examples", link: "Explore the opportunities" },
-  { number: "03", tag: "GIS & FIELD OPERATIONS", title: "Connect the field to the office.", text: "Link inspections, mapped assets and follow-up. Give the next person the information they need to keep work moving.", href: "/gis-and-field-operations", link: "Explore field workflows" },
+const services = [
+  {
+    id: "it", title: "IT Setup & Support", href: "/it-services", link: "Explore IT services",
+    text: "Get the everyday technology your business depends on working properly.",
+    examples: ["Computers, printers and new employee setup", "Wi-Fi, networks and troubleshooting", "Business email, Microsoft 365 and Google Workspace"],
+  },
+  {
+    id: "ai", title: "AI Setup & Training", href: "/ai-services", link: "Explore AI services",
+    text: "Choose useful AI tools, set them up for your business and learn how to use them.",
+    examples: ["AI tool selection and account setup", "Practical training for you and your team", "Assistants, document search and routine office tasks"],
+  },
+  {
+    id: "cloud", title: "Cloud & Backups", href: "/cloud-backups", link: "Explore cloud & backup services",
+    text: "Make business files easier to access, protect and recover.",
+    examples: ["Cloud storage, file sharing and migrations", "Backup setup and recovery checks", "Account security and application hosting"],
+  },
+  {
+    id: "software", title: "Business Software", href: "/business-software", link: "Explore software services",
+    text: "Get more from your existing software, or build a tool for the job you need done.",
+    examples: ["Business app setup and software connections", "Reports, dashboards and less duplicate entry", "Custom tools, GIS and field applications"],
+  },
 ];
+
+function ServiceIcon({ kind }: { kind: string }) {
+  return (
+    <svg className="raw-service-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {kind === "it" && <><rect x="5" y="5" width="22" height="16" rx="2" /><path d="M11 27h10M16 21v6M10 16h12" /></>}
+      {kind === "ai" && <><rect x="10" y="10" width="12" height="12" rx="3" /><path d="M13 3v7m6-7v7M13 22v7m6-7v7M3 13h7m-7 6h7m12-6h7m-7 6h7" /><path d="m13 17 3-4 3 4m-5-1h4" /></>}
+      {kind === "cloud" && <><path d="M10 24H8a6 6 0 0 1-.6-12A9 9 0 0 1 25 10.5 6.8 6.8 0 0 1 24 24h-2" /><path d="M16 15v14m-5-9 5-5 5 5" /></>}
+      {kind === "software" && <><rect x="4" y="5" width="24" height="22" rx="2" /><path d="M4 11h24m-18 6-3 3 3 3m12-6 3 3-3 3m-5-7-2 8" /></>}
+    </svg>
+  );
+}
 
 export default function Home() {
   return (
     <main id="main-content">
-      <section className="raw-hero">
+      <section className="raw-hero" aria-labelledby="home-title">
         <div className="shell raw-hero-copy">
-            <p className="eyebrow">Practical AI. Connected systems.</p>
-            <h1>Your software works.<br /><em>We make it work together.</em></h1>
-            <p className="raw-hero-intro">Practical automation, connected business information and software shaped around the people doing the work. Start with one useful improvement.</p>
-            <div className="button-row"><a className="button button-primary" href="https://connectedfrontiers.com/">Explore Connected Frontiers <span aria-hidden="true">↗</span></a><a className="raw-watch-link" href={bookingLink} target="_blank" rel="noreferrer">Talk through your workflow <span aria-hidden="true">↗</span></a></div>
-        </div>
-        <section className="shell connected-product" id="connected-frontiers" aria-labelledby="connected-frontiers-title">
-          <div className="connected-product-copy">
-            <p className="eyebrow">Connected Frontiers · A platform by RAW</p>
-            <h2 id="connected-frontiers-title">Your Business.<br /><em>Connected.</em></h2>
-            <p>A cloud-hosted workspace that brings your people, business information and daily work together. Start fresh, discuss moving a workflow or connect the tools you already use.</p>
-            <div className="button-row"><a className="button button-primary" href="https://connectedfrontiers.com/platform/">Explore the platform <span aria-hidden="true">↗</span></a><a className="text-link" href="https://connectedfrontiers.com/industries/">Find your industry <span aria-hidden="true">↗</span></a></div>
+          <p className="eyebrow">Montrose · Western Colorado</p>
+          <h1 id="home-title">AI &amp; IT services<br /><span>for small business.</span></h1>
+          <p className="raw-hero-intro">Computers, Wi-Fi, email, backups, business software and AI. Get the technology help you need from Chris Randall, your local contact at RAW.</p>
+          <div className="button-row">
+            <Link className="button button-primary" href="/contact">Tell us what you need</Link>
+            <a className="raw-hero-link" href="#services">See how we can help</a>
           </div>
-          <div className="connected-product-details">
-            <p className="connected-product-kicker">A clearer place to start each day</p>
-            <article><span>01</span><div><h3>Bring the work together</h3><p>Explore tasks, shared documents, dashboards and reporting around your team’s priorities.</p></div></article>
-            <article><span>02</span><div><h3>Make it fit your business</h3><p>Start with familiar industry workflows, then shape the setup with hands-on help from RAW.</p></div></article>
-            <article><span>03</span><div><h3>Build on what works</h3><p>Review useful software connections and choose where optional AI can help.</p></div></article>
-            <a className="text-link" href="https://connectedfrontiers.com/how-it-works/">See how we get you started <span aria-hidden="true">↗</span></a>
-          </div>
-        </section>
-      </section>
-
-      <section className="raw-opportunities section">
-        <div className="shell"><div className="raw-section-heading"><div><p className="eyebrow">A few good places to start</p><h2>Where could this help?</h2></div><p>Start with the work that keeps getting stuck between people, programs and spreadsheets.</p></div>
-          <div className="raw-opportunity-list">{opportunities.map(item => <article key={item.number}><span className="raw-number">{item.number}</span><div><p className="eyebrow">{item.tag}</p><h3>{item.title}</h3></div><div><p>{item.text}</p><Link className="text-link" href={item.href}>{item.link} <span aria-hidden="true">↗</span></Link></div></article>)}</div>
-          <p className="raw-scope-note">Explore Connected Frontiers for your business workspace. Custom reporting, integrations and GIS work are scoped around your systems.</p>
+          <p className="raw-hero-scope">One-time help. Defined projects. Ongoing support.</p>
         </div>
       </section>
 
-      <section className="section raw-approach"><div className="shell raw-approach-grid"><div><p className="eyebrow">Real work. Real understanding.</p><h2>Built with you.<br />For the way you work.</h2><p>I’m Chris Randall. My experience runs from plumbing and customer service to office operations, project management, IT and GIS. I bring that perspective to connecting people and the tools they depend on.</p><Link className="text-link" href="/about">Meet the person behind RAW <span aria-hidden="true">↗</span></Link></div><ol><li><span>01</span><div><h3>Start with one workflow.</h3><p>A free 30-minute consultation to understand the task, the people and the software involved.</p></div></li><li><span>02</span><div><h3>Agree on the useful result.</h3><p>Define the scope, price and ongoing costs. A paid assessment can help with more complex work.</p></div></li><li><span>03</span><div><h3>Build, test and hand over.</h3><p>Try it with your team. Document the process. Add support when you need it.</p></div></li></ol></div></section>
+      <section className="section raw-services" id="services" aria-labelledby="services-heading">
+        <div className="shell">
+          <div className="raw-section-heading">
+            <div><p className="eyebrow">Practical help for your business</p><h2 id="services-heading">What do you need<br />help with?</h2></div>
+            <p>Start with one computer, a new tool or a recurring problem. RAW can help you get it set up, sort it out and keep it useful.</p>
+          </div>
+          <div className="raw-service-grid">
+            {services.map(service => (
+              <article className="raw-service" key={service.id}>
+                <ServiceIcon kind={service.id} />
+                <h3><Link href={service.href}>{service.title}</Link></h3>
+                <p>{service.text}</p>
+                <ul>{service.examples.map(example => <li key={example}>{example}</li>)}</ul>
+                <Link className="text-link" href={service.href}>{service.link}</Link>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
 
-      <section className="cta-section"><div className="shell cta-inner"><div><p className="eyebrow eyebrow-light">Let’s connect the dots.</p><h2>What should work<br />better together?</h2><p>Bring one task. We’ll find a useful place to start.</p><Link className="cta-message" href="/contact">Prefer email? Send a message →</Link></div><a className="button button-sand" href={bookingLink} target="_blank" rel="noreferrer">Book a free consultation <span aria-hidden="true">↗</span></a></div></section>
+      <section className="raw-support-section" aria-labelledby="support-heading">
+        <div className="shell raw-support-inner">
+          <div><p className="eyebrow">Help that fits</p><h2 id="support-heading">A single fix or a familiar<br />person to call.</h2></div>
+          <div><p>Book help for an immediate need, plan an upgrade or arrange ongoing support for the systems your team uses. We’ll agree on the work, availability and cost before getting started.</p><Link className="text-link" href="/how-engagements-work">How working with RAW works</Link></div>
+        </div>
+      </section>
+
+      <section className="section raw-approach" aria-labelledby="approach-heading">
+        <div className="shell raw-approach-grid">
+          <div>
+            <p className="eyebrow">Local help. A direct conversation.</p>
+            <h2 id="approach-heading">Hi, I’m Chris.</h2>
+            <p>My experience spans hands-on trades, customer service, office operations, IT and GIS. I understand how much the everyday tools matter when you’re trying to run a business.</p>
+            <p>Tell me what you need working. I’ll help you find a practical way forward.</p>
+            <Link className="text-link" href="/about">Meet the person behind RAW</Link>
+          </div>
+          <ol className="raw-steps">
+            <li><span>01</span><div><h3>Tell me what you need.</h3><p>Send a message or book a free 30-minute consultation. A problem, a question or an idea is enough to start.</p></div></li>
+            <li><span>02</span><div><h3>Get a clear plan and price.</h3><p>Agree on the scope, timing and ongoing costs. Complex work may begin with a paid assessment.</p></div></li>
+            <li><span>03</span><div><h3>Get it working. Know how to use it.</h3><p>Set up and test the solution, explain it to your team and agree on any support you need.</p></div></li>
+          </ol>
+        </div>
+      </section>
+
+      <section className="raw-software-feature" aria-labelledby="software-heading">
+        <div className="shell raw-software-inner">
+          <div><p className="eyebrow">When your business needs more</p><h2 id="software-heading">Software that fits<br />the way you work.</h2></div>
+          <div><p>Connect your existing tools, improve reporting or discuss a custom application. Connected Frontiers, a business workspace by RAW, is another option for bringing your team’s work together.</p><div className="raw-inline-links"><Link className="text-link" href="/business-software">Business software services</Link><a className="text-link" href="https://connectedfrontiers.com/">Explore Connected Frontiers</a></div></div>
+        </div>
+      </section>
+
+      <section className="cta-section">
+        <div className="shell cta-inner">
+          <div><p className="eyebrow eyebrow-light">Let’s get it working</p><h2>What can RAW<br />help you with?</h2><p>Tell Chris what you need. We’ll work out the next step together.</p></div>
+          <div className="raw-cta-actions"><Link className="button button-sand" href="/contact">Contact Chris</Link><a href={bookingLink} target="_blank" rel="noreferrer">Book a free consultation</a></div>
+        </div>
+      </section>
     </main>
   );
 }

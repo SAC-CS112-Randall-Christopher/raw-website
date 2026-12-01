@@ -1,0 +1,88 @@
+{
+  "brand": "Randall Automation Works",
+  "shortName": "RAW",
+  "descriptor": "AI & IT Services for Small Businesses",
+  "region": "Montrose · Western Colorado",
+  "version": "2026-12-01",
+  "colors": {
+    "charcoal": "#111617",
+    "charcoalRaised": "#1B2427",
+    "paper": "#EEECE7",
+    "copper": "#DFAD86",
+    "copperDeep": "#92552F",
+    "blue": "#73B5D9",
+    "blueDeep": "#245F79",
+    "blueGray": "#527889",
+    "mutedDark": "#B6C0C3",
+    "mutedLight": "#4D5E63",
+    "lineDark": "#354347",
+    "lineLight": "#CBCBC4"
+  },
+  "fonts": {
+    "sans": {
+      "family": "Manrope",
+      "fallback": "Arial, sans-serif",
+      "source": "/fonts/manrope-81401990.woff2",
+      "weights": [
+        400,
+        500,
+        600,
+        650,
+        700
+      ]
+    },
+    "serif": {
+      "family": "Source Serif 4",
+      "fallback": "Georgia, serif",
+      "source": "/fonts/source-serif-4-f81edfa3.woff2",
+      "weights": [
+        500,
+        600,
+        700,
+        750
+      ]
+    }
+  },
+  "type": {
+    "body": "1rem",
+    "bodyLineHeight": 1.65,
+    "label": "0.875rem",
+    "hero": "clamp(2.5rem, 5.6vw, 5rem)",
+    "heading": "clamp(2rem, 3.6vw, 3.5rem)"
+  },
+  "spacing": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32,
+    48,
+    64,
+    96
+  ],
+  "radius": {
+    "button": "4px",
+    "card": "8px",
+    "badge": "999px"
+  },
+  "services": [
+    "IT Setup & Support",
+    "AI Setup & Training",
+    "Cloud & Backups",
+    "Business Software"
+  ],
+  "voice": {
+    "verbs": [
+      "set up",
+      "fix",
+      "connect",
+      "back up",
+      "teach",
+      "build",
+      "maintain"
+    ],
+    "primaryCTA": "Tell us what you need help with",
+    "support": "Describe actual service hours and covered systems in the agreement."
+  }
+}

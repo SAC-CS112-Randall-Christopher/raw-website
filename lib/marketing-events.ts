@@ -1,6 +1,7 @@
 // Only these public pages and fixed categories may enter marketing measurement.
 export const marketingPaths = [
-  "/", "/services", "/small-businesses", "/utilities-and-special-districts",
+  "/", "/services", "/it-services", "/ai-services", "/cloud-backups", "/business-software",
+  "/small-businesses", "/utilities-and-special-districts",
   "/gis-and-field-operations", "/gis-modernization", "/responsible-ai-and-security",
   "/local-ai-deployments", "/hosted-ai-deployments", "/workflow-automation-examples",
   "/how-engagements-work", "/about", "/contact", "/frequently-asked-questions",
