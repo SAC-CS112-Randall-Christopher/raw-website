@@ -34,8 +34,17 @@ production code remains authoritative in this repository.
   sitemap submission, search performance and the property-level Search generative
   AI control are not verified yet. OpenSEO was offered as an optional connection
   for actual Search Console reporting; it is not confirmed connected.
-- Device-sized browser testing was unavailable in the brand release. No Core Web
-  Vitals pass or mobile field-data result is claimed without separate evidence.
+- Google PageSpeed Insights mobile lab audit of the published brand homepage:
+  Performance 93, Accessibility 100, Best Practices 100, SEO 100; FCP 1.1s,
+  LCP 3.0s, TBT 0ms, CLS 0, Speed Index 3.7s. Captured December 1, 2026 at
+  4:18 PM Mountain on emulated Moto G Power / slow 4G. No real-user field data
+  was available. These are synthetic audit scores, not rankings or a field
+  Core Web Vitals pass.
+- The audit identified late discovery/priority of the decorative hero image.
+  A homepage-only high-priority image preload now makes that request available
+  in the initial HTML without changing the design or downloading it on service
+  pages. Post-deployment performance is measured separately; gains are not assumed.
+- Baseline report: https://pagespeed.web.dev/analysis/https-randallautomationworks-com/16sgz55h10bc0pmvyvipg2?form_factor=mobile
 
 ## Search intent baseline
 
@@ -77,6 +86,7 @@ keyword stuffing or thin near-duplicate city pages.
 - Google Organization data: https://developers.google.com/search/docs/appearance/structured-data/organization
 - Google robots metadata: https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag
 - OpenAI crawlers: https://developers.openai.com/api/docs/bots
+- Chrome LCP request discovery: https://developer.chrome.com/docs/performance/insights/lcp-discovery
 - Google documentation updates: https://developers.google.com/search/updates
 
 Google's current guidance says SEO fundamentals also support generative search,
