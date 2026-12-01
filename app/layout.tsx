@@ -3,6 +3,7 @@ import { MarketingMeasurement } from "../components/marketing-measurement";
 import { FontPreloads } from "../components/font-preloads";
 import { Footer, Header } from "../components/site-shell";
 import "./fonts.css";
+import "../public/brand/raw-brand-tokens.css";
 import "./globals.css";
 import "./raw-brand.css";
 
@@ -11,11 +12,11 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://randallautomationwo
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "AI Setup & Automation in Montrose, CO | Randall Automation Works",
+    default: "AI & IT Services in Montrose, CO | Randall Automation Works",
     template: "%s | Randall Automation Works",
   },
   description:
-    "AI assistant and LLM setup, workflow automation and systems integration based in Montrose, Colorado, serving Western Colorado businesses and utilities.",
+    "AI and IT services for small businesses in Montrose and Western Colorado. Computer and Wi-Fi support, business email, backups, AI training and business software.",
   applicationName: "Randall Automation Works",
   category: "Business Services",
   alternates: { canonical: "/" },
@@ -24,20 +25,20 @@ export const metadata: Metadata = {
     locale: "en_US",
     siteName: "Randall Automation Works",
     url: "/",
-    title: "Your software works. We make it work together.",
+    title: "AI & IT Services for Small Businesses | RAW",
     description:
-      "Custom AI assistants and connected workflows, based in Montrose and serving Western Colorado businesses and utilities.",
-    images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "Randall Automation Works" }],
+      "Everyday IT support, practical AI help, cloud and backups, and business software. Based in Montrose, serving Western Colorado.",
+    images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "RAW — AI & IT Services for Small Businesses" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Randall Automation Works",
+    title: "AI & IT Services for Small Businesses | RAW",
     description:
-      "AI setup and workflow automation based in Montrose, Colorado, serving Western Colorado organizations.",
+      "Everyday IT support, practical AI help, cloud and backups, and business software. Based in Montrose, serving Western Colorado.",
     images: ["/opengraph-image.png"],
   },
   robots: { index: true, follow: true },
-  icons: { icon: "/favicon.svg", shortcut: "/favicon.svg" },
+  icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/brand/raw-favicon-32.png", sizes: "32x32", type: "image/png" }], shortcut: "/favicon.svg", apple: "/brand/raw-favicon-180.png" },
 };
 
 const structuredData = {
@@ -62,7 +63,7 @@ const structuredData = {
       "Utility operations and technology specialist with hands-on experience in Python, SQL, JSON integration, Visual Basic, GIS, IT infrastructure, cybersecurity, agentic workflows, RAG knowledge systems and responsible AI configuration.",
   },
   description:
-    "Practical code-first automation, responsible AI and systems integration for Western Colorado small businesses, utilities and local organizations.",
+    "AI and IT services for small businesses in Montrose and Western Colorado: IT setup and support, AI setup and training, cloud and backups, and business software.",
   areaServed: [
     "Montrose",
     "Grand Junction",
@@ -77,22 +78,20 @@ const structuredData = {
   ],
   hasOfferCatalog: {
     "@type": "OfferCatalog",
-    name: "Automation and AI services",
+    name: "AI and IT services",
     itemListElement: [
       { "@type": "Offer", itemOffered: { "@type": "Service", name: "Connected Frontiers workspace setup", url: "https://connectedfrontiers.com/", description: "Business workspace configuration and systems integration with Randall Automation Works.", provider: { "@id": `${siteUrl}/#business` } } },
       ...[
-      "AI assistant and LLM setup",
-      "Workflow automation",
-      "Python automation",
-      "SQL reporting",
-      "API and systems integration",
-      "GIS workflow automation",
-      "AI readiness assessment",
-    ].map((name) => ({
+      { name: "IT Setup & Support", path: "/it-services" },
+      { name: "AI Setup & Training", path: "/ai-services" },
+      { name: "Cloud & Backups", path: "/cloud-backups" },
+      { name: "Business Software", path: "/business-software" },
+    ].map(({ name, path }) => ({
       "@type": "Offer",
       itemOffered: {
         "@type": "Service",
         name,
+        url: `${siteUrl}${path}`,
         provider: { "@id": `${siteUrl}/#business` },
         areaServed: "Western Colorado",
       },

@@ -5,17 +5,34 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://randallautomationworks.com";
   const indexablePages = pages.filter((page) => page.indexable !== false);
   // Dates record actual content edits, rather than the time of each build.
-  const updatedPages = new Set(["services", "workflow-automation-examples", "about", "contact", "gis-and-field-operations", "small-businesses", "local-ai-deployments", "privacy", "terms"]);
+  const modifiedDates: Record<string, string> = {
+    services: "2026-12-01",
+    "it-services": "2026-12-01",
+    "ai-services": "2026-12-01",
+    "cloud-backups": "2026-12-01",
+    "business-software": "2026-12-01",
+    "small-businesses": "2026-12-01",
+    about: "2026-12-01",
+    contact: "2026-12-01",
+    "how-engagements-work": "2026-12-01",
+    "frequently-asked-questions": "2026-12-01",
+    "workflow-automation-examples": "2026-11-12",
+    "gis-and-field-operations": "2026-11-22",
+    "local-ai-deployments": "2026-10-11",
+    privacy: "2026-11-12",
+    terms: "2026-09-30",
+  };
   return [
-    { url: base, changeFrequency: "monthly", priority: 1, lastModified: "2026-11-12" },
+    { url: base, changeFrequency: "monthly", priority: 1, lastModified: "2026-12-01" },
     ...indexablePages.map((page) => ({
       url: `${base}/${page.slug}`,
       changeFrequency: "monthly" as const,
-      ...(updatedPages.has(page.slug) ? { lastModified: page.slug === "gis-and-field-operations" ? "2026-11-22" : page.slug === "services" ? "2026-11-15" : ["services", "workflow-automation-examples", "about", "contact", "gis-and-field-operations", "small-businesses", "privacy"].includes(page.slug) ? "2026-11-12" : page.slug === "local-ai-deployments" ? "2026-10-11" : "2026-09-30" } : {}),
-      priority: ["services", "utilities-and-special-districts", "small-businesses", "gis-and-field-operations", "responsible-ai-and-security", "local-ai-deployments", "hosted-ai-deployments", "workflow-automation-examples", "about"].includes(page.slug) ? .8 : .6,
+      ...(modifiedDates[page.slug] ? { lastModified: modifiedDates[page.slug] } : {}),
+      priority: ["services", "it-services", "ai-services", "cloud-backups", "business-software", "utilities-and-special-districts", "small-businesses", "gis-and-field-operations", "responsible-ai-and-security", "local-ai-deployments", "hosted-ai-deployments", "workflow-automation-examples", "about"].includes(page.slug) ? .8 : .6,
     })),
     { url: `${base}/gis-modernization`, changeFrequency: "monthly", priority: .9 },
-    { url: `${base}/insights`, changeFrequency: "weekly", priority: .7, lastModified: "2026-11-22" },
+    { url: `${base}/insights`, changeFrequency: "weekly", priority: .7, lastModified: "2026-11-29" },
+    { url: `${base}/insights/quote-to-job-handoff-checklist`, changeFrequency: "monthly", priority: .9, lastModified: "2026-11-29" },
     { url: `${base}/insights/offline-field-inspection-sync-checklist`, changeFrequency: "monthly", priority: .9, lastModified: "2026-11-22" },
     { url: `${base}/insights/ai-assistant-pilot-acceptance-tests`, changeFrequency: "monthly", priority: .9, lastModified: "2026-11-15" },
     { url: `${base}/insights/ai-assistant-action-approval`, changeFrequency: "monthly", priority: .9, lastModified: "2026-11-12" },

@@ -47,10 +47,12 @@ export default function InsightsPage() {
           <div className="section-heading split-heading">
             <div>
               <p className="eyebrow">Latest guide</p>
-              <h2>Prove the field record reaches the office.</h2>
+              <h2>Send dispatch the work the customer approved.</h2>
             </div>
-            <p>Test capture, reconnect and office follow-up before accepting an offline inspection rollout.</p>
+            <p>Check the service address, accepted revision and job scope before connecting estimating and scheduling.</p>
           </div>
+
+          <Link className="article-card" href="/insights/quote-to-job-handoff-checklist"><div className="article-card-number" aria-hidden="true">12</div><div><p className="article-kicker"><time dateTime="2026-11-29">November 29, 2026</time> · Workflow handoffs</p><h2>A Quote-to-Job Handoff Checklist for Service Teams</h2><p>Make sure dispatch gets the accepted revision, service address and scope before connecting estimating and scheduling.</p><span className="article-card-link">Read the guide <span aria-hidden="true">→</span></span></div></Link>
 
           <Link className="article-card" href="/insights/offline-field-inspection-sync-checklist"><div className="article-card-number" aria-hidden="true">11</div><div><p className="article-kicker"><time dateTime="2026-11-22">November 22, 2026</time> · GIS field inspections</p><h2>How to Test Offline Field Inspections Before Rollout</h2><p>Test one map or survey with ordinary crew accounts, then verify the right asset, photo and office follow-up after sync.</p><span className="article-card-link">Read the guide <span aria-hidden="true">→</span></span></div></Link>
 

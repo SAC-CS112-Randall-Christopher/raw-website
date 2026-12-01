@@ -1,5 +1,10 @@
 # R.A.W. logo concepts
 
+**Historical reference.** The December 2026 copper, charcoal and blue identity
+supersedes these concepts. Use [the current brand instructions](../../BRAND.md)
+and the masters in `public/brand/` for new work. The description below records
+the earlier selection rather than the current website identity.
+
 The selected direction combines the outlined **Pure wordmark** with the
 **Practical Systems • Responsible Automation** line from the Workshop block.
 It is implemented in the website header mark, favicon and social-sharing image.

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 
-const productionTitle = /<title>AI Setup &amp; Automation in Montrose, CO \| Randall Automation Works<\/title>/i;
+const productionTitle = /<title>AI &amp; IT Services in Montrose, CO \| Randall Automation Works<\/title>/i;
 const developmentPreviewMeta = /<meta(?=[^>]*\bname=["']codex-preview["'])[^>]*>/i;
 const productionCanonical = /<link(?=[^>]*\brel=["']canonical["'])(?=[^>]*\bhref=["']https:\/\/randallautomationworks\.com\/?["'])[^>]*>/i;
 
@@ -34,17 +34,17 @@ test("renders production branding without staging metadata", async () => {
   const html = await response.text();
   assert.match(html, productionTitle);
   assert.match(html, productionCanonical);
-  assert.match(html, /Your software works/);
-  assert.match(html, /We make it work together/);
+  assert.match(html, /AI &amp; IT services/);
+  assert.match(html, /for small business/);
   assert.doesNotMatch(html, /raw-copper-brand\.jpg|raw-brand-art/);
   assert.match(html, /Connected Frontiers/);
   assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1"/);
   assert.doesNotMatch(html, /RAW Business Workspace|RAW Workspace|RAW Harness/);
-  assert.match(html, /Custom reporting, integrations and GIS work are scoped around your systems/);
+  for (const path of ["/it-services", "/ai-services", "/cloud-backups", "/business-software"]) assert.ok(html.includes(`href="${path}"`));
   const nav = html.match(/<nav class="desktop-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert.ok(nav);
-  assert.equal((nav.match(/<a /g) ?? []).length, 5, "Four primary pages and one booking link");
-  for (const path of ["https://connectedfrontiers.com/", "/services", "/workflow-automation-examples", "/about"]) assert.ok(nav.includes(`href="${path}"`));
+  assert.equal((nav.match(/<a /g) ?? []).length, 5, "Four primary pages and one contact link");
+  for (const path of ["/it-services", "/ai-services", "/services", "/about", "/contact"]) assert.ok(nav.includes(`href="${path}"`));
   assert.match(html, /href="\/responsible-ai-and-security"/i);
   assert.match(html, /free 30-minute consultation/i);
   assert.match(html, /paid assessment/i);
@@ -56,7 +56,7 @@ test("renders production branding without staging metadata", async () => {
   assert.doesNotMatch(html, developmentPreviewMeta);
 });
 
-test("publishes code-first capabilities on Services and About pages", async () => {
+test("leads Services with everyday needs while preserving founder expertise", async () => {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("capability-test", `${process.pid}-${Date.now()}`);
   const { default: worker } = await import(workerUrl.href);
@@ -72,12 +72,12 @@ test("publishes code-first capabilities on Services and About pages", async () =
 
   assert.equal(servicesResponse.status, 200);
   assert.equal(aboutResponse.status, 200);
-  assert.match(services, /Code-first automation and systems integration/i);
-  assert.match(services, /Three ways to move work forward/i);
-  assert.match(services, /Python automation/i);
-  assert.match(services, /Visual Basic and VBA/i);
-  assert.match(services, /Code-first automation and systems integration[\s\S]*Bring the workflow that keeps causing friction/i);
-  assert.match(about, /Python scripting/i);
+  for (const path of ["/it-services", "/ai-services", "/cloud-backups", "/business-software"]) assert.ok(services.includes(`href="${path}"`));
+  assert.match(services, /computers, printers, Wi-Fi, networks and business email/i);
+  assert.match(services, /Microsoft 365/);
+  assert.match(services, /Google Workspace/);
+  assert.match(services, /support hours and response expectations/);
+  assert.match(about, /Python, C#, SQL/i);
   assert.match(about, /JSON, APIs and SDKs/i);
 });
 
@@ -135,7 +135,7 @@ test("publishes generalized workflow examples and founder expertise", async () =
   assert.match(examples, /Asset and business-data reconciliation/i);
   assert.match(examples, /not published client case studies/i);
   assert.match(about, /Python/i);
-  assert.match(about, /SQL reporting, JSON, APIs and SDKs/i);
+  assert.match(about, /SQL, JSON, APIs and SDKs/i);
   assert.match(about, /GIS, assets and field operations/i);
   assert.match(about, /growing family/i);
   assert.match(about, /roots in Montrose, Colorado/i);
@@ -245,7 +245,7 @@ test("keeps contact, booking and related service paths accessible", async () => 
   const { default: worker } = await import("../dist/server/index.js");
   const env = { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } };
   const ctx = { waitUntil() {}, passThroughOnException() {} };
-  const paths = ["/", "/services", "/responsible-ai-and-security", "/local-ai-deployments", "/hosted-ai-deployments", "/contact", "/gis-and-field-operations", "/gis-modernization", "/utilities-and-special-districts", "/small-businesses"];
+  const paths = ["/", "/services", "/it-services", "/ai-services", "/cloud-backups", "/business-software", "/responsible-ai-and-security", "/local-ai-deployments", "/hosted-ai-deployments", "/contact", "/gis-and-field-operations", "/gis-modernization", "/utilities-and-special-districts", "/small-businesses"];
   for (const path of paths) {
     const response = await worker.fetch(new Request(`http://localhost${path}`, { headers: { accept: "text/html" } }), env, ctx);
     const html = await response.text();
@@ -258,7 +258,7 @@ test("keeps contact, booking and related service paths accessible", async () => 
     if (path === "/contact") {
       assert.match(html, /<form\b/);
       assert.match(html, /<input(?=[^>]*name="email")(?=[^>]*required)[^>]*>/);
-      assert.match(html, /AI assistant or LLM setup/);
+      for (const label of ["IT Setup &amp; Support", "AI Setup &amp; Training", "Cloud &amp; Backups", "Business Software"]) assert.ok(html.includes(`<option value="${label}">${label}</option>`));
     }
   }
 });
@@ -333,7 +333,7 @@ test("redirects production HTTP and www permanently while preserving path and qu
 test("preserves unique indexable metadata for every sitemap route", async () => {
   const sitemap = await renderReviewPage("/sitemap.xml");
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  assert.equal(urls.length, 28);
+  assert.equal(urls.length, 33);
   assert.equal(new Set(urls).size, urls.length);
   const titles = new Set();
   const descriptions = new Set();
@@ -350,7 +350,7 @@ test("preserves unique indexable metadata for every sitemap route", async () => 
     assert.doesNotMatch(metaContent(html, "robots") ?? "", /noindex/, path);
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1, path);
   }
-  for (const [path, date] of [["workflow-automation-examples", "2026-11-12"], ["insights", "2026-11-22"], ["gis-and-field-operations", "2026-11-22"], ["insights/offline-field-inspection-sync-checklist", "2026-11-22"], ["services", "2026-11-15"], ["insights/ai-assistant-pilot-acceptance-tests", "2026-11-15"], ["insights/ai-assistant-action-approval", "2026-11-12"], ["insights/ai-integration-readiness-checklist", "2026-10-18"], ["local-ai-deployments", "2026-10-11"], ["insights/local-vs-hosted-ai-assistants", "2026-10-11"], ["insights/prepare-sops-for-ai-assistant", "2026-10-04"], ["privacy", "2026-11-12"], ["terms", "2026-09-30"]]) {
+  for (const [path, date] of [["workflow-automation-examples", "2026-11-12"], ["insights", "2026-11-29"], ["small-businesses", "2026-12-01"], ["insights/quote-to-job-handoff-checklist", "2026-11-29"], ["gis-and-field-operations", "2026-11-22"], ["insights/offline-field-inspection-sync-checklist", "2026-11-22"], ["services", "2026-12-01"], ["it-services", "2026-12-01"], ["ai-services", "2026-12-01"], ["cloud-backups", "2026-12-01"], ["business-software", "2026-12-01"], ["insights/ai-assistant-pilot-acceptance-tests", "2026-11-15"], ["insights/ai-assistant-action-approval", "2026-11-12"], ["insights/ai-integration-readiness-checklist", "2026-10-18"], ["local-ai-deployments", "2026-10-11"], ["insights/local-vs-hosted-ai-assistants", "2026-10-11"], ["insights/prepare-sops-for-ai-assistant", "2026-10-04"], ["privacy", "2026-11-12"], ["terms", "2026-09-30"]]) {
     assert.match(sitemap, new RegExp(`<loc>https://randallautomationworks\\.com/${path}</loc>\\s*<lastmod>${date}</lastmod>`), path);
   }
 });
@@ -411,7 +411,7 @@ test("publishes integration readiness with consistent dates and acceptance evide
 test("all current public pages retire the old product brand and keep a small-business discovery path", async () => {
   const sitemap = await renderReviewPage("/sitemap.xml");
   const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
-  assert.equal(urls.length, 28);
+  assert.equal(urls.length, 33);
   for (const url of urls) {
     const html = await renderReviewPage(new URL(url).pathname);
     assert.doesNotMatch(html, /RAW (?:Business Workspace|Workspace|Harness)/, url);

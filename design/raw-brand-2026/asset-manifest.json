@@ -1,0 +1,185 @@
+{
+  "brandVersion": "2026-12-01",
+  "assets": [
+    {
+      "filename": "raw-brand-tokens.css",
+      "bytes": 1000,
+      "sha256": "82b8812e1988d636affe47016819483e0011d7d6eca5864716ef115d7d9db2fd"
+    },
+    {
+      "filename": "raw-brand-tokens.json",
+      "bytes": 1761,
+      "sha256": "d0c8723c58c8e4b42dff9c0105ab390163830033a2f3b426543b8ce9f1087992"
+    },
+    {
+      "filename": "raw-contact-card.png",
+      "bytes": 121104,
+      "sha256": "3e2048a1fbb5489f6bffa45cd9aa1806b5dfd21d6a7fe87225112affb47caf17"
+    },
+    {
+      "filename": "raw-contact-card.svg",
+      "bytes": 124590,
+      "sha256": "2ea32cb5c4a9ad54f530887d8f98a7c8bb166462aee5a5f8e429c59769bd592a"
+    },
+    {
+      "filename": "raw-email-signature.html",
+      "bytes": 1564,
+      "sha256": "ca469135b76b38b9c47707dede3f9765b40fc1e785ac6edca39352af9843412b"
+    },
+    {
+      "filename": "raw-favicon-16.png",
+      "bytes": 552,
+      "sha256": "f652bbcacdf5db3b3e7a2f60c9dda448eda15a6bc36e21ecc5da6129cc2b2eff"
+    },
+    {
+      "filename": "raw-favicon-180.png",
+      "bytes": 6152,
+      "sha256": "03a549cb3b8c22da2a74f999ffa28272eb3da0a1aec76d45d1dd1748d48d5345"
+    },
+    {
+      "filename": "raw-favicon-192.png",
+      "bytes": 6526,
+      "sha256": "a8a01f37cb4fa60ab529eb31015ac796e5d7e2fcb59c32fcb6962ed7501d1df9"
+    },
+    {
+      "filename": "raw-favicon-32.png",
+      "bytes": 1107,
+      "sha256": "b8f3ac53fa730394ef6e4b9f39f4c489618460096da10c534b35177cae507360"
+    },
+    {
+      "filename": "raw-favicon-48.png",
+      "bytes": 1657,
+      "sha256": "9b75e902d4cecc98bea8c87d3b93eede20fb4091b84ee5a5d876a3e495da0e9a"
+    },
+    {
+      "filename": "raw-favicon-512.png",
+      "bytes": 18811,
+      "sha256": "59242b6db77b8134947df780d2953d7f293e244819242bf29eeeddac9909b0bf"
+    },
+    {
+      "filename": "raw-favicon.ico",
+      "bytes": 8948,
+      "sha256": "ada201de6002ef3858e52619c4be2e73d7962734a25cdb038f643ace19e7e5b9"
+    },
+    {
+      "filename": "raw-favicon.png",
+      "bytes": 8876,
+      "sha256": "a5ed1f5100a9df7b5a85ca9317fb489f68d45d1118bb3b17ee885950e5d3bb05"
+    },
+    {
+      "filename": "raw-favicon.svg",
+      "bytes": 3627,
+      "sha256": "eaa6683690f55caed98c374556c3ee937abdec9a6e3ddf830ee5f8eabe3fa4f9"
+    },
+    {
+      "filename": "raw-logo-horizontal-dark.png",
+      "bytes": 59563,
+      "sha256": "69ecd525f710a172a1ad53e83b67674c952b8cc2e89397c4ef444fc4e8492c71"
+    },
+    {
+      "filename": "raw-logo-horizontal-dark.svg",
+      "bytes": 22239,
+      "sha256": "fb9cf0261aaf9089aa445d3492aae5afdb471fb899289ab7e1b1ffe3b3df8520"
+    },
+    {
+      "filename": "raw-logo-horizontal-light.png",
+      "bytes": 59112,
+      "sha256": "35c0d82da9e58c077acc155d6a3dff7f0323dc65f81abdf3ac9dd459bec712ba"
+    },
+    {
+      "filename": "raw-logo-horizontal-light.svg",
+      "bytes": 22240,
+      "sha256": "2e163bfb53e99e39a386c93bc8cb43e039d95ffd9b3388132d4991ddd6d33e10"
+    },
+    {
+      "filename": "raw-logo-mono-black.png",
+      "bytes": 57458,
+      "sha256": "2f82ca5fc7dcc0b6251660bb66fbb3c941de2345c9b5e37a14faad979d16b943"
+    },
+    {
+      "filename": "raw-logo-mono-black.svg",
+      "bytes": 22195,
+      "sha256": "cc6f693f386318355b54e0f9463587556ea6412ce8657a02169269821a46ffa8"
+    },
+    {
+      "filename": "raw-logo-mono-white.png",
+      "bytes": 57865,
+      "sha256": "16572f8e7d9d506a5baf2a9d102cf6cf430a341eb1423b07059cfd5e2a0ed8fa"
+    },
+    {
+      "filename": "raw-logo-mono-white.svg",
+      "bytes": 22189,
+      "sha256": "13539ca6efa3e0242d82219c4903530c5f65a5afddb11bfdecb4fad7a5b3f2a0"
+    },
+    {
+      "filename": "raw-mark-light.png",
+      "bytes": 48054,
+      "sha256": "44839ae0fa9b2535d87a35ea6aa13d32e646d6f94a7ee9a507609f8e25f7fe54"
+    },
+    {
+      "filename": "raw-mark-light.svg",
+      "bytes": 5405,
+      "sha256": "8ff9c706e07e7b63bcac5e211c813f2949630c069a923782bbb6b612683b56f7"
+    },
+    {
+      "filename": "raw-mark-mono-white.png",
+      "bytes": 47918,
+      "sha256": "403c904abdb66ab53cdf33cc4a2d0da266cc4a91f00b70808c40b553bd59dcb3"
+    },
+    {
+      "filename": "raw-mark-mono-white.svg",
+      "bytes": 5405,
+      "sha256": "c54de4e7e3f324bd24bea03ca00864aabe3e1f024da8d691b99f92a61c139f72"
+    },
+    {
+      "filename": "raw-mark-simple.png",
+      "bytes": 33034,
+      "sha256": "32da0bb6e83b88a3c880483bb403f13ec344c42053f05862b15604bd42fe72fa"
+    },
+    {
+      "filename": "raw-mark-simple.svg",
+      "bytes": 5101,
+      "sha256": "b21edc260a3d616490f4271cc2817e2808968ea774d22b70a8ce4b5046c2d9f4"
+    },
+    {
+      "filename": "raw-mark.png",
+      "bytes": 49384,
+      "sha256": "c7648d6f800bdcbce5f0476281d0b5bab8fb7ed0af097621b21f03ae79e6c5c9"
+    },
+    {
+      "filename": "raw-mark.svg",
+      "bytes": 5405,
+      "sha256": "3b9b060d37a5d6fdc59342836e0e342beb0ef2cb5b0afce552e4f169bd01b306"
+    },
+    {
+      "filename": "raw-social-share.png",
+      "bytes": 135477,
+      "sha256": "35ee5fff227a7de6052d6e9aaa8349f2af11bc5007861f94c4f067d3cbe1f894"
+    },
+    {
+      "filename": "raw-social-share.svg",
+      "bytes": 176648,
+      "sha256": "3e34371fbf7efca75ec8e5660d3392fb75b2805501e03da63715c6f9e57d03d4"
+    },
+    {
+      "filename": "raw-social-square.png",
+      "bytes": 199137,
+      "sha256": "14253f6f8f2da29ecae324501842c4b788855b8e59b8842e07efc12d607efb6b"
+    },
+    {
+      "filename": "raw-social-square.svg",
+      "bytes": 308634,
+      "sha256": "d555281645e2410ef2f6b6290e02fc3d95426bbffce7cd991f2644db2b65d67e"
+    },
+    {
+      "filename": "raw-terrain.png",
+      "bytes": 2349342,
+      "sha256": "854b5fe94a5174f13cf8daf108db40edc7b99162845b4128de4871516fed49cc"
+    },
+    {
+      "filename": "raw-terrain.webp",
+      "bytes": 139974,
+      "sha256": "50bde084dd3b7d11f10a5c06ae28ef0a60de08571224bdc1696c44e43c1f82f9"
+    }
+  ]
+}

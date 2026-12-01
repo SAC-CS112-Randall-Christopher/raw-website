@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 
+import { contactServiceOptions, contactServiceValue } from "../lib/contact-services";
 import { marketingContext, recordMarketingEvent } from "../lib/marketing-client";
 import { marketingCampaign } from "../lib/marketing-events";
 
@@ -13,9 +14,8 @@ export function ContactForm() {
   const inFlight = useRef(false);
   const serviceRef = useRef<HTMLSelectElement>(null);
   useEffect(() => {
-    const choice = new URLSearchParams(window.location.search).get("service");
-    if (serviceRef.current && choice === "gis") serviceRef.current.value = "GIS or field operations";
-    if (serviceRef.current && choice === "automation") serviceRef.current.value = "Small automation pilot";
+    const choice = contactServiceValue(window.location.search);
+    if (serviceRef.current && choice) serviceRef.current.value = choice;
   }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -61,7 +61,7 @@ export function ContactForm() {
       </label>
       <div className="form-row">
         <label>
-          Name <span aria-hidden="true">*</span>
+          <span>Name <span aria-hidden="true">*</span></span>
           <input name="name" autoComplete="name" required />
         </label>
         <label>
@@ -71,7 +71,7 @@ export function ContactForm() {
       </div>
       <div className="form-row">
         <label>
-          Email <span aria-hidden="true">*</span>
+          <span>Email <span aria-hidden="true">*</span></span>
           <input name="email" type="email" autoComplete="email" required />
         </label>
         <label>
@@ -81,18 +81,12 @@ export function ContactForm() {
       </div>
       <div className="form-row">
         <label>
-          I’m interested in
+          What kind of help do you need?
           <select name="service" ref={serviceRef} defaultValue="">
             <option value="" disabled>Select a service</option>
-            <option>Connected Frontiers workspace setup</option>
-            <option>Workflow or AI readiness assessment</option>
-            <option>Small automation pilot</option>
-            <option>Reporting or document automation</option>
-            <option>Internal knowledge system</option>
-            <option>GIS or field operations</option>
-            <option>AI assistant or LLM setup</option>
-            <option>Managed AI support</option>
-            <option>Not sure yet</option>
+            {contactServiceOptions.map((service) => (
+              <option key={service.value} value={service.value}>{service.label}</option>
+            ))}
           </select>
         </label>
         <label>
@@ -105,25 +99,25 @@ export function ContactForm() {
         </label>
       </div>
       <label>
-        What process or problem would you like to improve? <span aria-hidden="true">*</span>
-        <textarea name="message" rows={6} required placeholder="Describe the recurring task, handoff, report or information problem you have in mind." />
+        <span>Tell us what you need help with <span aria-hidden="true">*</span></span>
+        <textarea name="message" rows={6} required placeholder="Describe the computer, email, software or other problem—or what you would like AI to help with. Include the tools you use and any timing needs." />
       </label>
       <label className="consent">
         <input name="consent" type="checkbox" required />
         <span>I agree that the information provided may be used to respond to this inquiry. Please do not include passwords, protected records or sensitive operational data.</span>
       </label>
       <button className="button button-primary" type="submit" disabled={status === "submitting"}>
-        {status === "submitting" ? "Sending…" : "Request an initial conversation"}
+        {status === "submitting" ? "Sending…" : "Send message"}
       </button>
       <p id="form-note" className="form-note">
-        Your inquiry is delivered securely to Randall Automation Works. You can also contact Chris directly by email or phone.
+        Chris will review your message and discuss the work and timing with you. You can also contact Chris directly by email or phone.
       </p>
       {status === "success" && (
-        <p className="form-status" role="status">Thank you—your message was sent successfully. Chris will follow up as soon as practical.</p>
+        <p className="form-status" role="status">Thank you—your message was submitted successfully. Chris will follow up as soon as practical.</p>
       )}
       {status === "error" && (
         <p className="form-status form-status-error" role="alert">
-          The message could not be sent. Please email <a href="mailto:Chris@randallautomationworks.com">Chris@randallautomationworks.com</a> or call <a href="tel:+19707872161">(970) 787-2161</a>.
+          The message could not be sent. Please email <a href="mailto:chris@randallautomationworks.com">chris@randallautomationworks.com</a> or call <a href="tel:+19707872161">(970) 787-2161</a>.
         </p>
       )}
     </form>
