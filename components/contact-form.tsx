@@ -61,7 +61,7 @@ export function ContactForm() {
       </label>
       <div className="form-row">
         <label>
-          Name <span aria-hidden="true">*</span>
+          <span>Name <span aria-hidden="true">*</span></span>
           <input name="name" autoComplete="name" required />
         </label>
         <label>
@@ -71,7 +71,7 @@ export function ContactForm() {
       </div>
       <div className="form-row">
         <label>
-          Email <span aria-hidden="true">*</span>
+          <span>Email <span aria-hidden="true">*</span></span>
           <input name="email" type="email" autoComplete="email" required />
         </label>
         <label>
@@ -99,7 +99,7 @@ export function ContactForm() {
         </label>
       </div>
       <label>
-        Tell us what you need help with <span aria-hidden="true">*</span>
+        <span>Tell us what you need help with <span aria-hidden="true">*</span></span>
         <textarea name="message" rows={6} required placeholder="Describe the computer, email, software or other problem—or what you would like AI to help with. Include the tools you use and any timing needs." />
       </label>
       <label className="consent">
