@@ -8,7 +8,7 @@
   "scripts": {
     "install:ci": "bash scripts/install-ci.sh",
     "dev": "WRANGLER_LOG_PATH=.wrangler/wrangler.log vite",
-    "build": "bash scripts/build-verified.sh && npm run verify:videos",
+    "build": "bash scripts/build-verified.sh && node --test tests/pricing.test.mjs && npm run verify:videos",
     "deploy": "npm run build && wrangler deploy --config wrangler.jsonc",
     "verify:videos": "node scripts/verify-r2-media.mjs",
     "preview:cloudflare": "npm run build && wrangler dev --config wrangler.jsonc",

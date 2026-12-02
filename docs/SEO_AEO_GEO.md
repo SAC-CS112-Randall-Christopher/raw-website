@@ -1,5 +1,11 @@
 # AI & IT search discovery — December 1, 2026
 
+## Pricing discovery — December 1, 2026
+
+- Add a canonical, indexable /pricing page to the existing service-page renderer, sitemap, header/footer, homepage and core service links. Include visible starting prices, written scope and availability conditions, and matching FAQ markup; no unsupported fixed quote, automatic subscription, or fabricated offers. Public pricing is limited to agreed rates; advanced recurring services require provider licensing and operating qualification before activation.
+- Preserve the existing public analytics path allowlist and consent boundaries; /pricing is one additional explicitly public path. No change to Google Analytics activation, security configuration, or private gateway.
+- Add a bounded rendered pricing contract check to the existing verified build and update sitemap/navigation tests. Source and build receipts are separate from live/indexing evidence.
+
 ## Continuation verification — December 1, 2026
 
 - OpenSEO can read the verified Search Console domain property `sc-domain:randallautomationworks.com`. In the November 2–29 web page breakdown, the homepage had 32 impressions, the small-business page had 61, the AI action-approval guide had 95, and the workflow automation audit had 32. Those rows report zero clicks. This window predates the December 1 discovery release.
