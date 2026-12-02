@@ -1,9 +1,315 @@
 export type InfoCard = { title: string; text: string; label?: string; details?: string[]; href?: string; linkLabel?: string };
-export type ContentSection = { heading: string; intro?: string; bullets?: string[]; cards?: InfoCard[]; callout?: { title: string; text: string } };
+export type PriceRow = { name: string; price: string; description: string };
+export type ContentSection = { priceRows?: PriceRow[]; heading: string; intro?: string; bullets?: string[]; cards?: InfoCard[]; callout?: { title: string; text: string } };
 export type PageFaq = { question: string; answer: string };
 export type PageContent = { slug: string; navLabel: string; metaTitle: string; eyebrow: string; title: string; lead: string; metaDescription: string; aside: string; sections: ContentSection[]; faqs?: PageFaq[]; indexable?: boolean };
 
 export const pages: PageContent[] = [
+  {
+    "slug": "pricing",
+    "navLabel": "Pricing",
+    "metaTitle": "AI & IT Service Pricing in Montrose, CO | RAW",
+    "eyebrow": "Transparent pricing · USD",
+    "title": "Know what your IT help will cost.",
+    "lead": "Clear rates for computers, Wi-Fi, email, AI training and technical projects. Start with one appointment or discuss monthly IT care, backups and hosting. We agree on scope and cost before work begins.",
+    "metaDescription": "RAW's $95 remote and $115 on-site IT rates, AI training, setup prices and monthly care, backup and hosting plans in Western Colorado.",
+    "aside": "Free 30-minute introductory consultation. Prices are in US dollars. Confirm scope, availability and total cost before work starts.",
+    "sections": [
+      {
+        "heading": "Hourly rates",
+        "intro": "Choose practical help without a monthly commitment.",
+        "priceRows": [
+          {
+            "name": "Remote IT support",
+            "price": "$95 / hour",
+            "description": "Everyday computer, printer, account and software troubleshooting."
+          },
+          {
+            "name": "On-site IT support",
+            "price": "$115 / hour",
+            "description": "Scheduled help at your business; travel costs agreed before booking."
+          },
+          {
+            "name": "AI consulting & training",
+            "price": "$125 / hour",
+            "description": "AI tool selection, setup and practical training."
+          },
+          {
+            "name": "Advanced technical services",
+            "price": "$150 / hour",
+            "description": "Servers, advanced networking, software development, GIS and systems integration."
+          }
+        ]
+      },
+      {
+        "heading": "Common IT jobs",
+        "intro": "Starting prices for straightforward jobs with a defined scope. Complex work is quoted before you authorize it.",
+        "priceRows": [
+          {
+            "name": "30-minute remote support appointment",
+            "price": "$49",
+            "description": "A separately booked short support appointment, not an additional hourly charge."
+          },
+          {
+            "name": "Computer maintenance",
+            "price": "From $89",
+            "description": "Device health and routine software maintenance."
+          },
+          {
+            "name": "New business computer setup",
+            "price": "From $149",
+            "description": "Configure a workstation and agreed applications."
+          },
+          {
+            "name": "Employee computer & account setup",
+            "price": "From $149",
+            "description": "Prepare a device and agreed staff accounts."
+          },
+          {
+            "name": "Computer migration",
+            "price": "From $199",
+            "description": "Move approved files and settings."
+          },
+          {
+            "name": "Network diagnostic",
+            "price": "From $129",
+            "description": "Investigate connection or Wi-Fi problems."
+          },
+          {
+            "name": "Printer or Wi-Fi setup",
+            "price": "From $125",
+            "description": "Connect and configure agreed equipment."
+          },
+          {
+            "name": "Email account setup",
+            "price": "From $79",
+            "description": "Configure a mailbox; migrations quoted separately."
+          },
+          {
+            "name": "Cloud file syncing setup",
+            "price": "From $99",
+            "description": "Configure approved cloud folders and synchronization."
+          },
+          {
+            "name": "Network drive setup",
+            "price": "From $79",
+            "description": "Connect an existing shared drive."
+          },
+          {
+            "name": "File sharing setup",
+            "price": "From $119",
+            "description": "Configure an agreed shared folder and permissions."
+          },
+          {
+            "name": "SSD upgrade with data cloning",
+            "price": "From $99 + parts",
+            "description": "Confirm compatibility and backup needs before changing the drive."
+          },
+          {
+            "name": "OS reinstall & data transfer",
+            "price": "From $159",
+            "description": "Reinstall a supported OS and restore agreed files when feasible."
+          },
+          {
+            "name": "Small-business IT assessment",
+            "price": "From $249",
+            "description": "Review your setup and identify practical priorities."
+          }
+        ]
+      },
+      {
+        "heading": "AI setup, training & projects",
+        "priceRows": [
+          {
+            "name": "30-minute introductory consultation",
+            "price": "Free",
+            "description": "Discuss goals and scope; not a troubleshooting appointment."
+          },
+          {
+            "name": "Small-business AI assessment",
+            "price": "From $249",
+            "description": "Identify useful tasks, tools, information boundaries and costs."
+          },
+          {
+            "name": "AI fundamentals workshop",
+            "price": "From $349",
+            "description": "Two hours for up to five people."
+          },
+          {
+            "name": "Half-day team training",
+            "price": "From $599",
+            "description": "Agree on topics, examples and participants."
+          },
+          {
+            "name": "AI implementation, custom software & GIS",
+            "price": "$150 / hour",
+            "description": "Defined technical work; larger projects can be quoted separately."
+          }
+        ]
+      },
+      {
+        "heading": "Monthly IT care",
+        "intro": "Planned launch packages. Request availability and a written quote; confirm tools, coverage and support capacity before onboarding.",
+        "cards": [
+          {
+            "title": "IT Essentials — from $99/month",
+            "label": "Up to 2 computers",
+            "text": "For owner-operated businesses.",
+            "details": [
+              "Device health monitoring and scheduled software updates",
+              "Monthly health report",
+              "Troubleshooting billed separately"
+            ],
+            "href": "/contact?service=it",
+            "linkLabel": "Ask about IT Essentials"
+          },
+          {
+            "title": "Business Care — from $299/month",
+            "label": "Up to 5 computers",
+            "text": "For a small office or contractor.",
+            "details": [
+              "Everything in Essentials, plus basic account and security administration",
+              "1 hour of scheduled remote support per month",
+              "Backup status review where configured; technology planning"
+            ],
+            "href": "/contact?service=it",
+            "linkLabel": "Ask about Business Care"
+          },
+          {
+            "title": "Business Plus — from $499/month",
+            "label": "Up to 10 computers",
+            "text": "For growing teams.",
+            "details": [
+              "Everything in Business Care, with 2 total scheduled remote support hours per month",
+              "Network health monitoring and quarterly technology review",
+              "Priority scheduling within agreed availability"
+            ],
+            "href": "/contact?service=it",
+            "linkLabel": "Ask about Business Plus"
+          }
+        ],
+        "callout": {
+          "title": "Know what's included",
+          "text": "Initial onboarding, backup subscriptions, third-party licenses, major projects and support beyond included hours are priced separately. These are scheduled plans, not unlimited or round-the-clock emergency support."
+        }
+      },
+      {
+        "heading": "Managed backup & recovery",
+        "intro": "Indicative launch prices. Availability, provider licensing, storage and recovery scope must be confirmed before a subscription begins.",
+        "priceRows": [
+          {
+            "name": "Managed computer file backup",
+            "price": "From $25 / device / month",
+            "description": "Setup from $99 per device. File protection, status review and agreed recovery checks. $49 minimum monthly backup account charge."
+          },
+          {
+            "name": "Advanced workstation backup",
+            "price": "From $49 / device / month",
+            "description": "Setup from $149. Image-level protection where supported, encrypted offsite copies and agreed recovery checks."
+          },
+          {
+            "name": "Business server protection",
+            "price": "From $149 / server / month",
+            "description": "Setup from $299. Server backups, supported immutable storage, monitoring and documented recovery procedures."
+          },
+          {
+            "name": "Microsoft 365 or Google Workspace backup",
+            "price": "Estimated $6–$10 / user / month",
+            "description": "Quote required; licensing, supported data, setup and retention confirmed first."
+          }
+        ],
+        "callout": {
+          "title": "Storage and recovery are scoped before activation",
+          "text": "The quote identifies included retained capacity, retention, extra storage charges, recovery testing and separately billed restore labor. A successful backup is not a guarantee of recovery."
+        }
+      },
+      {
+        "heading": "Managed cloud hosting",
+        "intro": "Indicative monthly launch prices. Confirm workload, infrastructure, storage, traffic, backups and support before activation.",
+        "priceRows": [
+          {
+            "name": "Basic managed business website",
+            "price": "From $79 / month",
+            "description": "Hosting and agreed maintenance; website development quoted separately."
+          },
+          {
+            "name": "Managed Linux VM — 2 GB RAM",
+            "price": "From $149 / month",
+            "description": "Routine monitoring, patching and agreed backups/support."
+          },
+          {
+            "name": "Managed Linux VM — 4 GB RAM",
+            "price": "From $179 / month",
+            "description": "For a larger supported workload."
+          },
+          {
+            "name": "Managed Linux VM — 8 GB RAM",
+            "price": "From $249 / month",
+            "description": "For a larger supported workload."
+          },
+          {
+            "name": "Managed business application",
+            "price": "From $249 / month",
+            "description": "Hosting, application care, database backups where applicable and defined support."
+          },
+          {
+            "name": "Managed database, private AI or Windows hosting",
+            "price": "Custom quote",
+            "description": "Provider, licensing, workload and recovery requirements determine price."
+          }
+        ]
+      },
+      {
+        "heading": "Larger projects & additional costs",
+        "intro": "Network installation, email migration, custom AI assistants, software integrations, GIS, equipment and larger cloud migrations are quoted against an agreed result.",
+        "bullets": [
+          "Hardware, subscriptions, usage, applicable taxes, travel and additional labor are identified before work starts.",
+          "Equipment purchases and provider commitments may require an agreed deposit before ordering or provisioning.",
+          "Confirm availability, billing intervals and response expectations in writing. No subscription starts from visiting this page."
+        ],
+        "cards": [
+          {
+            "title": "One-time help",
+            "text": "Describe your immediate technology problem.",
+            "href": "/contact?service=it",
+            "linkLabel": "Request IT help"
+          },
+          {
+            "title": "AI project",
+            "text": "Tell us what your team wants AI to do.",
+            "href": "/contact?service=ai",
+            "linkLabel": "Discuss AI services"
+          },
+          {
+            "title": "Cloud or backups",
+            "text": "Tell us which systems or files you need hosted or protected.",
+            "href": "/contact?service=cloud",
+            "linkLabel": "Request a cloud or backup quote"
+          },
+          {
+            "title": "Business software",
+            "text": "Tell us what you want to build, connect or improve.",
+            "href": "/contact?service=software",
+            "linkLabel": "Discuss software services"
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "How much does RAW charge for IT support?",
+        "answer": "Remote support is $95 per hour and scheduled on-site support is $115 per hour. A separately booked 30-minute remote appointment is $49. Advanced technical work is $150 per hour. Confirm scope, travel and availability before booking."
+      },
+      {
+        "question": "Can I get a price before you start?",
+        "answer": "Yes. The introductory 30-minute consultation is free. RAW confirms the scope, pricing basis, expected costs and timing before work begins. Hardware, licenses, provider usage, taxes and travel are identified where applicable."
+      },
+      {
+        "question": "Can I sign up for monthly support or backup today?",
+        "answer": "Contact RAW for a quote and availability. The published monthly prices are launch starting prices; onboarding, provider licensing, storage allowances, supported devices, recovery scope and support availability must be confirmed in writing before activation."
+      }
+    ]
+  },
   {
     "slug": "services",
     "navLabel": "Services",

@@ -57,7 +57,7 @@ export default async function InteriorPage({ params }: { params: Promise<{ slug:
   const isAiSystemChild = slug === "local-ai-deployments" || slug === "hosted-ai-deployments";
   const servicePage = servicePages.find((item) => item.href === `/${slug}`);
   const contactHref = servicePage ? `/contact?service=${servicePage.contact}` : "/contact";
-  const isCorePage = Boolean(servicePage) || ["services", "small-businesses", "workflow-automation-examples", "about", "contact", "how-engagements-work", "frequently-asked-questions"].includes(slug);
+  const isCorePage = Boolean(servicePage) || ["pricing", "services", "small-businesses", "workflow-automation-examples", "about", "contact", "how-engagements-work", "frequently-asked-questions"].includes(slug);
   const pageUrl = `${siteUrl}/${page.slug}`;
   const hasFaqs = Boolean(page.faqs?.length);
 
@@ -133,7 +133,8 @@ export default async function InteriorPage({ params }: { params: Promise<{ slug:
           <div><p className="eyebrow">{page.eyebrow}</p><h1>{page.title}</h1></div>
           <div className="page-hero-side">
             <p className="lead">{page.lead}</p>
-            {servicePage && <Link className="text-link" href={contactHref}>Ask Chris about this service</Link>}
+            {servicePage && <div className="raw-inline-links"><Link className="text-link" href={contactHref}>Ask Chris about this service</Link><Link className="text-link" href="/pricing">View pricing</Link></div>}
+            {slug === "pricing" && <Link className="text-link" href="/contact">Request a quote</Link>}
             {!isCorePage && <PageHeroVisual slug={slug} />}
           </div>
         </div>
@@ -161,10 +162,11 @@ export default async function InteriorPage({ params }: { params: Promise<{ slug:
             <div className="content-grid">
               <aside className="page-aside">
                 <p>{page.aside}</p>
-                {(servicePage || slug === "services") && (
+                {(servicePage || slug === "services" || slug === "pricing") && (
                   <nav className="aside-link-tree" aria-label="RAW services">
                     <strong>How RAW can help</strong>
                     {servicePages.map(item => <Link aria-current={item.href === `/${slug}` ? "page" : undefined} href={item.href} key={item.href}>{item.label}</Link>)}
+                    <Link aria-current={slug === "pricing" ? "page" : undefined} href="/pricing">Pricing</Link>
                   </nav>
                 )}
                 {isAiSystemPage && !servicePage && (
@@ -188,6 +190,7 @@ export default async function InteriorPage({ params }: { params: Promise<{ slug:
                   <section className="content-section" key={section.heading}>
                     <h2>{section.heading}</h2>
                     {section.intro && <p>{section.intro}</p>}
+                    {section.priceRows && <dl className="raw-price-list">{section.priceRows.map((item) => <div className="raw-price-row" key={item.name}><dt>{item.name}</dt><dd className="raw-price-value">{item.price}</dd><dd className="raw-price-detail">{item.description}</dd></div>)}</dl>}
                     {section.bullets && <ul className="content-list">{section.bullets.map((item) => <li key={item}>{item}</li>)}</ul>}
                     {section.cards && <div className="plain-card-grid">{section.cards.map((card) => <article className="plain-card" key={card.title}>{card.label && <p className="card-label">{card.label}</p>}<h3>{card.title}</h3><p>{card.text}</p>{card.details && <ul className="card-details">{card.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>}{card.href && <Link className="text-link" href={card.href}>{card.linkLabel ?? "Learn more"}</Link>}</article>)}</div>}
                     {section.callout && <aside className="content-callout"><h3>{section.callout.title}</h3><p>{section.callout.text}</p></aside>}

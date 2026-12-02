@@ -195,3 +195,14 @@
   .brand-compact > span { color: var(--raw-paper); font-size: 13px; line-height: 1.5; letter-spacing: .02em; }
   .site-footer .brand-compact { display: none; }
 }
+
+/* Transparent pricing — readable definition lists with no horizontal scrolling. */
+.raw-price-list { margin: 24px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #faf9f6; }
+.raw-price-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto); align-items: baseline; gap: 6px 20px; padding: 20px 24px; }
+.raw-price-row + .raw-price-row { border-top: 1px solid var(--line); }
+.raw-price-row dt { font-weight: 750; font-size: 17px; line-height: 1.45; }
+.raw-price-row dd { margin: 0; }
+.raw-price-value { color: var(--raw-copper-deep); font-size: 19px; font-weight: 800; line-height: 1.4; text-align: right; font-variant-numeric: tabular-nums; }
+.raw-price-detail { grid-column: 1 / -1; color: var(--muted); font-size: 15px; line-height: 1.6; }
+@media (max-width: 640px) { .raw-price-row { grid-template-columns: minmax(0, 1fr); padding: 18px; gap: 5px; } .raw-price-value { text-align: left; } }
+@media (min-width: 1051px) and (max-width: 1200px) { .desktop-nav.desktop-nav { gap: 18px; } }

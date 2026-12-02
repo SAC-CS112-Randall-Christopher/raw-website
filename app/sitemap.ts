@@ -7,6 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const indexablePages = pages.filter((page) => page.indexable !== false);
   // Dates record actual content edits, rather than the time of each build.
   const modifiedDates: Record<string, string> = {
+    pricing: "2026-12-01",
     services: "2026-12-01",
     "it-services": "2026-12-01",
     "ai-services": "2026-12-01",

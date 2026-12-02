@@ -69,6 +69,7 @@ export default function Home() {
           <div className="button-row">
             <Link className="button button-primary" href="/contact">Tell us what you need</Link>
             <a className="raw-hero-link" href="#services">See how we can help</a>
+            <Link className="raw-hero-link" href="/pricing">View pricing</Link>
           </div>
           <p className="raw-hero-scope">One-time help. Defined projects. Ongoing support.</p>
         </div>
@@ -97,7 +98,7 @@ export default function Home() {
       <section className="raw-support-section" aria-labelledby="support-heading">
         <div className="shell raw-support-inner">
           <div><p className="eyebrow">Help that fits</p><h2 id="support-heading">A single fix or a familiar<br />person to call.</h2></div>
-          <div><p>Book help for an immediate need, plan an upgrade or arrange ongoing support for the systems your team uses. We’ll agree on the work, availability and cost before getting started.</p><Link className="text-link" href="/how-engagements-work">How working with RAW works</Link></div>
+          <div><p>Book help for an immediate need, plan an upgrade or arrange ongoing support for the systems your team uses. We’ll agree on the work, availability and cost before getting started.</p><div className="raw-inline-links"><Link className="text-link" href="/pricing">See rates &amp; monthly plans</Link><Link className="text-link" href="/how-engagements-work">How working with RAW works</Link></div></div>
         </div>
       </section>
 
