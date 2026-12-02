@@ -1,0 +1,22 @@
+.preference {
+  max-width: 36rem;
+  margin-top: 24px;
+  color: inherit;
+  font-size: 14px;
+}
+
+.preference p { margin: 0 0 8px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.actions button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.actions button:hover { background: #243238; }

@@ -49,33 +49,48 @@ test("measurement writes aggregate counters, isolates tests and rejects private 
   sqlite.close();
 });
 
-function formHarness(providerOk) {
+function formHarness(providerOk, { googleEnabled = true } = {}) {
   const stored = new Map(), calls = [], statuses = [];
+  const preferences = new Map(), scripts = [];
+  let reloads = 0;
   const context = {
     ...globals,
-    window: { location: { hostname: "randallautomationworks.com", pathname: "/contact", search: "?service=gis&from=gis-field&email=never-measure" } },
-    document: { referrer: "https://www.google.com/search?q=never-measure" }, navigator: {},
+    process: { env: { NEXT_PUBLIC_RAW_GOOGLE_ANALYTICS_ENABLED: googleEnabled ? "true" : "false" } },
+    window: { dispatchEvent() {}, location: { origin: "https://randallautomationworks.com", hostname: "randallautomationworks.com", pathname: "/contact", search: "?service=gis&from=gis-field&email=never-measure", reload() { reloads++; } } },
+    document: { referrer: "https://www.google.com/search?q=never-measure", cookie: "_ga=123", createElement: tag => ({ tag }), head: { append: script => scripts.push(script) } }, navigator: {}, Event,
+    localStorage: { getItem: key => preferences.get(key), setItem: (key, value) => preferences.set(key, value) },
     sessionStorage: { getItem: key => stored.get(key), setItem: (key, value) => stored.set(key, value) },
     fetch: async (url, options) => { calls.push({ url, options }); return { ok: url.startsWith("https://formspree.io/") ? providerOk : true }; },
     FormData: class extends FormData { constructor(form) { super(); for (const [key, value] of Object.entries(form.fields)) this.set(key, value); } },
   };
   const client = loadTs("lib/marketing-client.ts", context, { "./marketing-events": definitions });
+  const discovery = loadTs("lib/discovery.ts", context);
+  const google = loadTs("lib/google-analytics.ts", context, { "./discovery": discovery, "./marketing-client": client, "./marketing-events": definitions });
   const contactServices = loadTs("lib/contact-services.ts", context);
   const component = loadTs("components/contact-form.tsx", context, {
     react: { useState: value => [value, next => statuses.push(next)], useRef: value => ({ current: value }), useEffect() {} },
-    "../lib/marketing-client": client, "../lib/marketing-events": definitions, "../lib/contact-services": contactServices,
+    "../lib/marketing-client": client, "../lib/marketing-events": definitions, "../lib/contact-services": contactServices, "../lib/google-analytics": google,
   });
   const form = { fields: { name: "Test only", email: "test@example.invalid", message: "Private message", consent: "on" }, reportValidity: () => true, resets: 0, reset() { this.resets++; } };
-  return { context, client, form, calls, statuses, submit: component.ContactForm().props.onSubmit };
+  return { context, client, google, scripts, reloads: () => reloads, form, calls, statuses, submit: component.ContactForm().props.onSubmit };
+}
+
+function googleEvents(harness) {
+  return Array.from(harness.context.window.dataLayer ?? []).filter(entry => entry.event === "raw_analytics");
 }
 
 test("inquiries count only after provider success and measurement never receives form values", async () => {
   const failed = formHarness(false);
+  failed.google.chooseGoogleAnalytics("allowed");
+  failed.google.updateGoogleAnalytics();
   await failed.submit({ preventDefault() {}, currentTarget: failed.form });
   assert.equal(failed.statuses.at(-1), "error"); assert.equal(failed.form.resets, 0);
   assert.equal(failed.calls.filter(c => c.url === "/api/marketing-events").length, 0);
+  assert.deepEqual(googleEvents(failed).map(event => event.raw_event_name), ["page_view"]);
 
   const success = formHarness(true);
+  success.google.chooseGoogleAnalytics("allowed");
+  success.google.updateGoogleAnalytics();
   await success.submit({ preventDefault() {}, currentTarget: success.form });
   assert.equal(success.statuses.at(-1), "success"); assert.equal(success.form.resets, 1);
   const inquiry = success.calls.find(c => c.url.startsWith("https://formspree.io/"));
@@ -84,6 +99,97 @@ test("inquiries count only after provider success and measurement never receives
   const event = success.calls.find(c => c.url === "/api/marketing-events");
   assert.equal(JSON.parse(event.options.body).event, "inquiry_success");
   assert.doesNotMatch(event.options.body, /example.invalid|Private message|never-measure|Test only/);
+  assert.deepEqual(googleEvents(success).map(event => event.raw_event_name), ["page_view", "generate_lead"]);
+  assert.doesNotMatch(JSON.stringify(googleEvents(success)), /example.invalid|Private message|never-measure|Test only/);
+});
+
+test("Google tag is opt-in, uses one container and sends one clean page view per public path", () => {
+  const h = formHarness(true);
+  h.google.updateGoogleAnalytics();
+  assert.equal(h.scripts.length, 0);
+  h.google.chooseGoogleAnalytics("allowed");
+  h.google.updateGoogleAnalytics();
+  h.google.updateGoogleAnalytics();
+  assert.equal(h.scripts.length, 1);
+  assert.equal(h.scripts[0].src, "https://www.googletagmanager.com/gtm.js?id=GTM-PHRRBJR8");
+  assert.equal(h.scripts[0].referrerPolicy, "no-referrer");
+  const [permission] = h.context.window.dataLayer;
+  assert.equal(permission.raw_analytics_allowed, true);
+  assert.equal(googleEvents(h)[0].raw_page_location, "https://randallautomationworks.com/contact");
+  assert.equal(googleEvents(h)[0].raw_page_referrer, "https://www.google.com/");
+  h.context.window.location.pathname = "/it-services";
+  h.google.updateGoogleAnalytics();
+  for (const event of ["booking_click", "phone_click", "email_click", "connected_frontiers_click"]) h.google.recordGoogleEvent(event);
+  assert.deepEqual(googleEvents(h).map(event => event.raw_event_name), ["page_view", "page_view", "service_page_view", "booking_click", "phone_click", "email_click", "connected_frontiers_click"]);
+  assert.equal(googleEvents(h)[2].raw_service, "it");
+  assert.equal(googleEvents(h)[2].raw_traffic_channel, "google");
+  assert.doesNotMatch(JSON.stringify(googleEvents(h)), /never-measure|\?service=|mailto:|tel:/);
+  h.google.chooseGoogleAnalytics("declined");
+  h.google.recordGoogleEvent("phone_click");
+  assert.equal(h.context.window["ga-disable-G-RM5TK39Z4D"], true);
+  assert.equal(googleEvents(h).length, 7);
+  h.google.chooseGoogleAnalytics("allowed");
+  h.google.updateGoogleAnalytics();
+  assert.equal(h.reloads(), 1);
+});
+
+test("Google tag stays off for blocked releases, privacy preferences, private paths, previews and test sessions", () => {
+  for (const configure of [
+    h => { h.context.navigator.globalPrivacyControl = true; },
+    h => { h.context.navigator.doNotTrack = "1"; },
+    h => { h.context.window.location.hostname = "preview.workers.dev"; },
+    h => { h.context.window.location.pathname = "/demo-portal"; },
+    h => { h.context.window.location.pathname = "/admin/dmph/login.html"; },
+    h => { h.context.window.location.search = "?measurement_test=1"; h.client.recordMarketingEvent("page_view"); h.context.window.location.search = ""; },
+  ]) {
+    const h = formHarness(true);
+    h.google.chooseGoogleAnalytics("allowed");
+    configure(h);
+    h.google.updateGoogleAnalytics();
+    assert.equal(h.scripts.length, 0);
+    assert.equal(googleEvents(h).length, 0);
+  }
+  const off = formHarness(true, { googleEnabled: false });
+  off.google.chooseGoogleAnalytics("allowed");
+  off.google.updateGoogleAnalytics();
+  assert.equal(off.scripts.length, 0);
+});
+
+test("Google measurement requires a fresh document across the review boundary", () => {
+  const h = formHarness(true);
+  const { location } = h.context.window;
+  location.pathname = "/demo-portal";
+  h.google.chooseGoogleAnalytics("allowed");
+  h.google.updateGoogleAnalytics();
+  assert.equal(h.google.crossesGoogleAnalyticsBoundary(new URL(`${location.origin}/contact`)), true);
+  assert.equal(h.google.crossesGoogleAnalyticsBoundary(new URL(`${location.origin}/client-portal`)), false);
+  location.pathname = "/contact";
+  h.google.updateGoogleAnalytics();
+  assert.equal(h.scripts.length, 0);
+  assert.equal(h.reloads(), 1);
+
+  const publicPage = formHarness(true);
+  publicPage.google.chooseGoogleAnalytics("allowed");
+  publicPage.google.updateGoogleAnalytics();
+  assert.equal(publicPage.google.crossesGoogleAnalyticsBoundary(new URL(`${location.origin}/demo-portal`)), true);
+  publicPage.context.window.location.pathname = "/demo-portal";
+  publicPage.google.updateGoogleAnalytics();
+  assert.equal(publicPage.context.window["ga-disable-G-RM5TK39Z4D"], true);
+  assert.equal(publicPage.reloads(), 1);
+});
+
+test("Google campaign attribution accepts the Business Profile campaign and discards arbitrary tags", () => {
+  for (const campaign of ["business-profile", "never-measure"]) {
+    const h = formHarness(true);
+    h.context.document.referrer = "";
+    h.context.window.location.search = `?utm_source=google&utm_medium=organic&utm_campaign=${campaign}&utm_content=never-measure`;
+    h.google.chooseGoogleAnalytics("allowed");
+    h.google.updateGoogleAnalytics();
+    const payload = h.context.window.dataLayer;
+    assert.doesNotMatch(JSON.stringify(payload), /never-measure|utm_/);
+    assert.equal(payload.find(item => item[1] === "campaign_name")?.[2], campaign === "business-profile" ? campaign : undefined);
+    assert.equal(googleEvents(h)[0].raw_traffic_channel, campaign === "business-profile" ? "google" : "direct");
+  }
 });
 
 test("privacy preferences, blocked storage and failed analytics do not break the inquiry", async () => {

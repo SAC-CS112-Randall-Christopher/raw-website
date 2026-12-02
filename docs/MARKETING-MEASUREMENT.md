@@ -24,7 +24,7 @@ ORDER BY day DESC, campaign, event;
 
 Dates use UTC. Compare with Search Console over matching complete dates, allowing for its reporting delay. These are event counts, not unique people, qualified leads or a verified conversion rate. Repeated clicks, blocked measurement, missing referrers, bots and anonymous event spoofing can affect counts. `direct` includes unknown/referrer-unavailable traffic. Source is based on the available referring hostname; no search query, ad identifier or arbitrary UTM text is retained.
 
-`inquiry_success` means the browser received a successful response from the existing Formspree endpoint. Reconcile real inquiries with Formspree and your follow-up records. `booking_click` means the schedule link was opened; reconcile actual appointments with Google Calendar. No completed-booking integration or GA4 property is claimed. Analytics failure never prevents either action.
+`inquiry_success` means the browser received a successful response from the existing Formspree endpoint. Reconcile real inquiries with Formspree and your follow-up records. `booking_click` means someone clicked the schedule link. Reconcile appointments with Google Calendar. Analytics failure never prevents either action.
 
 ## Information boundaries and testing
 
@@ -37,3 +37,28 @@ Use `?measurement_test=1` on a production page for a deliberate browser check; t
 Infrastructure: existing Cloudflare Worker plus one small aggregate-only D1 database. The schema is `db/marketing-metrics.sql`, and the binding is in root `wrangler.jsonc`. The table is initialized before publication. Rollback of website code does not remove counters. No credentials are embedded in the browser and no private-gateway settings are changed.
 
 Useful references: [D1 binding](https://developers.cloudflare.com/d1/worker-api/d1-database/), [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/), [Search Console and website analytics](https://developers.google.com/search/docs/monitor-debug/google-analytics-search-console).
+
+## Optional Google Analytics
+
+The RAW Google Analytics account has one web stream, `Raw` (stream `16459131249`), in property `566688146`. Its measurement ID, `G-RM5TK39Z4D`, matches the Google-hosted configuration for `GTM-PHRRBJR8`. The configured stream URL uses `www`, which redirects permanently to the apex host. The site uses only the GTM script, loaded after hydration and affirmative consent on allowlisted canonical pages. The script-free fallback is omitted so a visitor without JavaScript cannot send a consentless request. GPC, Do Not Track, preview hosts, review and admin pages, and the aggregate QA session are excluded. Links crossing from measured pages to excluded pages use a new document. Test forward and back navigation across that boundary before activation. Withdrawal disables GA4 for the current document and expires its site cookies. Stored preferences apply to future visits.
+
+The production build flag `NEXT_PUBLIC_RAW_GOOGLE_ANALYTICS_ENABLED` defaults to off. The live Google configuration inspected December 1, 2026 had automatic user-provided data collection and automatic page and form measurements enabled. Complete the account changes and verify the published configuration before setting the flag for the production build. Keep the flag off whenever the Google configuration fails these checks.
+
+1. In the `Raw` GA4 stream, set the website URL to `https://randallautomationworks.com`, disable Enhanced Measurement and disable user-provided data collection. Keep Google Signals, advertising personalization and advertising integrations off. Check the Google tag's settings for automatic detection of user-provided data and disable that setting there as well.
+2. In the published container, use a single Google tag for `G-RM5TK39Z4D` with `send_page_view` set to `false`. The site supplies explicit page views after consent. Remove any additional page, form, outbound-link, user-data or advertising tags and triggers that collect the same activity or read the page contents. Add a sandboxed GTM consent template triggered at Consent Initialization. Use `setDefaultConsentState` to deny `analytics_storage`, `ad_storage`, `ad_user_data`, and `ad_personalization`. Only set `analytics_storage` to `granted` with `updateConsentState` when `copyFromDataLayer('raw_analytics_allowed') === true`. Give the template read access to that variable and write access to those consent types. Require `analytics_storage` on the Google tag.
+3. Create a GA4 Event tag for the `raw_analytics` custom event with the Data Layer Variable `raw_event_name` as its event name. Require `analytics_storage` consent on the event tag. Map `page_location` and `page_referrer` from `raw_page_location` and `raw_page_referrer`. Map `traffic_channel`, `service_link` and `service` from `raw_traffic_channel`, `raw_service_link` and `raw_service`. Register the last three as event-scoped custom dimensions if needed for reporting. All values are fixed categories or allowlisted URLs, and URL queries and fragments are excluded. External referrers are restricted to known origins. `traffic_channel` includes a broad referral fallback for unrecognized hosts.
+4. Publish the container and verify the destination and published settings before the website build is enabled. For pre-release browser QA, build with the flag on and use an isolated browser that intercepts requests to the apex origin and fulfills them from the local Worker build. The Google endpoints can be observed in that browser. Stub the form provider and aggregate endpoint. Verify the consent state precedes the first GA4 event in Tag Assistant or capture the equivalent network requests. Confirm `tid=G-RM5TK39Z4D`, one `page_view` per route transition, and zero requests before consent, after declining or withdrawing, under GPC or Do Not Track, or from a private page. Mock Formspree success and failure without creating a production inquiry. Keep QA hits out of ordinary conversion reporting.
+5. Enable the flag in the Cloudflare Workers Builds environment and deploy through the existing GitHub release path. Verify both public hostname entry points and check GA4 DebugView or Realtime for the same public browser events.
+
+| GA4 event | What it counts |
+| --- | --- |
+| `page_view` | A view of an allowlisted public page after consent. |
+| `service_page_view` | A visit to one of the four core service pages. |
+| `generate_lead` | A successful response from the contact form provider. Mark this as a GA4 key event. |
+| `booking_click` | A click to the consultation scheduling page. Check Calendar for actual appointments. |
+| `phone_click`, `email_click` | A click to open the phone or email app. |
+| `connected_frontiers_click` | A click to the Connected Frontiers site. |
+
+Acquisition uses allowlisted referring sites plus the broad source category. For a Google Business Profile link, the accepted campaign is `utm_source=google&utm_medium=organic&utm_campaign=business-profile`. The site maps this exact combination into GA4 campaign fields and drops other UTM text. The profile itself has not been changed.
+
+See [Google consent mode](https://developers.google.com/tag-platform/security/concepts/consent-mode), [GA4 page views](https://developers.google.com/analytics/devguides/collection/ga4/views), and [Next.js third-party integration guidance](https://nextjs.org/docs/app/guides/third-party-libraries).

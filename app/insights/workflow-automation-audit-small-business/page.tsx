@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     description,
     url: canonicalPath,
     publishedTime: "2026-08-30T00:00:00-06:00",
-    modifiedTime: "2026-11-12T00:00:00-06:00",
+    modifiedTime: "2026-12-01",
     authors: ["Chris Randall"],
     images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "Randall Automation Works" }],
   },
@@ -45,7 +45,7 @@ const articleData = {
   headline: title,
   description,
   datePublished: "2026-08-30",
-  dateModified: "2026-11-12",
+  dateModified: "2026-12-01",
   mainEntityOfPage: `${siteUrl}${canonicalPath}`,
   image: `${siteUrl}/opengraph-image.png`,
   author: {
@@ -159,7 +159,7 @@ export default function WorkflowAutomationAuditArticle() {
                 <li><strong>What causes delay or rework?</strong> Missing data, duplicate entry, inconsistent naming, unclear ownership, manual copying, unreliable integrations or ambiguous rules.</li>
                 <li><strong>What does done mean?</strong> The specific record, response, report, decision or handoff that proves the workflow completed successfully.</li>
               </ul>
-              <p>Randall Automation Works structures its <Link href="/services">automation and AI assessments</Link> around that workflow-first sequence because the technology choice should follow the operating need.</p>
+              <p>Randall Automation Works uses this sequence to plan <Link href="/business-software">business software setup and integration</Link>. Bring one delayed handoff or a report your team rebuilds by hand so we can identify what to fix first.</p>
             </section>
 
             <section id="map-the-workflow">
