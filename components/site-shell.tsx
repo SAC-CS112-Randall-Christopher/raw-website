@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { MobileNav } from "./mobile-nav";
+import { GoogleAnalyticsPreference } from "./google-analytics-preference";
 import { companyProfiles } from "../lib/discovery";
 
 const contactEmail = "chris@randallautomationworks.com";
@@ -88,6 +89,7 @@ export function Footer() {
         <span>Based in Montrose, serving Grand Junction and communities across Western Colorado.</span>
         <span>© {new Date().getFullYear()} Randall Automation Works</span>
       </div>
+      <div className="shell"><GoogleAnalyticsPreference /></div>
     </footer>
   );
 }

@@ -20,7 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "workflow-automation-examples": "2026-11-12",
     "gis-and-field-operations": "2026-11-22",
     "local-ai-deployments": "2026-10-11",
-    privacy: "2026-11-12",
+    privacy: "2026-12-01",
     terms: "2026-09-30",
   };
   return [
@@ -36,13 +36,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/insights/quote-to-job-handoff-checklist`, changeFrequency: "monthly", priority: .9, lastModified: "2026-11-29" },
     { url: `${base}/insights/offline-field-inspection-sync-checklist`, changeFrequency: "monthly", priority: .9, lastModified: "2026-11-22" },
     { url: `${base}/insights/ai-assistant-pilot-acceptance-tests`, changeFrequency: "monthly", priority: .9, lastModified: "2026-11-15" },
-    { url: `${base}/insights/ai-assistant-action-approval`, changeFrequency: "monthly", priority: .9, lastModified: "2026-11-12" },
+    { url: `${base}/insights/ai-assistant-action-approval`, changeFrequency: "monthly", priority: .9, lastModified: "2026-12-01" },
     { url: `${base}/insights/ai-integration-readiness-checklist`, changeFrequency: "monthly", priority: .9, lastModified: "2026-10-18" },
     { url: `${base}/insights/local-vs-hosted-ai-assistants`, changeFrequency: "monthly", priority: .9, lastModified: "2026-10-11" },
     { url: `${base}/insights/prepare-sops-for-ai-assistant`, changeFrequency: "monthly", priority: .9, lastModified: "2026-10-04" },
     { url: `${base}/insights/route-first-reason-when-needed`, changeFrequency: "monthly", priority: .9, lastModified: "2026-09-30" },
     { url: `${base}/insights/ai-automation-consultant-small-business`, changeFrequency: "monthly", priority: .9, lastModified: "2026-11-12" },
-    { url: `${base}/insights/workflow-automation-audit-small-business`, changeFrequency: "monthly", priority: .9, lastModified: "2026-11-12" },
+    { url: `${base}/insights/workflow-automation-audit-small-business`, changeFrequency: "monthly", priority: .9, lastModified: "2026-12-01" },
     { url: `${base}/insights/ai-automation-for-small-business`, changeFrequency: "monthly", priority: .9, lastModified: "2026-11-12" },
     { url: `${base}/insights/first-ai-automation-project`, changeFrequency: "monthly", priority: .8, lastModified: "2026-07-18" },
   ];

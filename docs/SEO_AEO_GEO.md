@@ -1,5 +1,12 @@
 # AI & IT search discovery — December 1, 2026
 
+## Continuation verification — December 1, 2026
+
+- OpenSEO can read the verified Search Console domain property `sc-domain:randallautomationworks.com`. In the November 2–29 web page breakdown, the homepage had 32 impressions, the small-business page had 61, the AI action-approval guide had 95, and the workflow automation audit had 32. Those rows report zero clicks. This window predates the December 1 discovery release.
+- Search Console URL Inspection reports the apex homepage as submitted and indexed, with a successful mobile fetch and matching Google and declared canonicals. The four core service URLs were unknown to Google at inspection time. All four return HTTP 200 on the apex and appear in the live robots-linked sitemap. Search Console sitemap acceptance, crawl-error coverage and the account's Search generative AI setting still need a direct account check.
+- The two guides with search impressions now lead readers directly to AI Setup & Training and Business Software. The guides keep their original publication dates. The new links support readers looking for a service and give crawlers another route to these service pages.
+- The live `www` host permanently redirects to the apex and preserves the path and query string. Keep the apex URLs in Search Console, Google Analytics and public business listings. The website analytics release and its Google account checks are documented in [MARKETING-MEASUREMENT.md](MARKETING-MEASUREMENT.md).
+
 ## Current release
 
 The approved AI & IT brand was published in PR #36. This follow-up strengthens
@@ -30,10 +37,8 @@ production code remains authoritative in this repository.
   normal hosted browser successfully loaded the site in the preceding release.
   Verify real crawler outcomes with Search Console; do not disable protection on
   the basis of this synthetic request.
-- Search Console opened its sign-in landing page in this session. Index status,
-  sitemap submission, search performance and the property-level Search generative
-  AI control are not verified yet. OpenSEO was offered as an optional connection
-  for actual Search Console reporting; it is not confirmed connected.
+- The original release session reached a Search Console sign-in page. See the
+  continuation verification above for the current connection and index findings.
 - Google PageSpeed Insights mobile lab audit of the published brand homepage:
   Performance 93, Accessibility 100, Best Practices 100, SEO 100; FCP 1.1s,
   LCP 3.0s, TBT 0ms, CLS 0, Speed Index 3.7s. Captured December 1, 2026 at

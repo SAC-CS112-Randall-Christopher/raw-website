@@ -4,8 +4,16 @@ const contextKey = "raw-marketing-context-v1";
 
 export function measurementAllowed(): boolean {
   return typeof window !== "undefined" && window.location.hostname === "randallautomationworks.com"
-    && navigator.doNotTrack !== "1"
+    && navigator.doNotTrack !== "1" && navigator.doNotTrack !== "yes"
     && !(navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl;
+}
+
+export function marketingTestSession(): boolean {
+  const choice = new URLSearchParams(window.location.search).get("measurement_test");
+  if (choice === "1" || choice === "0") return choice === "1";
+  try {
+    return JSON.parse(sessionStorage.getItem(contextKey) ?? "null")?.test === true;
+  } catch { return false; }
 }
 
 export function marketingContext(): MarketingContext | null {

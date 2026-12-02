@@ -6,7 +6,7 @@ const canonicalPath = "/insights/ai-assistant-action-approval";
 const title = "AI Assistant Approvals: Decide What It Can Do Before It Acts";
 const description = "Set clear approval rules for a business AI assistant: separate drafts from actions, review the exact change, and handle uncertain results without duplicates.";
 const publicationDate = "2026-10-25";
-const modificationDate = "2026-11-12";
+const modificationDate = "2026-12-01";
 
 export const metadata: Metadata = {
   title: { absolute: "AI Assistant Action Approvals | Randall Automation Works" }, description,
@@ -106,7 +106,7 @@ export default function ActionApprovalGuide() {
             </section>
             <section id="next-step"><h2>Bring one action you want help with</h2>
               <p>Write down the trigger, required information, proposed change, allowed approver and consequence of getting it wrong. Bring a fictional example and the names of the systems involved. That is enough to start an informed discussion without sharing customer records.</p>
-              <p>Explore <Link href="/services">RAW&apos;s automation and integration services</Link> or the <a href="https://connectedfrontiers.com/platform/">Connected Frontiers business workspace</a>. Discuss the workflow, supported connections and action boundaries during scoping, then use the acceptance tests in this guide to evaluate the agreed setup.</p>
+              <p>Explore <Link href="/ai-services">AI setup and staff training</Link> or the <a href="https://connectedfrontiers.com/platform/">Connected Frontiers business workspace</a>. Bring an example of what your team wants an assistant to do. We can scope the workflow, supported connections and which actions need approval.</p>
               <p>Microsoft documentation checked October 25, 2026. Confirm current behavior for the provider and account selected for the actual project.</p>
             </section>
           </div>

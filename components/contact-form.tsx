@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 
 import { contactServiceOptions, contactServiceValue } from "../lib/contact-services";
+import { recordGoogleEvent } from "../lib/google-analytics";
 import { marketingContext, recordMarketingEvent } from "../lib/marketing-client";
 import { marketingCampaign } from "../lib/marketing-events";
 
@@ -43,6 +44,7 @@ export function ContactForm() {
       if (!response.ok) throw new Error("Form submission failed");
 
       recordMarketingEvent("inquiry_success");
+      recordGoogleEvent("generate_lead");
       form.reset();
       setStatus("success");
     } catch {
