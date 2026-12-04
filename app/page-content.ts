@@ -6,6 +6,32 @@ export type PageContent = { slug: string; navLabel: string; metaTitle: string; e
 
 export const pages: PageContent[] = [
   {
+    slug: "website-design",
+    navLabel: "Website Design",
+    metaTitle: "Small Business Website Design in Montrose, CO | RAW",
+    eyebrow: "Small-business website design · Montrose, Colorado",
+    title: "I built the website you’re on right now.",
+    lead: "I’m Chris Randall. I build and refresh websites for small businesses in Montrose and across Western Colorado. Give customers a clear picture of what you do and an easy way to call, book or request a quote.",
+    metaDescription: "Website design and redesign for small businesses in Montrose and Western Colorado. See real websites built by Chris Randall and request a project quote.",
+    aside: "Have a site already? Send me the link and tell me what you’d like it to do better. Starting from scratch? Tell me what you do and how customers usually get in touch.",
+    sections: [
+      {
+        heading: "Make it easy for customers to hire you",
+        cards: [
+          { title: "A site that works on a phone", text: "Show your services, where you work and examples of your work. Give visitors an easy way to call or request a quote." },
+          { title: "A clear path from search to inquiry", text: "Set up useful service pages, page titles and a sitemap. Connect your quote form or existing booking tool and check that it works before launch." },
+          { title: "A launch you can plan around", text: "We agree on the pages, who supplies the copy and photos, and what revisions are included. If you have an existing site, we plan redirects for the pages that move." },
+          { title: "Hosting and care if you need it", text: "Keep your domain in your business’s name. RAW can quote hosting and agreed maintenance separately from the design work.", href: "/pricing", linkLabel: "See hosting pricing" },
+        ],
+      },
+    ],
+    faqs: [
+      { question: "Can you redesign my existing website?", answer: "Yes. Share your current site and what you want to improve. We’ll review which pages and URLs should carry over, and plan the launch around your existing domain and business email." },
+      { question: "What will the website cost?", answer: "RAW provides a written project quote after reviewing the pages, content and features you need. If you want ongoing hosting or maintenance, those costs are quoted separately." },
+      { question: "Can you connect a quote form or booking link?", answer: "Yes. We can add a contact or quote form, or link to the booking tool you already use. We agree where inquiries should go and test the customer’s path before launch." },
+    ],
+  },
+  {
     "slug": "pricing",
     "navLabel": "Pricing",
     "metaTitle": "AI & IT Service Pricing in Montrose, CO | RAW",
@@ -363,6 +389,12 @@ export const pages: PageContent[] = [
           "Define support hours and response expectations when ongoing care is included"
         ],
         "cards": [
+          {
+            "title": "Website design",
+            "text": "Build or refresh a small-business website so customers can see your work and reach you.",
+            "href": "/website-design",
+            "linkLabel": "See website design examples"
+          },
           {
             "title": "See how the work is arranged",
             "text": "Know what to expect from the first conversation through setup, testing and handoff.",

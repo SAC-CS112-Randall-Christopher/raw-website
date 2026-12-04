@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ContactForm } from "../../components/contact-form";
 import { PageHeroVisual } from "../../components/page-hero-visual";
-import { primaryServices as servicePages, publicSearchRobots, serializeStructuredData, serviceArea, siteUrl } from "../../lib/discovery";
+import { WebsitePortfolio } from "../../components/website-portfolio";
+import { publicServices as servicePages, publicSearchRobots, serializeStructuredData, serviceArea, siteUrl } from "../../lib/discovery";
 import { pageBySlug, pages } from "../page-content";
 
 const contactEmail = "chris@randallautomationworks.com";
@@ -56,7 +57,8 @@ export default async function InteriorPage({ params }: { params: Promise<{ slug:
   const isAiSystemPage = aiSystemPages.some((item) => item.href === `/${slug}`);
   const isAiSystemChild = slug === "local-ai-deployments" || slug === "hosted-ai-deployments";
   const servicePage = servicePages.find((item) => item.href === `/${slug}`);
-  const contactHref = servicePage ? `/contact?service=${servicePage.contact}` : "/contact";
+  const isWebsiteDesign = slug === "website-design";
+  const contactHref = servicePage ? `/contact?service=${servicePage.contact}${isWebsiteDesign ? "&from=website-design" : ""}` : "/contact";
   const isCorePage = Boolean(servicePage) || ["pricing", "services", "small-businesses", "workflow-automation-examples", "about", "contact", "how-engagements-work", "frequently-asked-questions"].includes(slug);
   const pageUrl = `${siteUrl}/${page.slug}`;
   const hasFaqs = Boolean(page.faqs?.length);
@@ -133,12 +135,18 @@ export default async function InteriorPage({ params }: { params: Promise<{ slug:
           <div><p className="eyebrow">{page.eyebrow}</p><h1>{page.title}</h1></div>
           <div className="page-hero-side">
             <p className="lead">{page.lead}</p>
-            {servicePage && <div className="raw-inline-links"><Link className="text-link" href={contactHref}>Ask Chris about this service</Link><Link className="text-link" href="/pricing">View pricing</Link></div>}
+            {isWebsiteDesign ? (
+              <div className="website-design-actions">
+                <Link className="button button-primary" href={contactHref}>Request a website quote</Link>
+                <a className="text-link" href="#website-examples">See websites I’ve built</a>
+              </div>
+            ) : servicePage && <div className="raw-inline-links"><Link className="text-link" href={contactHref}>Ask Chris about this service</Link><Link className="text-link" href="/pricing">View pricing</Link></div>}
             {slug === "pricing" && <Link className="text-link" href="/contact">Request a quote</Link>}
             {!isCorePage && <PageHeroVisual slug={slug} />}
           </div>
         </div>
       </section>
+      {isWebsiteDesign && <WebsitePortfolio />}
       <section className="page-body">
         <div className="shell">
           {slug === "contact" ? (
@@ -212,10 +220,10 @@ export default async function InteriorPage({ params }: { params: Promise<{ slug:
           <div className="shell cta-inner">
             <div>
               <p className="eyebrow eyebrow-light">A practical next step</p>
-              <h2>What do you need help with?</h2>
-              <p>Tell Chris about the problem, the project or the tool you want to use. We’ll agree on a useful next step.</p>
+              <h2>{isWebsiteDesign ? "Tell me about your website." : "What do you need help with?"}</h2>
+              <p>{isWebsiteDesign ? "Share your current site or tell me what you’d like to launch. I’ll follow up to talk through the scope, timing and cost." : "Tell Chris about the problem, the project or the tool you want to use. We’ll agree on a useful next step."}</p>
             </div>
-            <div className="raw-cta-actions"><Link className="button button-sand" href={contactHref}>Contact Chris</Link><a href={bookingLink} target="_blank" rel="noreferrer">Book a free consultation</a></div>
+            <div className="raw-cta-actions"><Link className="button button-sand" href={contactHref}>{isWebsiteDesign ? "Request a website quote" : "Contact Chris"}</Link><a href={bookingLink} target="_blank" rel="noreferrer">Book a free consultation</a></div>
           </div>
         </section>
       )}

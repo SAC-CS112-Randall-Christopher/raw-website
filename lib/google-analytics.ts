@@ -1,4 +1,4 @@
-import { primaryServices } from "./discovery";
+import { publicServices } from "./discovery";
 import { marketingContext, marketingTestSession, measurementAllowed } from "./marketing-client";
 import { marketingCampaign, publicMarketingPath } from "./marketing-events";
 
@@ -148,7 +148,7 @@ export function updateGoogleAnalytics() {
   }
   lastPage = path;
   recordGoogleEvent("page_view");
-  if (primaryServices.some(service => service.href === path)) recordGoogleEvent("service_page_view");
+  if (publicServices.some(service => service.href === path)) recordGoogleEvent("service_page_view");
 }
 
 function stopGoogleAnalytics() {
@@ -168,7 +168,7 @@ export function recordGoogleEvent(event: GoogleEvent) {
       raw_page_referrer: pageReferrer,
       raw_traffic_channel: acquisitionCampaign?.channel ?? marketingContext()?.channel ?? "direct",
       raw_service_link: marketingCampaign(window.location.search),
-      raw_service: primaryServices.find(service => service.href === page)?.contact ?? "none",
+      raw_service: publicServices.find(service => service.href === page)?.contact ?? "none",
     });
   } catch { /* Measurement must never block an inquiry or navigation. */ }
 }

@@ -102,7 +102,7 @@ test("quote-to-job guide preserves accepted scope and is discoverable from the b
 test("service pages connect visible offers and answers to the same business identity", async () => {
   const homeNodes = schemas(await render("/"));
   const business = homeNodes.find(node => node["@type"] === "Organization");
-  for (const slug of ["it-services", "ai-services", "cloud-backups", "business-software"]) {
+  for (const slug of ["it-services", "ai-services", "cloud-backups", "business-software", "website-design"]) {
     const url = `https://randallautomationworks.com/${slug}`;
     const html = await render(`/${slug}`);
     const nodes = schemas(html);
@@ -127,6 +127,26 @@ test("service pages connect visible offers and answers to the same business iden
     }
     assert.equal(service.offers, undefined, "No invented price or offer terms");
     assert.equal(service.aggregateRating, undefined, "No invented ratings");
+  }
+});
+
+test("website design shows the public portfolio and routes visitors to a website inquiry", async () => {
+  const path = "/website-design";
+  const html = await render(path);
+  assert.ok(html.includes(`rel="canonical" href="https://randallautomationworks.com${path}"`));
+  assert.match(html, /<h1>I built the website you’re on right now\.<\/h1>/);
+  assert.ok(html.includes('href="/contact?service=website&amp;from=website-design"'));
+  for (const image of ["raw", "jbi-construction", "true-to-plan", "connected-frontiers"]) {
+    assert.ok(html.includes(`src="/images/website-design/${image}.webp"`), image);
+  }
+  for (const site of ["https://jbiconstructionoc.com/", "https://truetoplan.com/", "https://connectedfrontiers.com/"]) {
+    assert.ok(html.includes(`href="${site}"`), site);
+  }
+  assert.ok((await render("/sitemap.xml")).includes(`https://randallautomationworks.com${path}</loc>`));
+  assert.ok((await render("/contact?service=website")).includes('<option value="Website Design">Website Design</option>'));
+  for (const incoming of ["/", "/services"]) {
+    const main = (await render(incoming)).match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0];
+    assert.ok(main?.includes(`href="${path}"`), incoming);
   }
 });
 
@@ -160,7 +180,7 @@ test("company identity links are visible and do not introduce unverified busines
 });
 
 test("public discovery permits useful previews while review-only demos remain noindex", async () => {
-  for (const path of ["/", "/it-services", "/ai-services", "/cloud-backups", "/business-software", "/frequently-asked-questions"]) {
+  for (const path of ["/", "/it-services", "/ai-services", "/cloud-backups", "/business-software", "/website-design", "/frequently-asked-questions"]) {
     const html = await render(path);
     const robots = html.match(/<meta name="robots" content="([^"]+)"/)?.[1];
     assert.match(robots, /max-image-preview:large/, path);
