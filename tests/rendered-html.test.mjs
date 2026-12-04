@@ -333,7 +333,7 @@ test("redirects production HTTP and www permanently while preserving path and qu
 test("preserves unique indexable metadata for every sitemap route", async () => {
   const sitemap = await renderReviewPage("/sitemap.xml");
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  assert.equal(urls.length, 34);
+  assert.equal(urls.length, 35);
   assert.equal(new Set(urls).size, urls.length);
   const titles = new Set();
   const descriptions = new Set();
@@ -411,7 +411,7 @@ test("publishes integration readiness with consistent dates and acceptance evide
 test("all current public pages retire the old product brand and keep a small-business discovery path", async () => {
   const sitemap = await renderReviewPage("/sitemap.xml");
   const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
-  assert.equal(urls.length, 34);
+  assert.equal(urls.length, 35);
   for (const url of urls) {
     const html = await renderReviewPage(new URL(url).pathname);
     assert.doesNotMatch(html, /RAW (?:Business Workspace|Workspace|Harness)/, url);

@@ -92,6 +92,7 @@ export default function Home() {
               </article>
             ))}
           </div>
+          <div className="raw-inline-links"><Link className="text-link" href="/website-design">Small-business website design &amp; examples</Link></div>
         </div>
       </section>
 

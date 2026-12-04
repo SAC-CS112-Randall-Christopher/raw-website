@@ -1,6 +1,6 @@
 // Only these public pages and fixed categories may enter marketing measurement.
 export const marketingPaths = [
-  "/", "/pricing", "/services", "/it-services", "/ai-services", "/cloud-backups", "/business-software",
+  "/", "/pricing", "/services", "/it-services", "/ai-services", "/cloud-backups", "/business-software", "/website-design",
   "/small-businesses", "/utilities-and-special-districts",
   "/gis-and-field-operations", "/gis-modernization", "/responsible-ai-and-security",
   "/local-ai-deployments", "/hosted-ai-deployments", "/workflow-automation-examples",
@@ -14,7 +14,7 @@ export const marketingPaths = [
 
 export const marketingEvents = ["page_view", "inquiry_success", "booking_click", "connected_frontiers_click"] as const;
 export const marketingChannels = ["google", "bing", "other_search", "connected_frontiers", "social", "referral", "direct"] as const;
-export const marketingCampaigns = ["none", "gis-field", "small-business", "small-business-guide"] as const;
+export const marketingCampaigns = ["none", "gis-field", "small-business", "small-business-guide", "website-design"] as const;
 export type MarketingEvent = typeof marketingEvents[number];
 export type MarketingContext = { landing: string; channel: typeof marketingChannels[number]; test: boolean };
 

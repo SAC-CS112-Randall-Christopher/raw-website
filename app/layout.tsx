@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { MarketingMeasurement } from "../components/marketing-measurement";
 import { FontPreloads } from "../components/font-preloads";
 import { Footer, Header } from "../components/site-shell";
-import { companyProfiles, primaryServices, publicSearchRobots, serializeStructuredData, serviceArea, siteUrl } from "../lib/discovery";
+import { companyProfiles, publicServices, publicSearchRobots, serializeStructuredData, serviceArea, siteUrl } from "../lib/discovery";
 import "./fonts.css";
 import "../public/brand/raw-brand-tokens.css";
 import "./globals.css";
@@ -72,7 +72,7 @@ const structuredData = {
     "@type": "OfferCatalog",
     name: "AI and IT services",
     itemListElement: [
-      ...primaryServices.map(({ label, href }) => ({
+      ...publicServices.map(({ label, href }) => ({
         "@type": "Offer",
         itemOffered: {
           "@type": "Service",

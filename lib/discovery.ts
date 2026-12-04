@@ -12,11 +12,12 @@ export const publicSearchRobots: Metadata["robots"] = {
   "max-video-preview": -1,
 };
 
-export const primaryServices = [
+export const publicServices = [
   { href: "/it-services", label: "IT Setup & Support", contact: "it" },
   { href: "/ai-services", label: "AI Setup & Training", contact: "ai" },
   { href: "/cloud-backups", label: "Cloud & Backups", contact: "cloud" },
   { href: "/business-software", label: "Business Software", contact: "software" },
+  { href: "/website-design", label: "Website Design", contact: "website" },
 ] as const;
 
 // Company profiles supplied by Chris; personal profiles stay separate.

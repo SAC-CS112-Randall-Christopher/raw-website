@@ -1,5 +1,11 @@
 # AI & IT search discovery — December 1, 2026
 
+## Website design service — December 3, 2026
+
+- `/website-design` makes website projects discoverable from the homepage, service index, footer and sitemap. The four main service categories keep their existing homepage cards. The new page has a canonical, local service metadata and visible answers about redesigns, quotes and inquiry tools.
+- The portfolio shows screenshots from the live public homepages of RAW, JBI Construction, True to Plan and Connected Frontiers. Screenshots are locally hosted and link to the live sites. The page makes no claims about client outcomes.
+- Website quote links select the Website Design option in the existing contact form. The new public path and fixed `website-design` attribution category use the existing marketing controls. Actual indexing, search traffic and inquiries require post-release observation.
+
 ## Pricing discovery — December 1, 2026
 
 - Add a canonical, indexable /pricing page to the existing service-page renderer, sitemap, header/footer, homepage and core service links. Include visible starting prices, written scope and availability conditions, and matching FAQ markup; no unsupported fixed quote, automatic subscription, or fabricated offers. Public pricing is limited to agreed rates; advanced recurring services require provider licensing and operating qualification before activation.
