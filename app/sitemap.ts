@@ -33,6 +33,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ...(modifiedDates[page.slug] ? { lastModified: modifiedDates[page.slug] } : {}),
       priority: ["services", "it-services", "ai-services", "cloud-backups", "business-software", "utilities-and-special-districts", "small-businesses", "gis-and-field-operations", "responsible-ai-and-security", "local-ai-deployments", "hosted-ai-deployments", "workflow-automation-examples", "about"].includes(page.slug) ? .8 : .6,
     })),
+    { url: `${base}/partners`, changeFrequency: "monthly", priority: .6, lastModified: "2026-12-04" },
     { url: `${base}/gis-modernization`, changeFrequency: "monthly", priority: .9 },
     { url: `${base}/insights`, changeFrequency: "weekly", priority: .7, lastModified: "2026-11-29" },
     { url: `${base}/insights/quote-to-job-handoff-checklist`, changeFrequency: "monthly", priority: .9, lastModified: "2026-11-29" },

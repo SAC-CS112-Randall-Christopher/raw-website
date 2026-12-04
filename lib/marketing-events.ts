@@ -4,7 +4,7 @@ export const marketingPaths = [
   "/small-businesses", "/utilities-and-special-districts",
   "/gis-and-field-operations", "/gis-modernization", "/responsible-ai-and-security",
   "/local-ai-deployments", "/hosted-ai-deployments", "/workflow-automation-examples",
-  "/how-engagements-work", "/about", "/contact", "/frequently-asked-questions",
+  "/how-engagements-work", "/about", "/partners", "/contact", "/frequently-asked-questions",
   "/privacy", "/terms", "/insights", "/insights/offline-field-inspection-sync-checklist", "/insights/quote-to-job-handoff-checklist", "/insights/ai-assistant-action-approval", "/insights/ai-assistant-pilot-acceptance-tests",
   "/insights/ai-integration-readiness-checklist", "/insights/local-vs-hosted-ai-assistants",
   "/insights/prepare-sops-for-ai-assistant", "/insights/route-first-reason-when-needed",

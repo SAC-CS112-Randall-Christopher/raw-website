@@ -6,6 +6,28 @@ const productionTitle = /<title>AI &amp; IT Services in Montrose, CO \| Randall 
 const developmentPreviewMeta = /<meta(?=[^>]*\bname=["']codex-preview["'])[^>]*>/i;
 const productionCanonical = /<link(?=[^>]*\brel=["']canonical["'])(?=[^>]*\bhref=["']https:\/\/randallautomationworks\.com\/?["'])[^>]*>/i;
 
+test("shows the technology relationship and guides visitors to the matching service", async () => {
+  const { default: worker } = await import("../dist/server/index.js");
+  const env = { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } };
+  const context = { waitUntil() {}, passThroughOnException() {} };
+  const render = async (path) => {
+    const response = await worker.fetch(new Request(`https://randallautomationworks.com${path}`), env, context);
+    assert.equal(response.status, 200, path);
+    return response.text();
+  };
+  const [page, home, sitemap] = await Promise.all([render("/partners"), render("/"), render("/sitemap.xml")]);
+  const main = page.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
+  assert.ok(main);
+  assert.match(main, /<h1>Technology partners<\/h1>/);
+  assert.match(main, /<h2>DigitalOcean<\/h2>/);
+  assert.match(main, /Registered Channel Partner/);
+  assert.match(main, /href="\/cloud-backups"/);
+  assert.match(main, /href="\/contact\?service=cloud"/);
+  assert.match(page, /rel="canonical" href="https:\/\/randallautomationworks\.com\/partners"/);
+  assert.match(home, /href="\/partners">Technology partners<\/a>/);
+  assert.match(sitemap, /https:\/\/randallautomationworks\.com\/partners<\/loc>/);
+});
+
 test("renders production branding without staging metadata", async () => {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
@@ -333,7 +355,7 @@ test("redirects production HTTP and www permanently while preserving path and qu
 test("preserves unique indexable metadata for every sitemap route", async () => {
   const sitemap = await renderReviewPage("/sitemap.xml");
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  assert.equal(urls.length, 35);
+  assert.equal(urls.length, 36);
   assert.equal(new Set(urls).size, urls.length);
   const titles = new Set();
   const descriptions = new Set();
@@ -411,7 +433,7 @@ test("publishes integration readiness with consistent dates and acceptance evide
 test("all current public pages retire the old product brand and keep a small-business discovery path", async () => {
   const sitemap = await renderReviewPage("/sitemap.xml");
   const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
-  assert.equal(urls.length, 35);
+  assert.equal(urls.length, 36);
   for (const url of urls) {
     const html = await renderReviewPage(new URL(url).pathname);
     assert.doesNotMatch(html, /RAW (?:Business Workspace|Workspace|Harness)/, url);
