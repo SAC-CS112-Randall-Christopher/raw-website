@@ -11,7 +11,7 @@ export const pages: PageContent[] = [
     metaTitle: "Small Business Website Design in Montrose, CO | RAW",
     eyebrow: "Small-business website design · Montrose, Colorado",
     title: "I built the website you’re on right now.",
-    lead: "I’m Chris Randall. I build and refresh websites for small businesses in Montrose and across Western Colorado. Give customers a clear picture of what you do and an easy way to call, book or request a quote.",
+    lead: "When someone looks you up on their phone, make it easy for them to choose you. Show them your work, answer their first questions, and give them a clear way to call, book, or request a quote.",
     metaDescription: "Website design and redesign for small businesses in Montrose and Western Colorado. See real websites built by Chris Randall and request a project quote.",
     aside: "Have a site already? Send me the link and tell me what you’d like it to do better. Starting from scratch? Tell me what you do and how customers usually get in touch.",
     sections: [
