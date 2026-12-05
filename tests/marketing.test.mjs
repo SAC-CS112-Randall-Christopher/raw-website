@@ -15,8 +15,9 @@ function loadTs(file, context, dependencies = {}) {
   vm.runInNewContext(`(function(require,module,exports){${source}\n})`, context)(name => dependencies[name] ?? require(name), compiledModule, compiledModule.exports);
   return compiledModule.exports;
 }
-const globals = { URL, URLSearchParams, Request, Response, TextDecoder, FormData, console };
-const definitions = loadTs("lib/marketing-events.ts", globals);
+const globals = { URL, URLSearchParams, Request, Response, TextDecoder, FormData, console, process: { env: {} } };
+const discovery = loadTs("lib/discovery.ts", globals);
+const definitions = loadTs("lib/marketing-events.ts", globals, { "./discovery": discovery });
 const { collectMarketingEvent } = loadTs("lib/marketing-collector.ts", globals, { "./marketing-events": definitions });
 const payload = { event: "booking_click", page: "/gis-and-field-operations", landing: "/gis-and-field-operations", channel: "google", campaign: "none", test: true };
 const request = (data = payload, extra = {}) => new Request("https://randallautomationworks.com/api/marketing-events", {
@@ -30,22 +31,31 @@ test("measurement writes aggregate counters, isolates tests and rejects private 
   assert.equal((await collectMarketingEvent(request(), db)).status, 204);
   assert.equal((await collectMarketingEvent(request(), db)).status, 204);
   assert.equal((await collectMarketingEvent(request({ ...payload, test: false }), db)).status, 204);
-  const rows = sqlite.prepare("SELECT environment,count FROM marketing_daily ORDER BY environment").all();
+  const rows = sqlite.prepare("SELECT environment,count FROM marketing_report ORDER BY environment").all();
   assert.equal(rows[0].environment, "production"); assert.equal(rows[0].count, 1);
   assert.equal(rows[1].environment, "test"); assert.equal(rows[1].count, 2);
   for (const data of [
     { ...payload, email: "private@example.invalid" }, { ...payload, page: "/contact?email=private" },
     { ...payload, landing: "/admin/dmph/login.html" }, { ...payload, channel: "private-referrer" },
     { ...payload, event: "inquiry_success" }, { ...payload, campaign: "unapproved text" },
+    { ...payload, service: "form answer" }, { ...payload, device: "fingerprint" },
+    { ...payload, service: null }, { ...payload, device: null },
   ]) assert.equal((await collectMarketingEvent(request(data), db)).status, 400);
-  assert.equal(sqlite.prepare("SELECT SUM(count) total FROM marketing_daily").get().total, 3);
+  assert.equal(sqlite.prepare("SELECT SUM(count) total FROM marketing_report").get().total, 3);
   assert.equal((await collectMarketingEvent(request(payload, { Origin: "https://other.invalid" }), db)).status, 403);
   assert.equal((await collectMarketingEvent(request(payload, { "Sec-Fetch-Site": "cross-site" }), db)).status, 403);
   assert.equal((await collectMarketingEvent(request(payload, { "Sec-GPC": "1" }), db)).status, 204);
-  assert.equal(sqlite.prepare("SELECT SUM(count) total FROM marketing_daily").get().total, 3);
+  assert.equal(sqlite.prepare("SELECT SUM(count) total FROM marketing_report").get().total, 3);
   assert.equal((await collectMarketingEvent(request({ ...payload, message: "x".repeat(2000) }), db)).status, 413);
   assert.equal((await collectMarketingEvent(request())).status, 503);
   assert.equal((await collectMarketingEvent(request(), { prepare() { throw new Error("offline"); } })).status, 503);
+  sqlite.prepare("INSERT INTO marketing_daily VALUES(date('now'),?,?,?,?,?,?,?)")
+    .run("booking_click", payload.page, payload.landing, payload.channel, "none", "production", 5);
+  const modern = { ...payload, test: false, device: "mobile", service: "/gis-and-field-operations" };
+  await Promise.all(Array.from({ length: 15 }, () => collectMarketingEvent(request(modern), db)));
+  const report = sqlite.prepare("SELECT SUM(count) total FROM marketing_report WHERE environment='production'").get();
+  assert.equal(report.total, 21);
+  assert.equal(sqlite.prepare("SELECT count FROM marketing_report WHERE device='mobile' AND service=?").get(modern.service).count, 15);
   sqlite.close();
 });
 
@@ -98,9 +108,21 @@ test("inquiries count only after provider success and measurement never receives
   assert.equal(inquiry.options.body.get("website_service_link"), "gis-field");
   const event = success.calls.find(c => c.url === "/api/marketing-events");
   assert.equal(JSON.parse(event.options.body).event, "inquiry_success");
+  assert.equal(JSON.parse(event.options.body).service, "/gis-and-field-operations");
   assert.doesNotMatch(event.options.body, /example.invalid|Private message|never-measure|Test only/);
   assert.deepEqual(googleEvents(success).map(event => event.raw_event_name), ["page_view", "generate_lead"]);
   assert.doesNotMatch(JSON.stringify(googleEvents(success)), /example.invalid|Private message|never-measure|Test only/);
+});
+
+test("unavailable session storage disables counts and leaves inquiry delivery working", async () => {
+  const h = formHarness(true);
+  h.context.window.location.search = "?measurement_test=1";
+  h.context.sessionStorage.setItem = () => { throw new Error("blocked"); };
+  h.client.recordMarketingEvent("page_view");
+  h.context.window.location.search = "";
+  await h.submit({ preventDefault() {}, currentTarget: h.form });
+  assert.equal(h.statuses.at(-1), "success");
+  assert.deepEqual(h.calls.map(call => call.url.startsWith("https://formspree.io/")), [true]);
 });
 
 test("Google tag is opt-in, uses one container and sends one clean page view per public path", () => {

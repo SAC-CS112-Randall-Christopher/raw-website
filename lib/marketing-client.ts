@@ -1,4 +1,4 @@
-import { marketingCampaign, marketingChannel, publicMarketingPath, type MarketingContext, type MarketingEvent } from "./marketing-events";
+import { contactLinkService, marketingCampaign, marketingChannel, marketingChannels, publicMarketingPath, publicMarketingService, type MarketingContext, type MarketingEvent } from "./marketing-events";
 
 const contextKey = "raw-marketing-context-v1";
 
@@ -9,39 +9,45 @@ export function measurementAllowed(): boolean {
 }
 
 export function marketingTestSession(): boolean {
-  const choice = new URLSearchParams(window.location.search).get("measurement_test");
-  if (choice === "1" || choice === "0") return choice === "1";
-  try {
-    return JSON.parse(sessionStorage.getItem(contextKey) ?? "null")?.test === true;
-  } catch { return false; }
+  // Optional analytics also stays off when the QA flag cannot survive navigation.
+  return marketingContext()?.test !== false;
 }
 
 export function marketingContext(): MarketingContext | null {
   if (!measurementAllowed()) return null;
   const landing = publicMarketingPath(window.location.pathname);
   if (!landing) return null;
-  const testChoice = new URLSearchParams(window.location.search).get("measurement_test");
-  const testMode = (previous: boolean) => testChoice === "1" ? true : testChoice === "0" ? false : previous;
+  const query = new URLSearchParams(window.location.search);
+  const testChoice = query.get("measurement_test");
+  const service = landing === "/contact" ? contactLinkService(window.location.search) : publicMarketingService(landing);
+  const businessProfile = query.get("utm_source") === "google" && query.get("utm_medium") === "organic"
+    && query.get("utm_campaign") === "business-profile";
   try {
     const saved = JSON.parse(sessionStorage.getItem(contextKey) ?? "null");
-    // Reclassify fixed source names rather than trusting stored or query text.
-    if (saved && publicMarketingPath(saved.landing) && ["google", "bing", "other_search", "connected_frontiers", "social", "referral", "direct"].includes(saved.channel)) {
-      const context = { landing: publicMarketingPath(saved.landing)!, channel: saved.channel, test: testMode(saved.test === true) };
-      try { sessionStorage.setItem(contextKey, JSON.stringify(context)); } catch { /* Best effort. */ }
-      return context;
-    }
-  } catch { /* Storage may be unavailable; the form and booking still work. */ }
-  const context = { landing, channel: marketingChannel(document.referrer), test: testMode(false) };
-  try { sessionStorage.setItem(contextKey, JSON.stringify(context)); } catch { /* Best effort. */ }
-  return context;
+    const previousLanding = typeof saved?.landing === "string" ? publicMarketingPath(saved.landing) : null;
+    const previousChannel = marketingChannels.find(channel => channel === saved?.channel);
+    const context = {
+      landing: previousLanding ?? landing,
+      channel: previousChannel ?? (businessProfile ? "google" : marketingChannel(document.referrer)),
+      test: testChoice === "1" || (testChoice !== "0" && saved?.test === true),
+      service: service ?? publicMarketingService(saved?.service) ?? "none",
+    };
+    sessionStorage.setItem(contextKey, JSON.stringify(context));
+    return context;
+  } catch {
+    // Skip measurement when the test flag cannot safely follow navigation.
+    return null;
+  }
 }
 
-export function recordMarketingEvent(event: MarketingEvent): void {
+export function recordMarketingEvent(event: MarketingEvent, linkedService?: string | null): void {
   try {
     const context = marketingContext();
     const page = publicMarketingPath(window.location.pathname);
     if (!context || !page) return;
-    const body = { event, page, ...context, campaign: marketingCampaign(window.location.search) };
+    const compactTouch = window.matchMedia?.("(pointer: coarse) and (max-width: 1024px)");
+    const device = compactTouch ? (compactTouch.matches ? "mobile" : "desktop") : "unknown";
+    const body = { event, page, ...context, service: publicMarketingService(linkedService) ?? context.service, device, campaign: marketingCampaign(window.location.search) };
     void fetch("/api/marketing-events", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body), keepalive: true, credentials: "omit", referrerPolicy: "no-referrer",
