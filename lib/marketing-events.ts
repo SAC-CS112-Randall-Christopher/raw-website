@@ -1,3 +1,5 @@
+import { publicServices } from "./discovery";
+
 // Only these public pages and fixed categories may enter marketing measurement.
 export const marketingPaths = [
   "/", "/pricing", "/services", "/it-services", "/ai-services", "/cloud-backups", "/business-software", "/website-design",
@@ -12,11 +14,26 @@ export const marketingPaths = [
   "/insights/ai-automation-for-small-business", "/insights/first-ai-automation-project",
 ] as const;
 
-export const marketingEvents = ["page_view", "inquiry_success", "booking_click", "connected_frontiers_click"] as const;
+export const marketingEvents = ["page_view", "inquiry_success", "booking_click", "connected_frontiers_click", "contact_click", "phone_click", "email_click"] as const;
+export const marketingDevices = ["unknown", "mobile", "desktop"] as const;
+const additionalServiceLinks = [
+  { contact: "gis", href: "/gis-and-field-operations" },
+  { contact: "automation", href: "/workflow-automation-examples" },
+] as const;
+const serviceLinks = [...publicServices, ...additionalServiceLinks];
+
+export function publicMarketingService(path: unknown): string | null {
+  return serviceLinks.find(service => service.href === path)?.href ?? null;
+}
+
+export function contactLinkService(search: string): string | null {
+  const code = new URLSearchParams(search).get("service");
+  return serviceLinks.find(service => service.contact === code)?.href ?? null;
+}
 export const marketingChannels = ["google", "bing", "other_search", "connected_frontiers", "social", "referral", "direct"] as const;
 export const marketingCampaigns = ["none", "gis-field", "small-business", "small-business-guide", "website-design"] as const;
 export type MarketingEvent = typeof marketingEvents[number];
-export type MarketingContext = { landing: string; channel: typeof marketingChannels[number]; test: boolean };
+export type MarketingContext = { landing: string; channel: typeof marketingChannels[number]; test: boolean; service: string };
 
 export function publicMarketingPath(path: string): string | null {
   const clean = path === "/" ? path : path.replace(/\/+$/, "");

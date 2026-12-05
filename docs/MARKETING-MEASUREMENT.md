@@ -1,25 +1,28 @@
 # RAW inquiry and booking measurement
 
-The public site records aggregate page views, browser-confirmed Formspree submission acknowledgments, Google Calendar booking-link clicks and outbound Connected Frontiers clicks. Source is a broad category (Google, Bing, other search, Connected Frontiers, social, referral, direct). The session landing page and approved service-link label help compare the GIS and small-business paths.
+The public site records aggregate page views, contact-page, phone and email clicks, browser-acknowledged Formspree submissions, Google Calendar booking-link clicks and outbound Connected Frontiers clicks. Source is a broad category (Google, Bing, other search, Connected Frontiers, social, referral, direct). The report includes the public landing page, most recent approved service page or service selected by a public link, approved contact-link campaign and broad device category. The mobile category approximates phone and tablet use from a coarse pointer and compact viewport. Historical rows show unknown device and no service attribution.
+
+The current site sends visitors to Connected Frontiers for its publicly published product recordings and walkthroughs. The RAW report counts that outbound click. Connected Frontiers reports activity on its own site.
 
 ## Read results
 
-In Cloudflare, open **Workers & Pages → D1 → raw-marketing-metrics → Console**, or query the same database through the connected Cloudflare API. Database ID: `42a6aa4e-c5a0-4b2f-ad94-710fe145393d`.
+In the [Cloudflare D1 dashboard](https://dash.cloudflare.com/?to=/:account/workers/d1), open **raw-marketing-metrics → Console**, or query the same database through the connected Cloudflare API. Database ID: `42a6aa4e-c5a0-4b2f-ad94-710fe145393d`.
 
 ```sql
-SELECT event, landing, channel, SUM(count) AS events
-FROM marketing_daily
-WHERE environment = 'production' AND day >= date('now', '-28 days')
-GROUP BY event, landing, channel
+SELECT event, page, landing, channel, SUM(count) AS events
+FROM marketing_report
+WHERE environment = 'production' AND day >= date('now', '-27 days')
+GROUP BY event, page, landing, channel
 ORDER BY event, events DESC;
 ```
 
 ```sql
-SELECT day, campaign, event, SUM(count) AS events
-FROM marketing_daily
-WHERE environment = 'production' AND day >= date('now', '-28 days')
-GROUP BY day, campaign, event
-ORDER BY day DESC, campaign, event;
+SELECT page, service, campaign, device, event, SUM(count) AS events
+FROM marketing_report
+WHERE environment = 'production' AND day >= date('now', '-27 days')
+  AND event IN ('contact_click','phone_click','email_click','booking_click','inquiry_success','connected_frontiers_click')
+GROUP BY page, service, campaign, device, event
+ORDER BY service, event, events DESC;
 ```
 
 Dates use UTC. Compare with Search Console over matching complete dates, allowing for its reporting delay. These are event counts, not unique people, qualified leads or a verified conversion rate. Repeated clicks, blocked measurement, missing referrers, bots and anonymous event spoofing can affect counts. `direct` includes unknown/referrer-unavailable traffic. Source is based on the available referring hostname; no search query, ad identifier or arbitrary UTM text is retained.
@@ -30,11 +33,11 @@ Dates use UTC. Compare with Search Console over matching complete dates, allowin
 
 Only approved public paths and fixed event/category values are accepted. No raw visitor IDs, IP addresses, form contents, email addresses or full referrer URLs are stored in these counters. The public endpoint has no read API; reports require existing Cloudflare account access. The existing Cloudflare hosting and request-log behavior is unchanged. See the published privacy page for the visitor-facing explanation.
 
-The browser uses session storage for a public landing path and broad source category. Global Privacy Control and Do Not Track disable this measurement and the extra inquiry-attribution fields. Public preview hosts do not generate events. The collector accepts same-origin production-host JSON only, limits payload size, rejects extra fields, and keeps test counters in a separate environment.
+The browser uses session storage for a public landing path, broad source category and most recent approved public service path. Global Privacy Control, Do Not Track and unavailable session storage disable these counts and the extra inquiry-attribution fields. The service recorded for a public link comes from its fixed destination code. Changes to the form selection stay in the form provider. Public preview hosts do not generate events. The collector accepts same-origin production-host JSON only, limits payload size, rejects extra fields, and keeps test counters in a separate environment.
 
 Use `?measurement_test=1` on a production page for a deliberate browser check; those events are stored as `environment = 'test'`. The test flag follows navigation in the same browser session. Close the test tab when finished, or visit a public page with `?measurement_test=0` to return that session to ordinary measurement. Do not submit synthetic inquiries to the live Formspree endpoint. Provider success/failure and analytics failures are exercised with mocks in `tests/marketing.test.mjs`. No personal test data is sent externally.
 
-Infrastructure: existing Cloudflare Worker plus one small aggregate-only D1 database. The schema is `db/marketing-metrics.sql`, and the binding is in root `wrangler.jsonc`. The table is initialized before publication. Rollback of website code does not remove counters. No credentials are embedded in the browser and no private-gateway settings are changed.
+Infrastructure: existing Cloudflare Worker plus one small aggregate-only D1 database. The schema is `db/marketing-metrics.sql`, and the binding is in root `wrangler.jsonc`. Apply the idempotent `db/marketing-metrics.sql` to the existing production D1 database before an authorized release. It adds the new counter table and the report view without altering historical rows. Rollback to the previous Worker resumes writes to the original table, and the view continues to read both. No credentials are embedded in the browser and no private-gateway settings are changed.
 
 Useful references: [D1 binding](https://developers.cloudflare.com/d1/worker-api/d1-database/), [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/), [Search Console and website analytics](https://developers.google.com/search/docs/monitor-debug/google-analytics-search-console).
 

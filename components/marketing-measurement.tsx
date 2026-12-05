@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
+import { contactLinkService } from "../lib/marketing-events";
 import { recordMarketingEvent } from "../lib/marketing-client";
 import { crossesGoogleAnalyticsBoundary, recordGoogleEvent } from "../lib/google-analytics";
 
@@ -35,8 +36,17 @@ export function MarketingMeasurement() {
         recordMarketingEvent("connected_frontiers_click");
         recordGoogleEvent("connected_frontiers_click");
       }
-      if (url.protocol === "tel:") recordGoogleEvent("phone_click");
-      if (url.protocol === "mailto:") recordGoogleEvent("email_click");
+      if (url.origin === window.location.origin && /^\/contact\/?$/.test(url.pathname)) {
+        recordMarketingEvent("contact_click", contactLinkService(url.search));
+      }
+      if (url.protocol === "tel:") {
+        recordMarketingEvent("phone_click");
+        recordGoogleEvent("phone_click");
+      }
+      if (url.protocol === "mailto:") {
+        recordMarketingEvent("email_click");
+        recordGoogleEvent("email_click");
+      }
     }
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
