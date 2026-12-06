@@ -1,6 +1,15 @@
 import { backupScope, corePlans, monthlyPrice, recoveryScope, supportScope } from "../../lib/service-catalog";
 
 export const itCareGuides = {
+  emailHandoff: {
+    slug: "business-email-domain-handoff-checklist",
+    date: "2026-12-06",
+    category: "Business email and IT support",
+    title: "Business Email and Domain Handoff Checklist",
+    description: "Before changing IT providers, prove who controls your domain, DNS and business email, then test the office workflow that must keep working.",
+    sections: [],
+    next: { href: "/it-services", label: "Explore small-business IT support" },
+  },
   plans: {
     slug: "small-business-it-support-plans",
     date: "2026-12-05",
