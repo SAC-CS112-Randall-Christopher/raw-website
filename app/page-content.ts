@@ -36,17 +36,21 @@ export const pages: PageContent[] = [
     navLabel: "Cybersecurity",
     metaTitle: "Small Business Cybersecurity in Montrose, CO | RAW",
     eyebrow: "Small-business cybersecurity · Montrose, Colorado",
-    title: "Protect the systems your business relies on.",
-    lead: "I’m Chris Randall. My experience includes being the sole person responsible for a water utility’s cybersecurity, IT infrastructure, and ongoing maintenance. I bring that experience to protecting your business accounts, computers, and files.",
-    metaDescription: "Cybersecurity help for small businesses in Montrose and Western Colorado. Review accounts, computers, remote access and recovery with Chris Randall.",
-    aside: "Tell me what your team depends on and what concerns you. Leave passwords, access keys, and sensitive system details out of the contact form.",
+    title: "Cybersecurity for businesses that have to keep running.",
+    lead: "I’ve been the sole person responsible for a water utility’s cybersecurity, IT infrastructure, and ongoing maintenance. That experience shapes how I protect the systems your team relies on, plan changes around your work, and prepare for recovery before you need it.",
+    metaDescription: "Small-business cybersecurity in Western Colorado. RAW partners with Huntress for managed threat detection and Fortinet for FortiGate firewalls and secure access.",
+    aside: "Tell me what would bring work to a standstill. We’ll start there. Keep passwords, access keys, and sensitive system details out of the contact form.",
     sections: [
       {
-        heading: "Make security changes with day-to-day operations in mind",
-        intro: "When people count on a system to do their jobs, security work has to account for downtime and recovery. I help you decide what matters most, plan changes around your work, and document what your team needs to maintain.",
+        heading: "Detect threats on your computers. Control access to your network.",
+        intro: "RAW partners with Huntress and Fortinet. I’ll help you choose what fits, set it up, and agree on who handles alerts, changes, and follow-up.",
+        cards: [
+          { title: "Huntress Managed EDR", label: "Threat detection and response", text: "Huntress monitors covered computers around the clock. Its security team investigates suspicious activity and responds to threats within the service scope. If account takeover is also a concern, we can discuss Huntress Managed ITDR for Microsoft 365.", href: "https://www.huntress.com/platform/managed-edr", linkLabel: "Explore Huntress Managed EDR" },
+          { title: "Fortinet FortiGate", label: "Firewall and network security", text: "A FortiGate firewall helps control what can reach your network and who can connect remotely. RAW can help select, configure, and maintain the firewall and plan changes such as separating guest Wi-Fi from your business systems.", href: "https://www.fortinet.com/products/next-generation-firewall", linkLabel: "Explore FortiGate firewalls" },
+        ],
       },
       {
-        heading: "What I can help secure",
+        heading: "Know who can get in and how you’ll recover",
         cards: [
           { title: "Accounts and sign-ins", text: "Set up multi-factor authentication, review who has administrator access, and make a plan for removing access when someone leaves." },
           { title: "Computers and networks", text: "Review software updates, device settings, and remote access. Agree on when to apply changes and how to check that everyday tools still work." },
@@ -55,8 +59,8 @@ export const pages: PageContent[] = [
         ],
       },
       {
-        heading: "Start with a focused security review",
-        intro: "We’ll talk about what would interrupt your business and review the systems you authorize. You’ll get a prioritized plan so you can decide what to address first, what can wait, and which changes fit your schedule and budget.",
+        heading: "Start with what would hurt most to lose",
+        intro: "We’ll pick out the accounts, devices, and files your team needs to keep working. Then we’ll decide what to fix first, which tools earn their place, and how to make changes without unnecessary disruption.",
       },
     ],
     faqs: [
