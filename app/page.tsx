@@ -4,21 +4,21 @@ import { bookingLink, contactEmailLink } from "../components/site-shell";
 import { HomeHeroPreload } from "../components/home-hero-preload";
 import { publicSearchRobots } from "../lib/discovery";
 
-const description = "AI and IT services for small businesses in Montrose and Western Colorado. Computer and Wi-Fi support, business email, backups, AI training and business software.";
+const description = "Practical IT support for small businesses in Montrose and Western Colorado. One-time help, monthly IT care, security, backups, website design, software and AI.";
 
 export const metadata: Metadata = {
-  title: { absolute: "AI & IT Services in Montrose, CO | Randall Automation Works" },
+  title: { absolute: "Small Business IT Support in Montrose, CO | Randall Automation Works" },
   description,
   alternates: { canonical: "/" },
   robots: publicSearchRobots,
   openGraph: {
     type: "website", locale: "en_US", siteName: "Randall Automation Works", url: "/",
-    title: "AI & IT Services for Small Businesses | RAW",
+    title: "Practical IT Support for Small Businesses | RAW",
     description,
     images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "RAW — AI & IT Services for Small Businesses" }],
   },
   twitter: {
-    card: "summary_large_image", title: "AI & IT Services for Small Businesses | RAW",
+    card: "summary_large_image", title: "Practical IT Support for Small Businesses | RAW",
     description, images: ["/opengraph-image.png"],
   },
 };
@@ -76,14 +76,14 @@ export default function Home() {
       <section className="raw-hero" aria-labelledby="home-title">
         <div className="shell raw-hero-copy">
           <p className="eyebrow">Montrose · Western Colorado</p>
-          <h1 id="home-title">AI &amp; IT services<br /><span>for small business.</span></h1>
-          <p className="raw-hero-intro">Computers, Wi-Fi, email, backups, business software and AI. Get the technology help you need from Chris Randall, your local contact at RAW.</p>
+          <h1 id="home-title">Practical IT support<br /><span>for your whole business.</span></h1>
+          <p className="raw-hero-intro">Get help with computers, networks, accounts, backups, websites, business software and useful AI. Work directly with Chris Randall in Montrose.</p>
           <div className="button-row">
-            <Link className="button button-primary" href="/contact">Tell us what you need</Link>
-            <a className="raw-hero-link" href="#services">See how we can help</a>
-            <Link className="raw-hero-link" href="/pricing">View pricing</Link>
+            <Link className="button button-primary" href="/pricing#monthly-it-care">Compare monthly IT care</Link>
+            <Link className="raw-hero-link" href="/contact?service=it&engagement=one-time">Get one-time help</Link>
+            <Link className="raw-hero-link" href="/contact?engagement=project">Discuss a project</Link>
           </div>
-          <p className="raw-hero-scope">One-time help. Defined projects. Ongoing support.</p>
+          <p className="raw-hero-scope">Accepting new clients in Western Colorado.</p>
         </div>
       </section>
 
@@ -110,7 +110,7 @@ export default function Home() {
       <section className="raw-support-section" aria-labelledby="support-heading">
         <div className="shell raw-support-inner">
           <div><p className="eyebrow">Help that fits</p><h2 id="support-heading">A single fix or a familiar<br />person to call.</h2></div>
-          <div><p>Book help for an immediate need, plan an upgrade or arrange ongoing support for the systems your team uses. We’ll agree on the work, availability and cost before getting started.</p><div className="raw-inline-links"><Link className="text-link" href="/pricing">See rates &amp; monthly plans</Link><Link className="text-link" href="/how-engagements-work">How working with RAW works</Link></div></div>
+          <div><p>Book an appointment for an immediate need, agree on a defined project or choose ongoing care with scheduled updates, backup checks and clear monthly reports.</p><div className="raw-inline-links"><Link className="text-link" href="/pricing">See rates &amp; monthly plans</Link><Link className="text-link" href="/how-engagements-work">How working with RAW works</Link></div></div>
         </div>
       </section>
 

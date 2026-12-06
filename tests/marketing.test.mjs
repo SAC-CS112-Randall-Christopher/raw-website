@@ -70,16 +70,17 @@ function formHarness(providerOk, { googleEnabled = true } = {}) {
     document: { referrer: "https://www.google.com/search?q=never-measure", cookie: "_ga=123", createElement: tag => ({ tag }), head: { append: script => scripts.push(script) } }, navigator: {}, Event,
     localStorage: { getItem: key => preferences.get(key), setItem: (key, value) => preferences.set(key, value) },
     sessionStorage: { getItem: key => stored.get(key), setItem: (key, value) => stored.set(key, value) },
-    fetch: async (url, options) => { calls.push({ url, options }); return { ok: url.startsWith("https://formspree.io/") ? providerOk : true }; },
+    fetch: async (url, options) => { calls.push({ url, options }); return { ok: url === "/api/contact" ? providerOk : true, json: async () => ({ ok: providerOk }) }; },
     FormData: class extends FormData { constructor(form) { super(); for (const [key, value] of Object.entries(form.fields)) this.set(key, value); } },
   };
   const client = loadTs("lib/marketing-client.ts", context, { "./marketing-events": definitions });
   const discovery = loadTs("lib/discovery.ts", context);
   const google = loadTs("lib/google-analytics.ts", context, { "./discovery": discovery, "./marketing-client": client, "./marketing-events": definitions });
-  const contactServices = loadTs("lib/contact-services.ts", context);
+  const catalog = loadTs("lib/service-catalog.ts", context);
+  const contactServices = loadTs("lib/contact-services.ts", context, { "./discovery": discovery, "./service-catalog": catalog });
   const component = loadTs("components/contact-form.tsx", context, {
-    react: { useState: value => [value, next => statuses.push(next)], useRef: value => ({ current: value }), useEffect() {} },
-    "../lib/marketing-client": client, "../lib/marketing-events": definitions, "../lib/contact-services": contactServices, "../lib/google-analytics": google,
+    react: { useState: value => [value, next => statuses.push(next)], useRef: value => ({ current: value }), useEffect() {}, useSyncExternalStore: (_subscribe, read) => read() },
+    "../lib/marketing-client": client, "../lib/marketing-events": definitions, "../lib/contact-services": contactServices, "../lib/google-analytics": google, "../lib/service-catalog": catalog,
   });
   const form = { fields: { name: "Test only", email: "test@example.invalid", message: "Private message", consent: "on" }, reportValidity: () => true, resets: 0, reset() { this.resets++; } };
   return { context, client, google, scripts, reloads: () => reloads, form, calls, statuses, submit: component.ContactForm().props.onSubmit };
@@ -103,15 +104,29 @@ test("inquiries count only after provider success and measurement never receives
   success.google.updateGoogleAnalytics();
   await success.submit({ preventDefault() {}, currentTarget: success.form });
   assert.equal(success.statuses.at(-1), "success"); assert.equal(success.form.resets, 1);
-  const inquiry = success.calls.find(c => c.url.startsWith("https://formspree.io/"));
-  assert.equal(inquiry.options.body.get("website_source"), "google");
-  assert.equal(inquiry.options.body.get("website_service_link"), "gis-field");
+  const inquiry = success.calls.find(c => c.url === "/api/contact");
+  assert.equal(JSON.parse(inquiry.options.body).website_source, "google");
+  assert.equal(JSON.parse(inquiry.options.body).website_service_link, "gis-field");
   const event = success.calls.find(c => c.url === "/api/marketing-events");
   assert.equal(JSON.parse(event.options.body).event, "inquiry_success");
   assert.equal(JSON.parse(event.options.body).service, "/gis-and-field-operations");
   assert.doesNotMatch(event.options.body, /example.invalid|Private message|never-measure|Test only/);
   assert.deepEqual(googleEvents(success).map(event => event.raw_event_name), ["page_view", "generate_lead"]);
   assert.doesNotMatch(JSON.stringify(googleEvents(success)), /example.invalid|Private message|never-measure|Test only/);
+});
+
+test("a discarded honeypot response completes without recording a lead", async () => {
+  const h = formHarness(true);
+  h.google.chooseGoogleAnalytics("allowed");
+  h.google.updateGoogleAnalytics();
+  h.context.fetch = async (url, options) => {
+    h.calls.push({ url, options });
+    return new Response(null, { status: 204 });
+  };
+  await h.submit({ preventDefault() {}, currentTarget: h.form });
+  assert.equal(h.statuses.at(-1), "complete");
+  assert.deepEqual(h.calls.map(call => call.url), ["/api/contact"]);
+  assert.deepEqual(googleEvents(h).map(event => event.raw_event_name), ["page_view"]);
 });
 
 test("unavailable session storage disables counts and leaves inquiry delivery working", async () => {
@@ -122,7 +137,7 @@ test("unavailable session storage disables counts and leaves inquiry delivery wo
   h.context.window.location.search = "";
   await h.submit({ preventDefault() {}, currentTarget: h.form });
   assert.equal(h.statuses.at(-1), "success");
-  assert.deepEqual(h.calls.map(call => call.url.startsWith("https://formspree.io/")), [true]);
+  assert.deepEqual(h.calls.map(call => call.url === "/api/contact"), [true]);
 });
 
 test("Google tag is opt-in, uses one container and sends one clean page view per public path", () => {
@@ -222,7 +237,7 @@ test("privacy preferences, blocked storage and failed analytics do not break the
   h.context.navigator.globalPrivacyControl = false;
   h.context.sessionStorage.getItem = () => { throw new Error("blocked"); };
   h.context.sessionStorage.setItem = () => { throw new Error("blocked"); };
-  h.context.fetch = async url => { if (url.startsWith("https://formspree.io/")) return { ok: true }; throw new Error("measurement offline"); };
+  h.context.fetch = async url => { if (url === "/api/contact") return { ok: true, json: async () => ({ ok: true }) }; throw new Error("measurement offline"); };
   await h.submit({ preventDefault() {}, currentTarget: h.form });
   assert.equal(h.statuses.at(-1), "success");
 });
@@ -233,7 +248,7 @@ test("rapid duplicate submits deliver one inquiry", async () => {
   h.context.fetch = () => new Promise(resolve => { finish = resolve; });
   const first = h.submit({ preventDefault() {}, currentTarget: h.form });
   await h.submit({ preventDefault() {}, currentTarget: h.form });
-  finish({ ok: false }); await first;
+  finish({ ok: false, json: async () => ({ ok: false }) }); await first;
   assert.equal(h.statuses.filter(s => s === "submitting").length, 1);
 });
 

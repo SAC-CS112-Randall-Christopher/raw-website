@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ContactForm } from "../../components/contact-form";
 import { PageHeroVisual } from "../../components/page-hero-visual";
+import { CorePlanComparison, PackageExamples, SpecializedCare, packageOfferCatalog } from "../../components/service-packages";
 import { WebsitePortfolio } from "../../components/website-portfolio";
 import { publicServices as servicePages, publicSearchRobots, serializeStructuredData, serviceArea, siteUrl } from "../../lib/discovery";
 import { pageBySlug, pages } from "../page-content";
@@ -14,7 +15,7 @@ const contactPhoneLink = "tel:+19707872161";
 const bookingLink = "https://calendar.app.google/Qwnjw6tS5TdDo5Hh7";
 const aiSystemPages = [
   { href: "/ai-services", label: "AI setup & training" },
-  { href: "/responsible-ai-and-security", label: "AI setup overview" },
+  { href: "/responsible-ai-and-security", label: "Custom AI assistants" },
   { href: "/local-ai-deployments", label: "Local AI setup" },
   { href: "/hosted-ai-deployments", label: "Hosted & managed AI" },
 ];
@@ -57,6 +58,8 @@ export default async function InteriorPage({ params }: { params: Promise<{ slug:
   const isAiSystemPage = aiSystemPages.some((item) => item.href === `/${slug}`);
   const isAiSystemChild = slug === "local-ai-deployments" || slug === "hosted-ai-deployments";
   const servicePage = servicePages.find((item) => item.href === `/${slug}`);
+  const isPricing = slug === "pricing";
+  const isIt = slug === "it-services";
   const isWebsiteDesign = slug === "website-design";
   const isCybersecurity = slug === "cybersecurity";
   const contactHref = servicePage ? `/contact?service=${servicePage.contact}${isWebsiteDesign ? "&from=website-design" : ""}` : "/contact";
@@ -130,6 +133,7 @@ export default async function InteriorPage({ params }: { params: Promise<{ slug:
       />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeStructuredData(pageData) }} />
       {serviceData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeStructuredData(serviceData) }} />}
+      {isPricing && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeStructuredData(packageOfferCatalog(pageUrl, siteUrl + "/#business")) }} />}
       {faqData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeStructuredData(faqData) }} />}
       <section className="page-hero">
         <div className="shell page-hero-inner">
@@ -140,25 +144,34 @@ export default async function InteriorPage({ params }: { params: Promise<{ slug:
               <div className="website-design-actions">
                 <Link className="button button-primary" href={contactHref}>Request a website quote</Link>
                 <a className="text-link" href="#website-examples">See websites I’ve built</a>
+                <Link className="text-link" href="/pricing#website-care">See Website Care</Link>
               </div>
             ) : isCybersecurity ? (
               <div className="raw-inline-links"><Link className="button button-primary" href={contactHref}>Discuss your security setup</Link></div>
             ) : servicePage && <div className="raw-inline-links"><Link className="text-link" href={contactHref}>Ask Chris about this service</Link><Link className="text-link" href="/pricing">View pricing</Link></div>}
-            {slug === "pricing" && <Link className="text-link" href="/contact">Request a quote</Link>}
+            {(isPricing || isIt) && <nav className="pricing-jumps raw-inline-links" aria-label="Pricing sections">
+              <a className="text-link" href="#monthly-it-care">Monthly IT care</a>
+              <Link className="text-link" href={isPricing ? "#specialized-care" : "/pricing#specialized-care"}>Specialized care</Link>
+              <Link className="text-link" href={isPricing ? "#hourly-rates" : "/pricing#hourly-rates"}>One-time rates</Link>
+            </nav>}
             {!isCorePage && <PageHeroVisual slug={slug} />}
           </div>
         </div>
       </section>
       {isWebsiteDesign && <WebsitePortfolio />}
+      {(isPricing || isIt) && <div className="shell section"><CorePlanComparison />{isPricing && <><SpecializedCare /><PackageExamples /></>}</div>}
       <section className="page-body">
         <div className="shell">
           {slug === "contact" ? (
             <div className="contact-layout">
               <aside className="contact-context">
                 <p className="eyebrow eyebrow-light">Your local contact at RAW</p>
-                <h2>Talk to Chris.</h2>
+                <h2>Start with a conversation</h2>
                 <p>Use the form to describe what you need help with. If you prefer a conversation, choose a time for a free 30-minute consultation.</p>
-                <a className="button button-sand" href={bookingLink} target="_blank" rel="noreferrer">Book a free consultation</a>
+                <a className="button button-sand" href={bookingLink} target="_blank" rel="noreferrer">Book a free 30-minute consultation</a>
+                <p>The consultation is an introduction to discuss scope and next steps. For troubleshooting, request one-time help.</p>
+                <h3 id="existing-client-help">Existing-client help</h3>
+                <p>Use the support method and hours in your agreement. If you can’t reach that channel, email or call Chris through RAW’s business contact below.</p>
                 <p>A few useful details:</p>
                 <ul><li>What needs fixing, setting up or improving</li><li>The computers, software or tools involved</li><li>Your business location</li><li>When you need help</li></ul>
                 <div className="contact-details">
@@ -180,7 +193,7 @@ export default async function InteriorPage({ params }: { params: Promise<{ slug:
                     <Link aria-current={slug === "pricing" ? "page" : undefined} href="/pricing">Pricing</Link>
                   </nav>
                 )}
-                {isAiSystemPage && !servicePage && (
+                {isAiSystemPage && (
                   <nav className="aside-link-tree" aria-label="AI systems pages">
                     <strong>Explore AI setup</strong>
                     {aiSystemPages.map((item) => (
@@ -190,15 +203,11 @@ export default async function InteriorPage({ params }: { params: Promise<{ slug:
                     ))}
                   </nav>
                 )}
-                {slug === "services" && (
-                  <Link className="aside-resource-link" href="/insights/first-ai-automation-project">
-                    Read the first AI project guide
-                  </Link>
-                )}
+                <Link className="aside-resource-link" href="/pricing#monthly-it-care">Compare monthly IT care</Link>
               </aside>
               <div className="content-sections">
                 {page.sections.map((section) => (
-                  <section className="content-section" key={section.heading}>
+                  <section className="content-section" id={section.id ?? (section.heading === "Hourly rates" ? "hourly-rates" : undefined)} key={section.heading}>
                     <h2>{section.heading}</h2>
                     {section.intro && <p>{section.intro}</p>}
                     {section.priceRows && <dl className="raw-price-list">{section.priceRows.map((item) => <div className="raw-price-row" key={item.name}><dt>{item.name}</dt><dd className="raw-price-value">{item.price}</dd><dd className="raw-price-detail">{item.description}</dd></div>)}</dl>}

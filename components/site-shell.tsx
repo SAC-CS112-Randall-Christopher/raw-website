@@ -12,7 +12,7 @@ export const bookingLink = "https://calendar.app.google/Qwnjw6tS5TdDo5Hh7";
 
 export const primaryNav = [
   { href: "/it-services", label: "IT Services" },
-  { href: "/ai-services", label: "AI Services" },
+  { href: "/pricing#monthly-it-care", label: "Monthly IT Care" },
   { href: "/services", label: "All Services" },
   { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About" },
@@ -68,7 +68,7 @@ export function Footer() {
           <Link href="/utilities-and-special-districts">Utilities & special districts</Link>
           <Link href="/gis-and-field-operations">GIS & GPS field work</Link>
           <Link href="/gis-modernization">GIS modernization</Link>
-          <Link href="/responsible-ai-and-security">AI setup & security</Link>
+          <Link href="/responsible-ai-and-security">Custom AI Assistants</Link>
           <a href="https://connectedfrontiers.com/">Connected Frontiers</a>
         </div>
         <div>
@@ -80,7 +80,8 @@ export function Footer() {
           <Link href="/workflow-automation-examples">Examples</Link>
           <Link href="/insights">Insights</Link>
           <Link href="/contact">Contact</Link>
-          <a href="/#reviews">Reviews &amp; feedback</a>
+          <Link href="/contact#existing-client-help">Existing-client help</Link>
+          <Link href="/#reviews">Reviews &amp; feedback</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms & professional disclaimer</Link>
         </div>

@@ -273,6 +273,11 @@ export default function GisModernizationPage() {
           <Link className="button button-sand" href="/contact">Discuss a GIS assessment</Link>
         </div>
       </section>
+      <section className="section"><div className="shell">
+        <h2>Keep the systems around GIS working</h2>
+        <p>Modernization puts the data, maps and identifiers on a reliable footing. Field workflows build on that foundation. RAW can also help scope user access and backup checks for agreed office files or applications.</p>
+        <div className="raw-inline-links"><Link className="text-link" href="/gis-and-field-operations">Explore field workflows</Link><Link className="text-link" href="/cybersecurity">Review office access and security</Link><Link className="text-link" href="/cloud-backups">Review backup and recovery</Link></div>
+      </div></section>
     </main>
   );
 }
