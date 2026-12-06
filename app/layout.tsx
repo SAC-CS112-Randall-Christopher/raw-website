@@ -37,7 +37,11 @@ export const metadata: Metadata = {
     images: ["/opengraph-image.png"],
   },
   robots: publicSearchRobots,
-  icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/brand/raw-favicon-32.png", sizes: "32x32", type: "image/png" }], shortcut: "/favicon.svg", apple: "/brand/raw-favicon-180.png" },
+  icons: {
+    icon: [{ url: "/favicon-192.png", type: "image/png", sizes: "192x192" }],
+    shortcut: "/favicon.ico",
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+  },
 };
 
 const structuredData = {
