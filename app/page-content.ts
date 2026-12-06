@@ -507,9 +507,9 @@ export const pages: PageContent[] = [
     "navLabel": "IT Setup & Support",
     "metaTitle": "Small-Business IT Support in Montrose, CO | RAW",
     "eyebrow": "IT Setup & Support",
-    "title": "Get your everyday business technology working.",
-    "lead": "Help with computers, printers, Wi-Fi, business email and the software your staff depends on. Work directly with Chris Randall in Montrose to plan a setup or troubleshoot a problem.",
-    "metaDescription": "Computer, printer, Wi-Fi and business email help for small businesses in Montrose and Western Colorado. Microsoft 365 and Google Workspace setup and support.",
+    "title": "IT support that keeps your team working.",
+    "lead": "Get a slow computer, unreliable Wi-Fi, or a stalled mailbox working again. RAW helps small businesses across Western Colorado with one-time fixes, new setups, and ongoing care for the devices your team depends on.",
+    "metaDescription": "Small-business IT support in Montrose and Western Colorado. Get help with computers, Wi-Fi and email, plus ongoing device monitoring and maintenance with Level.",
     "aside": "Tell us what is not working, which devices or applications are involved and when you need help. Appointment timing is confirmed before work begins.",
     "faqs": [
       {
@@ -565,8 +565,12 @@ export const pages: PageContent[] = [
         }
       },
       {
-        "heading": "Support for the systems you choose",
-        "intro": "If you need recurring help, we can agree on the devices or applications covered, routine tasks, support hours and response expectations. Hardware, licenses and provider costs are identified before you commit.",
+        "heading": "Catch issues before they interrupt work",
+        "intro": "With ongoing IT care, we schedule routine maintenance and agree on who follows up when an alert comes in. We’ll agree on what’s covered, support hours, response expectations, and any hardware, licensing or provider costs.",
+        "callout": {
+          "title": "Level remote monitoring and management",
+          "text": "RAW can use Level to monitor the health of covered computers, schedule approved updates, and troubleshoot remotely. We agree which devices can be accessed, when remote access can be used, and who handles alerts."
+        },
         "cards": [
           {
             "title": "Tell Chris what you need help with",
@@ -691,9 +695,9 @@ export const pages: PageContent[] = [
     "navLabel": "Cloud & Backups",
     "metaTitle": "Cloud Migration & Business Backups | Montrose, CO | RAW",
     "eyebrow": "Cloud & Backups",
-    "title": "Keep business files accessible and plan for recovery.",
-    "lead": "Move files or applications, organize staff access and put backups in place with recovery checks. RAW helps small businesses in Montrose and Western Colorado understand what is covered and who looks after it.",
-    "metaDescription": "Cloud migration, shared-file access, business backups, recovery checks and account setup for small businesses in Montrose and Western Colorado.",
+    "title": "Be ready to get your data back.",
+    "lead": "Know what you can recover after a drive fails or a change goes wrong. RAW helps Western Colorado businesses move files and applications, set up backups, and test how to restore what matters before it’s urgent.",
+    "metaDescription": "Cloud migrations, business backups and restore testing in Western Colorado. Plan Veeam backups and off-site copies in Backblaze B2 with RAW.",
     "aside": "Start with where your files and applications live today, who needs access and which information would be hardest to replace.",
     "faqs": [
       {
@@ -732,7 +736,27 @@ export const pages: PageContent[] = [
         ]
       },
       {
-        "heading": "A plan you can understand",
+        "heading": "Backups you can put to the test",
+        "intro": "Veeam can manage backups and restores while Backblaze B2 holds a copy off-site. When the setup is compatible, RAW can bring them together and verify a sample restore.",
+        "cards": [
+          {
+            "title": "Veeam Backup & Replication",
+            "label": "Backup and recovery",
+            "text": "Set up backups for supported systems, such as servers and virtual machines. Decide what to protect, how far back you need to go, and which files or systems to test restoring.",
+            "href": "https://www.veeam.com/products/veeam-data-platform/backup-recovery.html",
+            "linkLabel": "Explore Veeam Backup & Replication"
+          },
+          {
+            "title": "Backblaze B2 Cloud Storage",
+            "label": "Off-site backup storage",
+            "text": "Keep a backup copy away from the equipment it protects. Where the setup supports it, Object Lock can protect selected copies from changes or deletion for an agreed retention period.",
+            "href": "https://www.backblaze.com/cloud-storage/integrations/veeam",
+            "linkLabel": "See how Backblaze B2 works with Veeam"
+          }
+        ]
+      },
+      {
+        "heading": "Plan the move and the way back",
         "bullets": [
           "List the files, applications and accounts included",
           "Confirm owners, staff access and provider billing",

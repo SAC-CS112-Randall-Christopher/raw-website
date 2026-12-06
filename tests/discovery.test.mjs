@@ -173,6 +173,21 @@ test("Website Design and Cybersecurity are featured services with a focused cybe
   assert.match(await render("/sitemap.xml"), /<loc>https:\/\/randallautomationworks\.com\/cybersecurity<\/loc>/);
 });
 
+test("backup tools and Level appear with their relevant services", async () => {
+  const cloud = await render("/cloud-backups");
+  assert.match(cloud, /<h1>Be ready to get your data back\.<\/h1>/);
+  assert.match(cloud, /Veeam Backup &amp; Replication/);
+  assert.match(cloud, /Backblaze B2 Cloud Storage/);
+  assert.match(cloud, /href="\/contact\?service=cloud"/);
+  assert.ok(cloud.includes('href="https://www.backblaze.com/cloud-storage/integrations/veeam"'));
+
+  const it = await render("/it-services");
+  assert.match(it, /<h1>IT support that keeps your team working\.<\/h1>/);
+  assert.match(it, /Level remote monitoring and management/);
+  assert.match(it, /which devices can be accessed, when remote access can be used, and who handles alerts/);
+  assert.match(it, /href="\/contact\?service=it"/);
+});
+
 test("general answers, about page and contact page have accurate page identities", async () => {
   const html = await render("/frequently-asked-questions");
   const faq = schemas(html).find(node => node["@type"] === "FAQPage");
