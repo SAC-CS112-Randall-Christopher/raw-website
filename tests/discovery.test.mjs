@@ -208,7 +208,7 @@ test("company identity links are visible and do not introduce unverified busines
   const html = await render("/");
   const business = schemas(html).find(node => node["@type"] === "Organization");
   assert.equal(business.alternateName, "RAW");
-  assert.deepEqual(business.areaServed, ["Montrose, Colorado", "Grand Junction, Colorado", "Delta, Colorado", "Ouray, Colorado", "Ridgway, Colorado", "Olathe, Colorado", "Hotchkiss, Colorado", "Paonia, Colorado", "Cedaredge, Colorado", "Austin, Colorado", "Western Colorado"]);
+  assert.deepEqual(business.areaServed, ["Austin, Colorado", "Cedaredge, Colorado", "Clifton, Colorado", "Delta, Colorado", "Fruita, Colorado", "Fruitvale, Colorado", "Grand Junction, Colorado", "Gunnison, Colorado", "Hotchkiss, Colorado", "Montrose, Colorado", "Mountain Village, Colorado", "Olathe, Colorado", "Orchard City, Colorado", "Orchard Mesa, Colorado", "Ouray, Colorado", "Palisade, Colorado", "Paonia, Colorado", "Redlands, Colorado", "Ridgway, Colorado", "Telluride, Colorado", "Western Colorado"]);
   assert.equal(business.sameAs.length, 3);
   for (const url of business.sameAs) assert.ok(html.includes(`href="${url.replaceAll("&", "&amp;")}"`), url);
   assert.ok(business.sameAs.includes("https://www.linkedin.com/company/randall-automation-works/"));

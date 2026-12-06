@@ -49,7 +49,7 @@ export const corePlans: readonly CorePlan[] = [
     included: [], extra: "Requested support is billed separately.",
   },
   {
-    id: "business-care", name: "Business Care", service: "it", price: monthly(499), computers: 5,
+    id: "business-care", name: "Business Care", service: "it", price: monthly(449), computers: 5,
     summary: "For a small office or contractor that needs ongoing protection and time for day-to-day support.",
     approachTitle: "Know what came back from backup",
     approach: "Each month Chris checks a sample file from a different covered computer. The report records the result, repeated failures, growing storage use and the remote help your team requested.",
@@ -62,7 +62,7 @@ export const corePlans: readonly CorePlan[] = [
     included: ["Review recurring failures and backup capacity growth."], extra: "Additional support is quoted or billed at agreed rates.",
   },
   {
-    id: "business-plus", name: "Business Plus", service: "it", price: monthly(899), computers: 10,
+    id: "business-plus", name: "Business Plus", service: "it", price: monthly(849), computers: 10,
     summary: "For teams that need deeper protection for two computers their business depends on.",
     approachTitle: "Prove a critical PC can be recovered",
     approach: "Choose two Windows PCs that would interrupt your business if they failed. RAW backs up the whole machine on each. Each quarter we exercise one recovery in isolation, record the result and alternate to the other PC next quarter.",

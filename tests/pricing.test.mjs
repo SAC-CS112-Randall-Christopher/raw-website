@@ -12,8 +12,8 @@ async function render(path) {
 }
 const offers = [
   ["it-essentials", "IT Essentials", "it", "$199/month", 199, 1],
-  ["business-care", "Business Care", "it", "$499/month", 499, 1],
-  ["business-plus", "Business Plus", "it", "$899/month", 899, 1],
+  ["business-care", "Business Care", "it", "$449/month", 449, 1],
+  ["business-plus", "Business Plus", "it", "$849/month", 849, 1],
   ["critical-workstation-recovery", "Critical Workstation Recovery", "cloud", "$129/computer/month", 129, 1],
   ["microsoft-365-identity-recovery", "Microsoft 365 Identity & Recovery", "cybersecurity", "$39/user/month", 39, 5],
   ["website-care", "Website Care", "website", "$149/website/month", 149, 1],
@@ -46,7 +46,7 @@ test("published pricing agrees with the offer graph and preserves one-time and w
     assert.ok(html.includes(display), display);
   }
 
-  for (const rate of ["$95 / hour","$115 / hour","$125 / hour","$150 / hour","$49","From $89","From $149","From $199","From $129","From $125","From $79","From $99","From $119","From $159","From $249","From $349","From $599","$149 / server / month","$179 / month","$249 / month","$195/month minimum","$78/month minimum","$823/month","$648/month","$1,198/month"]) {
+  for (const rate of ["$95 / hour","$115 / hour","$125 / hour","$150 / hour","$49","From $89","From $149","From $199","From $129","From $125","From $79","From $99","From $119","From $159","From $249","From $349","From $599","$149 / server / month","$179 / month","$249 / month","$195/month minimum","$78/month minimum","$773/month","$598/month","$1,148/month"]) {
     assert.ok(html.includes(rate), rate);
   }
   for (const old of [/Planned launch/i,/Indicative launch/i,/from \$99\/month/i,/\$25 \/ device \/ month/,/\$49 \/ device \/ month/,/\$6–\$10/,/basic managed business website/i]) assert.doesNotMatch(html, old);
@@ -151,8 +151,10 @@ test("linked package pages preserve the offer and the editable custom quote thro
     assert.equal(lead.location, "Ridgway");
   }
   const locations = await render("/service-area");
-  for (const town of ["Montrose", "Grand Junction", "Delta", "Ouray", "Ridgway", "Olathe", "Hotchkiss", "Paonia", "Cedaredge", "Austin"]) {
+  for (const town of ["Austin", "Cedaredge", "Clifton", "Delta", "Fruita", "Fruitvale", "Grand Junction", "Gunnison", "Hotchkiss", "Montrose", "Mountain Village", "Olathe", "Orchard City", "Orchard Mesa", "Ouray", "Palisade", "Paonia", "Redlands", "Ridgway", "Telluride"]) {
     assert.ok(locations.includes('/contact?location=' + encodeURIComponent(town)));
+    assert.equal((await submit({ location: town })).status, 200);
+    assert.equal(lead.location, town);
   }
   assert.ok(sitemap.includes(origin + "/service-area</loc>"));
   const unknown = await worker.fetch(new Request(origin + "/packages/unknown-offer"), env, ctx);
