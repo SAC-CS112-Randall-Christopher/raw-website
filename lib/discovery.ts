@@ -18,6 +18,7 @@ export const publicServices = [
   { href: "/cloud-backups", label: "Cloud & Backups", contact: "cloud" },
   { href: "/business-software", label: "Business Software", contact: "software" },
   { href: "/website-design", label: "Website Design", contact: "website" },
+  { href: "/cybersecurity", label: "Cybersecurity", contact: "cybersecurity" },
 ] as const;
 
 // Company profiles supplied by Chris; personal profiles stay separate.

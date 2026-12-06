@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { MobileNav } from "./mobile-nav";
 import { GoogleAnalyticsPreference } from "./google-analytics-preference";
-import { companyProfiles } from "../lib/discovery";
+import { companyProfiles, publicServices } from "../lib/discovery";
 
 const contactEmail = "chris@randallautomationworks.com";
 const contactEmailLink = `mailto:${contactEmail}`;
@@ -59,11 +59,7 @@ export function Footer() {
         </div>
         <div>
           <h2>Services</h2>
-          <Link href="/it-services">IT Setup &amp; Support</Link>
-          <Link href="/ai-services">AI Setup &amp; Training</Link>
-          <Link href="/cloud-backups">Cloud &amp; Backups</Link>
-          <Link href="/business-software">Business Software</Link>
-          <Link href="/website-design">Website Design</Link>
+          {publicServices.map(({ href, label }) => <Link key={href} href={href}>{label}</Link>)}
           <Link href="/services">All services</Link>
         </div>
         <div>

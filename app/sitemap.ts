@@ -8,7 +8,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Dates record actual content edits, rather than the time of each build.
   const modifiedDates: Record<string, string> = {
     pricing: "2026-12-01",
-    services: "2026-12-01",
+    services: "2026-12-05",
+    cybersecurity: "2026-12-05",
     "it-services": "2026-12-01",
     "ai-services": "2026-12-01",
     "cloud-backups": "2026-12-01",
@@ -26,12 +27,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     terms: "2026-09-30",
   };
   return [
-    { url: base, changeFrequency: "monthly", priority: 1, lastModified: "2026-12-01" },
+    { url: base, changeFrequency: "monthly", priority: 1, lastModified: "2026-12-05" },
     ...indexablePages.map((page) => ({
       url: `${base}/${page.slug}`,
       changeFrequency: "monthly" as const,
       ...(modifiedDates[page.slug] ? { lastModified: modifiedDates[page.slug] } : {}),
-      priority: ["services", "it-services", "ai-services", "cloud-backups", "business-software", "utilities-and-special-districts", "small-businesses", "gis-and-field-operations", "responsible-ai-and-security", "local-ai-deployments", "hosted-ai-deployments", "workflow-automation-examples", "about"].includes(page.slug) ? .8 : .6,
+      priority: ["services", "it-services", "ai-services", "cloud-backups", "business-software", "cybersecurity", "utilities-and-special-districts", "small-businesses", "gis-and-field-operations", "responsible-ai-and-security", "local-ai-deployments", "hosted-ai-deployments", "workflow-automation-examples", "about"].includes(page.slug) ? .8 : .6,
     })),
     { url: `${base}/gis-modernization`, changeFrequency: "monthly", priority: .9 },
     { url: `${base}/insights`, changeFrequency: "weekly", priority: .7, lastModified: "2026-11-29" },

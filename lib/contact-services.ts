@@ -4,6 +4,7 @@ export const contactServiceOptions = [
   { value: "Cloud & Backups", label: "Cloud & Backups" },
   { value: "Business Software", label: "Business Software" },
   { value: "Website Design", label: "Website Design" },
+  { value: "Cybersecurity", label: "Cybersecurity" },
   { value: "GIS or field operations", label: "GIS or field operations" },
   { value: "Small automation pilot", label: "Reporting or a recurring task" },
   { value: "Connected Frontiers workspace setup", label: "Connected Frontiers workspace setup" },
@@ -16,6 +17,7 @@ const linkedServices: Readonly<Record<string, string>> = {
   cloud: "Cloud & Backups",
   software: "Business Software",
   website: "Website Design",
+  cybersecurity: "Cybersecurity",
   gis: "GIS or field operations",
   automation: "Small automation pilot",
 };
