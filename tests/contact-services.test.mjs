@@ -18,6 +18,7 @@ test("service-page links select readable form options", () => {
     cloud: "Cloud & Backups",
     software: "Business Software",
     website: "Website Design",
+    cybersecurity: "Cybersecurity",
   };
   for (const [key, value] of Object.entries(expected)) {
     assert.equal(contactServiceValue(`?service=${key}`), value);

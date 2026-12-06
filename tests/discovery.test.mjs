@@ -102,7 +102,7 @@ test("quote-to-job guide preserves accepted scope and is discoverable from the b
 test("service pages connect visible offers and answers to the same business identity", async () => {
   const homeNodes = schemas(await render("/"));
   const business = homeNodes.find(node => node["@type"] === "Organization");
-  for (const slug of ["it-services", "ai-services", "cloud-backups", "business-software", "website-design"]) {
+  for (const slug of ["it-services", "ai-services", "cloud-backups", "business-software", "website-design", "cybersecurity"]) {
     const url = `https://randallautomationworks.com/${slug}`;
     const html = await render(`/${slug}`);
     const nodes = schemas(html);
@@ -148,6 +148,24 @@ test("website design shows the public portfolio and routes visitors to a website
     const main = (await render(incoming)).match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0];
     assert.ok(main?.includes(`href="${path}"`), incoming);
   }
+});
+
+test("Website Design and Cybersecurity are featured services with a focused cybersecurity inquiry", async () => {
+  const home = await render("/");
+  const grid = home.match(/<div class="raw-service-grid">([\s\S]*?)<\/div>/)?.[1];
+  assert.ok(grid);
+  assert.equal((grid.match(/class="raw-service"/g) ?? []).length, 6);
+  for (const [path, label] of [["/website-design", "Website Design"], ["/cybersecurity", "Cybersecurity"]]) {
+    assert.ok(grid.includes(`href="${path}">${label}</a>`));
+    const main = (await render("/services")).match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0];
+    assert.ok(main?.includes(`href="${path}"`));
+  }
+  const html = await render("/cybersecurity");
+  assert.match(html, /sole person responsible for a water utility’s cybersecurity, IT infrastructure, and ongoing maintenance/);
+  assert.match(html, /href="\/contact\?service=cybersecurity"/);
+  assert.match(html, /rel="canonical" href="https:\/\/randallautomationworks\.com\/cybersecurity"/);
+  assert.match(await render("/contact?service=cybersecurity"), /<option value="Cybersecurity">Cybersecurity<\/option>/);
+  assert.match(await render("/sitemap.xml"), /<loc>https:\/\/randallautomationworks\.com\/cybersecurity<\/loc>/);
 });
 
 test("general answers, about page and contact page have accurate page identities", async () => {

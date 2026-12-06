@@ -32,6 +32,40 @@ export const pages: PageContent[] = [
     ],
   },
   {
+    slug: "cybersecurity",
+    navLabel: "Cybersecurity",
+    metaTitle: "Small Business Cybersecurity in Montrose, CO | RAW",
+    eyebrow: "Small-business cybersecurity · Montrose, Colorado",
+    title: "Protect the systems your business relies on.",
+    lead: "I’m Chris Randall. My experience includes being the sole person responsible for a water utility’s cybersecurity, IT infrastructure, and ongoing maintenance. I bring that experience to protecting your business accounts, computers, and files.",
+    metaDescription: "Cybersecurity help for small businesses in Montrose and Western Colorado. Review accounts, computers, remote access and recovery with Chris Randall.",
+    aside: "Tell me what your team depends on and what concerns you. Leave passwords, access keys, and sensitive system details out of the contact form.",
+    sections: [
+      {
+        heading: "Make security changes with day-to-day operations in mind",
+        intro: "When people count on a system to do their jobs, security work has to account for downtime and recovery. I help you decide what matters most, plan changes around your work, and document what your team needs to maintain.",
+      },
+      {
+        heading: "What I can help secure",
+        cards: [
+          { title: "Accounts and sign-ins", text: "Set up multi-factor authentication, review who has administrator access, and make a plan for removing access when someone leaves." },
+          { title: "Computers and networks", text: "Review software updates, device settings, and remote access. Agree on when to apply changes and how to check that everyday tools still work." },
+          { title: "Backups and recovery", text: "Check what’s backed up, what needs to come back first, and how to test a restore. Leave clear steps for the person who will handle recovery.", href: "/cloud-backups", linkLabel: "Explore backup and recovery help" },
+          { title: "Ongoing maintenance", text: "Document who owns updates, access reviews, and follow-up. If you need continuing help, we can agree on the systems and responsibilities to cover." },
+        ],
+      },
+      {
+        heading: "Start with a focused security review",
+        intro: "We’ll talk about what would interrupt your business and review the systems you authorize. You’ll get a prioritized plan so you can decide what to address first, what can wait, and which changes fit your schedule and budget.",
+      },
+    ],
+    faqs: [
+      { question: "Can we start with one concern?", answer: "Yes. We can start with business email, remote access, or whether your backups can be restored. We’ll agree on the scope before work begins." },
+      { question: "Can you work with my current IT provider?", answer: "Yes. We can agree on who is responsible for each system, share findings with your permission, and coordinate any changes your provider needs to make." },
+      { question: "What should I bring to the first conversation?", answer: "A general description of the tools your team depends on and what you’re concerned about is enough to start. Keep credentials and sensitive configuration details out of the contact form." },
+    ],
+  },
+  {
     "slug": "pricing",
     "navLabel": "Pricing",
     "metaTitle": "AI & IT Service Pricing in Montrose, CO | RAW",
@@ -347,7 +381,7 @@ export const pages: PageContent[] = [
     "aside": "Tell Chris what you need help with. We will agree on the work, cost and timing before getting started.",
     "sections": [
       {
-        "heading": "Four ways RAW can help",
+        "heading": "How RAW can help",
         "cards": [
           {
             "title": "IT Setup & Support",
@@ -376,6 +410,18 @@ export const pages: PageContent[] = [
             "label": "Work that runs better",
             "href": "/business-software",
             "linkLabel": "Explore software help"
+          },
+          {
+            "title": "Website Design",
+            "text": "Build or refresh a small-business website so customers can see your work and reach you.",
+            "href": "/website-design",
+            "linkLabel": "See website design examples"
+          },
+          {
+            "title": "Cybersecurity",
+            "text": "Review accounts, computers, remote access and backups with a plan to keep the systems your team uses working.",
+            "href": "/cybersecurity",
+            "linkLabel": "Explore cybersecurity services"
           }
         ]
       },
@@ -389,12 +435,6 @@ export const pages: PageContent[] = [
           "Define support hours and response expectations when ongoing care is included"
         ],
         "cards": [
-          {
-            "title": "Website design",
-            "text": "Build or refresh a small-business website so customers can see your work and reach you.",
-            "href": "/website-design",
-            "linkLabel": "See website design examples"
-          },
           {
             "title": "See how the work is arranged",
             "text": "Know what to expect from the first conversation through setup, testing and handoff.",

@@ -44,6 +44,16 @@ const services = [
     text: "Get more from your existing software, or build a tool for the job you need done.",
     examples: ["Business app setup and software connections", "Reports, dashboards and less duplicate entry", "Custom tools, GIS and field applications"],
   },
+  {
+    id: "website", title: "Website Design", href: "/website-design", link: "See website design examples",
+    text: "Give customers a website that shows your work and makes it easy to get in touch.",
+    examples: ["New websites and redesigns", "Layouts that work on phones", "Quote forms, booking links and launch support"],
+  },
+  {
+    id: "security", title: "Cybersecurity", href: "/cybersecurity", link: "Explore cybersecurity services",
+    text: "Protect the accounts, computers and files your team depends on.",
+    examples: ["Stronger sign-ins and account access", "Computer updates and remote access reviews", "Backup and recovery planning"],
+  },
 ];
 
 function ServiceIcon({ kind }: { kind: string }) {
@@ -53,6 +63,8 @@ function ServiceIcon({ kind }: { kind: string }) {
       {kind === "ai" && <><rect x="10" y="10" width="12" height="12" rx="3" /><path d="M13 3v7m6-7v7M13 22v7m6-7v7M3 13h7m-7 6h7m12-6h7m-7 6h7" /><path d="m13 17 3-4 3 4m-5-1h4" /></>}
       {kind === "cloud" && <><path d="M10 24H8a6 6 0 0 1-.6-12A9 9 0 0 1 25 10.5 6.8 6.8 0 0 1 24 24h-2" /><path d="M16 15v14m-5-9 5-5 5 5" /></>}
       {kind === "software" && <><rect x="4" y="5" width="24" height="22" rx="2" /><path d="M4 11h24m-18 6-3 3 3 3m12-6 3 3-3 3m-5-7-2 8" /></>}
+      {kind === "website" && <><rect x="4" y="5" width="24" height="22" rx="2" /><path d="M4 11h24M9 16h14M9 21h9" /></>}
+      {kind === "security" && <><path d="M16 4c4 3 8 4 11 5v7c0 6-5 10-11 13-6-3-11-7-11-13V9c3-1 7-2 11-5Z" /><path d="m11 16 3 3 7-7" /></>}
     </svg>
   );
 }
@@ -92,7 +104,6 @@ export default function Home() {
               </article>
             ))}
           </div>
-          <div className="raw-inline-links"><Link className="text-link" href="/website-design">Small-business website design &amp; examples</Link></div>
         </div>
       </section>
 
