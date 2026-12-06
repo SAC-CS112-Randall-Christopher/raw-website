@@ -100,7 +100,7 @@ export async function handleContactInquiry(request: Request) {
 
   try {
     const response = await fetch(providerEndpoint, {
-      method: "POST", redirect: "error", signal: AbortSignal.timeout(12_000),
+      method: "POST", redirect: "manual", signal: AbortSignal.timeout(12_000),
       headers: { Accept: "application/json", "Content-Type": "application/json", Referer: url.origin + "/contact", Origin: url.origin },
       body: JSON.stringify(payload),
     });
