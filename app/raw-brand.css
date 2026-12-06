@@ -34,7 +34,7 @@
 .text-link.text-link { color: var(--raw-blue-deep); border-color: #7295a3; font-size: 16px; font-weight: 700; padding-bottom: 3px; line-height: 1.55; }
 .text-link.text-link:hover { color: var(--raw-copper-deep); border-color: currentColor; }
 
-.raw-hero { background: linear-gradient(90deg, #0c101133, #0c101100), url("/brand/raw-terrain.webp") center / cover no-repeat, #0c1011; color: var(--raw-paper); border-bottom: 1px solid #695344; }
+.raw-hero { --terrain-shade: linear-gradient(90deg, #0c1011cc 0 65%, #0c101170); background: var(--terrain-shade), url("/brand/raw-terrain.webp") center / cover no-repeat, #0c1011; color: var(--raw-paper); border-bottom: 1px solid #695344; }
 .raw-hero-copy { padding-block: clamp(72px, 7vw, 112px) 82px; }
 .raw-hero .eyebrow { color: var(--raw-copper); margin-bottom: 26px; }
 .raw-hero h1 { margin: 0; max-width: 880px; font-size: clamp(52px, 5.6vw, 82px); line-height: 1.09; letter-spacing: -.055em; font-weight: 600; text-wrap: initial; }
@@ -157,7 +157,7 @@
   .header-inner.header-inner { height: 80px; }
   .brand-logo { width: 252px; }
   .raw-hero-copy { padding-block: 70px 68px; }
-  .raw-hero { background-position: 56% center; }
+  .raw-hero { --terrain-shade: linear-gradient(90deg, #0c1011cc, #0c1011c2); background-position: 56% center; }
   .raw-hero h1 { font-size: clamp(46px, 7vw, 64px); }
   .raw-hero-intro { max-width: 570px; font-size: 18px; }
   .raw-section-heading, .raw-approach-grid, .raw-support-inner, .raw-software-inner { grid-template-columns: 1fr; gap: 32px; }
@@ -178,7 +178,7 @@
   .header-inner.header-inner { height: 76px; gap: 12px; }
   .brand-logo { width: 240px; }
   .mobile-nav.mobile-nav summary { padding: 10px 12px; font-size: 14px; }
-  .raw-hero { background-image: linear-gradient(90deg, #0c1011b8, #0c101152), url("/brand/raw-terrain.webp"); background-position: 50% center; }
+  .raw-hero { background-position: 50% center; }
   .raw-hero-copy { padding-block: 54px 48px; }
   .raw-hero h1 { font-size: clamp(38px, 9.8vw, 47px); line-height: 1.12; letter-spacing: -.05em; }
   .raw-hero .eyebrow { font-size: 14px; letter-spacing: .05em; margin-bottom: 23px; }

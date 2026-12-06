@@ -4,7 +4,13 @@ export type InfoCard = { title: string; text: string; label?: string; details?: 
 export type PriceRow = { name: string; price: string; description: string };
 export type ContentSection = { id?: string; priceRows?: PriceRow[]; heading: string; intro?: string; bullets?: string[]; cards?: InfoCard[]; callout?: { title: string; text: string } };
 export type PageFaq = { question: string; answer: string };
-export type PageContent = { slug: string; navLabel: string; metaTitle: string; eyebrow: string; title: string; lead: string; metaDescription: string; aside: string; sections: ContentSection[]; faqs?: PageFaq[]; indexable?: boolean };
+type PageClosing = {
+  heading: string;
+  text: string;
+  action: { label: string; href: string };
+  alternative?: { label: string; href: string };
+};
+export type PageContent = { slug: string; navLabel: string; metaTitle: string; eyebrow: string; title: string; lead: string; metaDescription: string; aside: string; sections: ContentSection[]; closing?: PageClosing; faqs?: PageFaq[]; indexable?: boolean };
 
 export const pages: PageContent[] = [
   {
@@ -14,7 +20,7 @@ export const pages: PageContent[] = [
     eyebrow: "Small-business website design · Montrose, Colorado",
     title: "I built the website you’re on right now.",
     lead: "When someone looks you up on their phone, make it easy for them to choose you. Show them your work, answer their first questions, and give them a clear way to call, book, or request a quote.",
-    metaDescription: "Website design and redesign for small businesses in Montrose and Western Colorado. See real websites built by Chris Randall and request a project quote.",
+    metaDescription: "Small-business website design in Montrose and Western Colorado with WCAG 2.2 Level AA as the accessibility standard. See Chris Randall’s work and request a quote.",
     aside: "Have a site already? Send me the link and tell me what you’d like it to do better. Starting from scratch? Tell me what you do and how customers usually get in touch.",
     sections: [
       {
@@ -23,7 +29,17 @@ export const pages: PageContent[] = [
           { title: "A site that works on a phone", text: "Show your services, where you work and examples of your work. Give visitors an easy way to call or request a quote." },
           { title: "A clear path from search to inquiry", text: "Set up useful service pages, page titles and a sitemap. Connect your quote form or existing booking tool and check that it works before launch." },
           { title: "A launch you can plan around", text: "We agree on the pages, who supplies the copy and photos, and what revisions are included. If you have an existing site, we plan redirects for the pages that move." },
-          { title: "Hosting and care if you need it", text: "Keep your domain in your business’s name. RAW can quote hosting and agreed maintenance separately from the design work.", href: "/pricing", linkLabel: "See hosting pricing" },
+          { title: "Hosting and care if you need it", text: "Keep your domain in your business’s name. RAW can quote hosting and agreed maintenance separately from the design work.", href: "/pricing#hosting-workload-quotes", linkLabel: "See hosting pricing" },
+        ],
+      },
+      {
+        id: "accessibility",
+        heading: "Accessible website design",
+        intro: "I use the Web Content Accessibility Guidelines (WCAG) 2.2 Level AA as the design and testing standard for new sites and redesigns. This work supports applicable accessibility requirements under the Americans with Disabilities Act (ADA).",
+        bullets: [
+          "Check that customers can open menus and reach links and form fields using only a keyboard.",
+          "Check that text stays readable on phones, including where it appears over a photo.",
+          "Give form fields clear labels and explain how to correct an error when someone requests a quote.",
         ],
       },
       {
@@ -1272,6 +1288,11 @@ export const pages: PageContent[] = [
   {
     "slug": "responsible-ai-and-security",
     "navLabel": "Custom AI Assistants",
+    closing: {
+      heading: "What would you like an assistant to help with?",
+      text: "Bring one task, the information the assistant may use and the person who will review its work.",
+      action: { label: "Discuss a custom assistant", href: "/contact?service=ai&engagement=project" },
+    },
     "metaTitle": "Custom AI Assistants & Data Handling | Randall Automation Works",
     "eyebrow": "Custom AI Assistants",
     "title": "An AI assistant set up for your business.",
@@ -1279,30 +1300,6 @@ export const pages: PageContent[] = [
     "metaDescription": "Custom AI assistant and LLM setup in Western Colorado. Model selection, document search, software integrations, local or hosted deployment, testing and training.",
     "aside": "You do not need to choose a model or hosting platform before we talk. Start with the work you want help with.",
     "sections": [
-      {
-        "heading": "Choose a deployment and define what the assistant can use",
-        "intro": "Start with an agreed workflow, approved data and access rules. For everyday identity, network and endpoint protection, see RAW’s general cybersecurity services.",
-        "cards": [
-          {
-            "title": "Local AI setup",
-            "text": "Review local hardware, maintenance and data boundaries.",
-            "href": "/local-ai-deployments",
-            "linkLabel": "Explore local AI"
-          },
-          {
-            "title": "Hosted AI setup",
-            "text": "Review provider, access, data handling and availability requirements.",
-            "href": "/hosted-ai-deployments",
-            "linkLabel": "Explore hosted AI"
-          },
-          {
-            "title": "Cybersecurity",
-            "text": "Protect the accounts, devices and office networks that your business uses day to day.",
-            "href": "/cybersecurity",
-            "linkLabel": "Explore cybersecurity"
-          }
-        ]
-      },
       {
         "heading": "What would you like help with?",
         "cards": [
@@ -1332,17 +1329,18 @@ export const pages: PageContent[] = [
         ]
       },
       {
-        "heading": "Choose where it runs",
+        "heading": "Choose where your assistant runs",
+        "intro": "Start with the information your team can share, who needs access and who will maintain the system.",
         "cards": [
           {
             "title": "Local AI",
-            "text": "Run selected models on your own workstation or server. Worth considering for local data, on-site systems or limited connectivity.",
+            "text": "Run selected models on your own workstation or server when data needs to stay on-site or connectivity is limited. We review the hardware, upkeep and any connections that send information off-site.",
             "href": "/local-ai-deployments",
             "linkLabel": "Compare local setup"
           },
           {
             "title": "Hosted & managed AI",
-            "text": "Use cloud models and a shared application without maintaining a local model server. Optional support keeps responsibilities clear.",
+            "text": "Give staff access to cloud models through a shared application. We review provider terms, data retention, access and who will manage the service.",
             "href": "/hosted-ai-deployments",
             "linkLabel": "Compare hosted setup"
           }
@@ -1350,6 +1348,14 @@ export const pages: PageContent[] = [
       },
       {
         "heading": "Clear boundaries from the start",
+        "cards": [
+          {
+            "title": "Business cybersecurity",
+            "text": "For protection of everyday accounts, computers and office networks, see RAW’s cybersecurity services.",
+            "href": "/cybersecurity",
+            "linkLabel": "Explore cybersecurity"
+          }
+        ],
         "intro": "AI can be wrong. We agree on approved data, permissions, review points, vendor terms and ongoing costs before implementation. Consequential outputs need human review.",
         "callout": {
           "title": "Utility operations stay separate",
@@ -1365,6 +1371,11 @@ export const pages: PageContent[] = [
   {
     "slug": "local-ai-deployments",
     "navLabel": "Local AI Setup",
+    closing: {
+      heading: "Would local AI fit your office?",
+      text: "Tell Chris about the task, the hardware you already have and what needs to stay on-site.",
+      action: { label: "Discuss a local AI project", href: "/contact?service=ai&engagement=project" },
+    },
     "metaTitle": "Local AI & LLM Setup | Randall Automation Works",
     "eyebrow": "AI setup · local",
     "title": "Run AI on your own hardware.",
@@ -1429,6 +1440,11 @@ export const pages: PageContent[] = [
   {
     "slug": "hosted-ai-deployments",
     "navLabel": "Hosted & Managed AI",
+    closing: {
+      heading: "Plan a hosted assistant for your team",
+      text: "Describe who needs access, which tools they use and which information a provider may handle.",
+      action: { label: "Discuss a hosted AI project", href: "/contact?service=ai&engagement=project" },
+    },
     "metaTitle": "Hosted & Managed AI Setup | Randall Automation Works",
     "eyebrow": "AI setup · hosted & managed",
     "title": "AI your team can use, with a clear support plan.",
@@ -1505,6 +1521,12 @@ export const pages: PageContent[] = [
   {
     "slug": "workflow-automation-examples",
     "navLabel": "Examples",
+    closing: {
+      heading: "Discuss a similar project",
+      text: "Tell Chris which example matches your work, what tools you use today and what you’d like to improve.",
+      action: { label: "Discuss your project", href: "/contact?engagement=project" },
+      alternative: { label: "Explore RAW services", href: "/services" },
+    },
     "metaTitle": "IT, Website, Recovery & Software Examples | Randall Automation Works",
     "eyebrow": "Work examples",
     "title": "See how practical technology work takes shape.",
@@ -1541,27 +1563,33 @@ export const pages: PageContent[] = [
             "linkLabel": "See the website portfolio"
           },
           {
-            "title": "RAW-owned software examples",
-            "text": "Explore the Connected Frontiers workspace and True to Plan estimating software for examples of RAW product work.",
+            "title": "Illustrative software integration",
+            "text": "Carry the customer’s approved scope from an estimate into a job record, then check what dispatch sees before scheduling the work.",
             "href": "/business-software",
-            "linkLabel": "See the software options"
+            "linkLabel": "Explore business software services"
           }
         ]
       },
       {
-        "heading": "A workspace shaped around your business",
-        "intro": "Connected Frontiers brings people, business information and daily work together. Start with your team’s workflow and agree the capabilities, software connections and setup that fit.",
+        "heading": "RAW-owned software examples",
+        "intro": "These are RAW’s own products. You can also hire Chris to work with the software your business already uses.",
         "cards": [
           {
             "title": "Connected Frontiers",
-            "text": "Explore tasks, documents, dashboards and reporting, with industry-focused starting points and hands-on setup support.",
+            "text": "A workspace for teams to keep tasks, documents and reporting together, with industry-specific starting points and hands-on setup.",
             "href": "https://connectedfrontiers.com/platform/",
-            "linkLabel": "Explore the platform"
+            "linkLabel": "Explore Connected Frontiers"
+          },
+          {
+            "title": "True to Plan",
+            "text": "Estimating software for contractors working from construction plans through to a proposal.",
+            "href": "https://truetoplan.com/",
+            "linkLabel": "Explore True to Plan"
           }
         ]
       },
       {
-        "heading": "Three opportunities to discuss",
+        "heading": "Illustrative reporting and field workflows",
         "cards": [
           {
             "label": "Reporting",
@@ -1593,24 +1621,18 @@ export const pages: PageContent[] = [
             "linkLabel": "Explore field workflows"
           }
         ]
-      },
-      {
-        "heading": "Make it specific to your business.",
-        "intro": "Bring the task and the tools you use today. We’ll check the information, permissions and fit, then agree on a small, testable first improvement.",
-        "cards": [
-          {
-            "title": "Explore the solution options",
-            "text": "Workspace configuration, focused automation and field-to-office integration.",
-            "href": "/services",
-            "linkLabel": "Find a starting point"
-          }
-        ]
       }
     ]
   },
   {
     "slug": "how-engagements-work",
     "navLabel": "How Working with RAW Works",
+    closing: {
+      heading: "What would you like help with?",
+      text: "Tell Chris about the problem or project. If you’re looking for regular support, compare the care plans to see what fits.",
+      action: { label: "Request help", href: "/contact" },
+      alternative: { label: "Compare monthly IT care", href: "/pricing#monthly-it-care" },
+    },
     "metaTitle": "How AI & IT Services Work | Randall Automation Works",
     "eyebrow": "Working with RAW",
     "title": "Tell us what you need. Agree on the work. Get it done.",
@@ -1682,15 +1704,7 @@ export const pages: PageContent[] = [
       },
       {
         "heading": "5. Choose any ongoing help",
-        "intro": "A support plan can cover agreed devices, applications, backups or software connections. The agreement identifies routine tasks, support hours, response expectations, provider costs and how future changes are approved.",
-        "cards": [
-          {
-            "title": "Tell us what you need help with",
-            "text": "Bring a problem, an idea or a setup you want to improve.",
-            "href": "/contact",
-            "linkLabel": "Contact Chris"
-          }
-        ]
+        "intro": "A support plan can cover agreed devices, applications, backups or software connections. The agreement identifies routine tasks, support hours, response expectations, provider costs and how future changes are approved."
       }
     ]
   },
@@ -1709,8 +1723,12 @@ export const pages: PageContent[] = [
         "intro": "Along the way, I’ve developed specialized experience in IT, GIS, software and automation. I enjoy figuring out why something is not working, explaining the options and helping people get useful results from their technology.",
         "cards": [
           {
+            "title": "Everyday IT and ongoing care",
+            "text": "Computers, business email, networks, access controls, backup and recovery, employee training and practical documentation. Support is arranged around the systems and responsibilities we agree to manage."
+          },
+          {
             "title": "Business software and reporting",
-            "text": "Application setup, useful reports and connections that reduce repetitive work. My tools include Python, C#, SQL, JSON, APIs and SDKs, plus Visual Basic and VBA for established office processes."
+            "text": "I help teams set up applications, connect the tools they already use and build reports they can run again when they need them."
           },
           {
             "title": "GIS, assets and field operations",
@@ -1719,10 +1737,6 @@ export const pages: PageContent[] = [
           {
             "title": "Practical AI and training",
             "text": "Assistants that search approved information, help with documents and support defined workflows, with appropriate permissions and human review. I use AI where it helps and straightforward code where the rules are clear."
-          },
-          {
-            "title": "Everyday IT and ongoing care",
-            "text": "Computers, business email, networks, access controls, backup and recovery, employee training and practical documentation. Support is arranged around the systems and responsibilities we agree to manage."
           }
         ]
       },
@@ -1751,6 +1765,10 @@ export const pages: PageContent[] = [
       {
         "heading": "A direct working relationship.",
         "intro": "When you work with RAW, you work with me—from the first conversation through testing and handoff. You don’t need a technical vocabulary or a polished project brief. Tell me what takes too long, what keeps getting missed or what you wish worked better. We’ll talk it through, agree on a realistic scope and build from there."
+      },
+      {
+        "heading": "Tools I work with",
+        "intro": "My tools include Python, C#, SQL, JSON, APIs and SDKs, plus Visual Basic and VBA for established office processes."
       },
       {
         "heading": "What I’m building.",

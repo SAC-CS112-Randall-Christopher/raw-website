@@ -7,6 +7,7 @@ export function careGuideMetadata(guide: ItCareGuide): Metadata {
   const url = `/insights/${guide.slug}`;
   return {
     title: guide.title, description: guide.description, alternates: { canonical: url }, robots: publicSearchRobots,
+    twitter: { card: "summary_large_image", title: guide.title, description: guide.description, images: ["/opengraph-image.png"] },
     openGraph: { type: "article", title: guide.title, description: guide.description, url, images: ["/opengraph-image.png"] },
   };
 }

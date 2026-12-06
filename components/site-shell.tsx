@@ -27,7 +27,7 @@ export function Header() {
   return (
     <header className="site-header">
       <div className="shell header-inner">
-        <Link className="brand" href="/" aria-label="Randall Automation Works home">
+        <Link className="brand" href="/" aria-label="Randall Automation Works home, AI &amp; IT Services">
           <Mark />
         </Link>
         <nav className="desktop-nav" aria-label="Primary navigation">

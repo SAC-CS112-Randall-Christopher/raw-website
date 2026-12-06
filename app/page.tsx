@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { bookingLink, contactEmailLink } from "../components/site-shell";
-import { HomeHeroPreload } from "../components/home-hero-preload";
+import { TerrainPreload } from "../components/terrain-preload";
 import { publicSearchRobots } from "../lib/discovery";
 
 const description = "Practical IT support for small businesses in Montrose and Western Colorado. One-time help, monthly IT care, security, backups, website design, software and AI.";
@@ -72,7 +72,7 @@ function ServiceIcon({ kind }: { kind: string }) {
 export default function Home() {
   return (
     <main id="main-content">
-      <HomeHeroPreload />
+      <TerrainPreload />
       <section className="raw-hero" aria-labelledby="home-title">
         <div className="shell raw-hero-copy">
           <p className="eyebrow">Montrose · Western Colorado</p>

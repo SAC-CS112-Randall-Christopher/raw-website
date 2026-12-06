@@ -270,7 +270,7 @@ export default function GisModernizationPage() {
               before committing to a larger platform project.
             </p>
           </div>
-          <Link className="button button-sand" href="/contact">Discuss a GIS assessment</Link>
+          <Link className="button button-sand" href="/contact?service=gis&engagement=project">Discuss a GIS assessment</Link>
         </div>
       </section>
       <section className="section"><div className="shell">

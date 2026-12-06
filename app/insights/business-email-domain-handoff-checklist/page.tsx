@@ -1,19 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { publicSearchRobots, serializeStructuredData, siteUrl } from "../../../lib/discovery";
+import { serializeStructuredData, siteUrl } from "../../../lib/discovery";
+import { careGuideMetadata } from "../care-guide";
 import { itCareGuides } from "../it-care-guides";
 
 const guide = itCareGuides.emailHandoff;
 const path = "/insights/" + guide.slug;
 const published = guide.date;
 
-export const metadata: Metadata = {
-  title: guide.title,
-  description: guide.description,
-  alternates: { canonical: path },
-  robots: publicSearchRobots,
-  openGraph: { type: "article", title: guide.title, description: guide.description, url: path, images: ["/opengraph-image.png"] },
-};
+export const metadata = careGuideMetadata(guide);
 
 export default function Page() {
   const url = siteUrl + path;

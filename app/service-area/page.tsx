@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TerrainPreload } from "../../components/terrain-preload";
 import { publicSearchRobots, serviceTowns } from "../../lib/discovery";
 import { customPackageHref } from "../../lib/service-catalog";
 
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
 
 export default function ServiceAreaPage() {
   return <main id="main-content">
+    <TerrainPreload />
     <header className="raw-hero care-hero"><div className="shell">
       <p className="eyebrow">Areas we serve</p><h1>IT support in Montrose and across Western Colorado.</h1>
       <p className="raw-hero-intro">Work directly with Chris Randall for remote troubleshooting, ongoing IT care and scheduled visits to your business.</p>

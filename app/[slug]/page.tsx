@@ -63,6 +63,11 @@ export default async function InteriorPage({ params }: { params: Promise<{ slug:
   const isWebsiteDesign = slug === "website-design";
   const isCybersecurity = slug === "cybersecurity";
   const contactHref = servicePage ? `/contact?service=${servicePage.contact}${isWebsiteDesign ? "&from=website-design" : ""}` : "/contact";
+  const closing = page.closing ?? {
+    heading: isWebsiteDesign ? "Tell me about your website." : isCybersecurity ? "What needs protecting first?" : "What do you need help with?",
+    text: isWebsiteDesign ? "Share your current site or tell me what you’d like to launch. I’ll follow up to talk through the scope, timing and cost." : isCybersecurity ? "Tell me what you’re concerned about. We’ll talk through the systems involved and agree on a practical first step." : "Tell Chris about the problem, the project or the tool you want to use. We’ll agree on a useful next step.",
+    action: { label: isWebsiteDesign ? "Request a website quote" : "Contact Chris", href: contactHref },
+  };
   const isCorePage = Boolean(servicePage) || ["pricing", "services", "small-businesses", "workflow-automation-examples", "about", "contact", "how-engagements-work", "frequently-asked-questions"].includes(slug);
   const pageUrl = `${siteUrl}/${page.slug}`;
   const hasFaqs = Boolean(page.faqs?.length);
@@ -232,10 +237,15 @@ export default async function InteriorPage({ params }: { params: Promise<{ slug:
           <div className="shell cta-inner">
             <div>
               <p className="eyebrow eyebrow-light">A practical next step</p>
-              <h2>{isWebsiteDesign ? "Tell me about your website." : isCybersecurity ? "What needs protecting first?" : "What do you need help with?"}</h2>
-              <p>{isWebsiteDesign ? "Share your current site or tell me what you’d like to launch. I’ll follow up to talk through the scope, timing and cost." : isCybersecurity ? "Tell me what you’re concerned about. We’ll talk through the systems involved and agree on a practical first step." : "Tell Chris about the problem, the project or the tool you want to use. We’ll agree on a useful next step."}</p>
+              <h2>{closing.heading}</h2>
+              <p>{closing.text}</p>
             </div>
-            <div className="raw-cta-actions"><Link className="button button-sand" href={contactHref}>{isWebsiteDesign ? "Request a website quote" : "Contact Chris"}</Link><a href={bookingLink} target="_blank" rel="noreferrer">Book a free consultation</a></div>
+            <div className="raw-cta-actions">
+              <Link className="button button-sand" href={closing.action.href}>{closing.action.label}</Link>
+              {closing.alternative
+                ? <Link href={closing.alternative.href}>{closing.alternative.label}</Link>
+                : <a href={bookingLink} target="_blank" rel="noreferrer">Book a free consultation</a>}
+            </div>
           </div>
         </section>
       )}
