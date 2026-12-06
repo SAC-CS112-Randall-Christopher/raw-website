@@ -12,8 +12,8 @@ async function render(path) {
 }
 const offers = [
   ["it-essentials", "IT Essentials", "it", "$199/month", 199, 1],
-  ["business-care", "Business Care", "it", "$499/month", 499, 1],
-  ["business-plus", "Business Plus", "it", "$899/month", 899, 1],
+  ["business-care", "Business Care", "it", "$449/month", 449, 1],
+  ["business-plus", "Business Plus", "it", "$849/month", 849, 1],
   ["critical-workstation-recovery", "Critical Workstation Recovery", "cloud", "$129/computer/month", 129, 1],
   ["microsoft-365-identity-recovery", "Microsoft 365 Identity & Recovery", "cybersecurity", "$39/user/month", 39, 5],
   ["website-care", "Website Care", "website", "$149/website/month", 149, 1],
@@ -37,7 +37,7 @@ test("published pricing agrees with the offer graph and preserves one-time and w
     .map(match => JSON.parse(match[1])).find(item => item["@type"] === "OfferCatalog");
   assert.equal(catalog.itemListElement.length, offers.length);
   for (const [id, label,, display, amount, minimum] of offers) {
-    const offer = catalog.itemListElement.find(item => item.url.endsWith("#" + id));
+    const offer = catalog.itemListElement.find(item => item.url === origin + "/packages/" + id);
     const price = offer.priceSpecification;
     assert.equal(offer.name, label);
     assert.equal(price[display.startsWith("From ") ? "minPrice" : "price"], amount);
@@ -46,7 +46,7 @@ test("published pricing agrees with the offer graph and preserves one-time and w
     assert.ok(html.includes(display), display);
   }
 
-  for (const rate of ["$95 / hour","$115 / hour","$125 / hour","$150 / hour","$49","From $89","From $149","From $199","From $129","From $125","From $79","From $99","From $119","From $159","From $249","From $349","From $599","$149 / server / month","$179 / month","$249 / month","$195/month minimum","$78/month minimum","$823/month","$648/month","$1,198/month"]) {
+  for (const rate of ["$95 / hour","$115 / hour","$125 / hour","$150 / hour","$49","From $89","From $149","From $199","From $129","From $125","From $79","From $99","From $119","From $159","From $249","From $349","From $599","$149 / server / month","$179 / month","$249 / month","$195/month minimum","$78/month minimum","$773/month","$598/month","$1,148/month"]) {
     assert.ok(html.includes(rate), rate);
   }
   for (const old of [/Planned launch/i,/Indicative launch/i,/from \$99\/month/i,/\$25 \/ device \/ month/,/\$49 \/ device \/ month/,/\$6–\$10/,/basic managed business website/i]) assert.doesNotMatch(html, old);
@@ -120,4 +120,50 @@ test("Worker rejects unsafe requests, keeps general inquiries usable and reports
   assert.equal((await submit({ service: "it", engagement: "one-time" })).status, 502);
   providerStatus = 200;
   assert.equal((await submit({ service: "it", engagement: "one-time" })).status, 200);
+});
+
+test("linked package pages preserve the offer and the editable custom quote through delivery", async t => {
+  const index = await render("/pricing");
+  const sitemap = await render("/sitemap.xml");
+  let lead;
+  t.mock.method(globalThis, "fetch", async (_url, init) => {
+    lead = JSON.parse(init.body);
+    return Response.json({ ok: true });
+  });
+  for (const [id, label, , price] of offers) {
+    const path = "/packages/" + id;
+    assert.ok(index.includes('href="' + path + '"'));
+    assert.ok(sitemap.includes(origin + path + "</loc>"));
+    const html = await render(path);
+    assert.ok(html.includes('rel="canonical" href="' + origin + path + '"'));
+    assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1);
+    const offer = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)]
+      .map(m => JSON.parse(m[1])).find(item => item["@type"] === "Offer");
+    assert.equal(offer.name, label);
+    assert.equal(offer.url, origin + path);
+    const custom = [...html.matchAll(/href="(\/contact\?[^"]+)"/g)]
+      .map(m => new URL(m[1].replaceAll("&amp;", "&"), origin)).find(url => url.searchParams.has("custom"));
+    assert.ok(custom);
+    assert.equal((await submit({ ...Object.fromEntries(custom.searchParams), quantity: "1", location: "Ridgway" })).status, 200);
+    assert.equal(lead.package_id, id);
+    assert.equal(lead.inquiry_type, "Custom package quote");
+    assert.equal(lead.published_price_basis, price);
+    assert.equal(lead.location, "Ridgway");
+  }
+  const locations = await render("/service-area");
+  for (const town of ["Austin", "Cedaredge", "Clifton", "Delta", "Fruita", "Fruitvale", "Grand Junction", "Gunnison", "Hotchkiss", "Montrose", "Mountain Village", "Olathe", "Orchard City", "Orchard Mesa", "Ouray", "Palisade", "Paonia", "Redlands", "Ridgway", "Telluride"]) {
+    assert.ok(locations.includes('/contact?location=' + encodeURIComponent(town)));
+    assert.equal((await submit({ location: town })).status, 200);
+    assert.equal(lead.location, town);
+  }
+  assert.ok(sitemap.includes(origin + "/service-area</loc>"));
+  const unknown = await worker.fetch(new Request(origin + "/packages/unknown-offer"), env, ctx);
+  assert.equal(unknown.status, 404);
+  for (const [id, storage] of [["it-essentials", "500 GB"], ["business-care", "2 TB"], ["business-plus", "5 TB"]]) {
+    const html = await render("/packages/" + id);
+    assert.match(html, /Security included/);
+    assert.ok(html.includes(storage));
+    if (id !== "it-essentials") assert.match(html, /Banked time never expires/);
+    else assert.doesNotMatch(html, /Banked time never expires/);
+  }
 });

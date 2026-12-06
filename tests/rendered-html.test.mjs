@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 
-const publishedRouteCount = 39;
+const publishedRouteCount = 49;
 const productionTitle = /<title>Small Business IT Support in Montrose, CO \| Randall Automation Works<\/title>/i;
 const developmentPreviewMeta = /<meta(?=[^>]*\bname=["']codex-preview["'])[^>]*>/i;
 const productionCanonical = /<link(?=[^>]*\brel=["']canonical["'])(?=[^>]*\bhref=["']https:\/\/randallautomationworks\.com\/?["'])[^>]*>/i;
@@ -44,8 +44,8 @@ test("renders production branding without staging metadata", async () => {
   for (const path of ["/it-services", "/ai-services", "/cloud-backups", "/business-software"]) assert.ok(html.includes(`href="${path}"`));
   const nav = html.match(/<nav class="desktop-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert.ok(nav);
-  assert.equal((nav.match(/<a /g) ?? []).length, 6, "Five primary pages and one contact link");
-  for (const path of ["/it-services", "/pricing#monthly-it-care", "/services", "/pricing", "/about", "/contact"]) assert.ok(nav.includes(`href="${path}"`));
+  assert.equal((nav.match(/<a /g) ?? []).length, 7, "Six primary pages and one contact link");
+  for (const path of ["/it-services", "/pricing#monthly-it-care", "/services", "/pricing", "/service-area", "/about", "/contact"]) assert.ok(nav.includes(`href="${path}"`));
   assert.match(html, /href="\/responsible-ai-and-security"/i);
   assert.match(html, /free 30-minute consultation/i);
   assert.match(html, /paid assessment/i);
@@ -353,7 +353,7 @@ test("preserves unique indexable metadata for every sitemap route", async () => 
     assert.doesNotMatch(metaContent(html, "robots") ?? "", /noindex/, path);
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1, path);
   }
-  for (const [path, date] of [["pricing", "2026-12-05"], ["workflow-automation-examples", "2026-12-05"], ["insights", "2026-12-06"], ["insights/business-email-domain-handoff-checklist", "2026-12-06"], ["small-businesses", "2026-12-05"], ["insights/quote-to-job-handoff-checklist", "2026-11-29"], ["gis-and-field-operations", "2026-12-05"], ["insights/offline-field-inspection-sync-checklist", "2026-11-22"], ["services", "2026-12-05"], ["cybersecurity", "2026-12-05"], ["it-services", "2026-12-05"], ["ai-services", "2026-12-05"], ["cloud-backups", "2026-12-05"], ["business-software", "2026-12-05"], ["insights/ai-assistant-pilot-acceptance-tests", "2026-11-15"], ["insights/ai-assistant-action-approval", "2026-12-01"], ["insights/ai-integration-readiness-checklist", "2026-10-18"], ["local-ai-deployments", "2026-12-05"], ["insights/local-vs-hosted-ai-assistants", "2026-10-11"], ["insights/prepare-sops-for-ai-assistant", "2026-10-04"], ["privacy", "2026-12-05"], ["terms", "2026-09-30"]]) {
+  for (const [path, date] of [["pricing", "2026-12-06"], ["workflow-automation-examples", "2026-12-05"], ["insights", "2026-12-06"], ["insights/business-email-domain-handoff-checklist", "2026-12-06"], ["small-businesses", "2026-12-05"], ["insights/quote-to-job-handoff-checklist", "2026-11-29"], ["gis-and-field-operations", "2026-12-05"], ["insights/offline-field-inspection-sync-checklist", "2026-11-22"], ["services", "2026-12-05"], ["cybersecurity", "2026-12-06"], ["it-services", "2026-12-06"], ["ai-services", "2026-12-05"], ["cloud-backups", "2026-12-05"], ["business-software", "2026-12-05"], ["insights/ai-assistant-pilot-acceptance-tests", "2026-11-15"], ["insights/ai-assistant-action-approval", "2026-12-01"], ["insights/ai-integration-readiness-checklist", "2026-10-18"], ["local-ai-deployments", "2026-12-05"], ["insights/local-vs-hosted-ai-assistants", "2026-10-11"], ["insights/prepare-sops-for-ai-assistant", "2026-10-04"], ["privacy", "2026-12-05"], ["terms", "2026-09-30"]]) {
     assert.match(sitemap, new RegExp(`<loc>https://randallautomationworks\\.com/${path}</loc>\\s*<lastmod>${date}</lastmod>`), path);
   }
 });

@@ -33,7 +33,7 @@ export const pages: PageContent[] = [
           {
             "title": "Website Care",
             "text": "Keep a supported website hosted, maintained, protected and checked for working forms.",
-            "href": "/pricing#website-care",
+            "href": "/packages/website-care",
             "linkLabel": "See Website Care pricing"
           },
           {
@@ -58,7 +58,7 @@ export const pages: PageContent[] = [
     eyebrow: "Small-business cybersecurity · Montrose, Colorado",
     title: "Cybersecurity for businesses that have to keep running.",
     lead: "I’ve been the sole person responsible for a water utility’s cybersecurity, IT infrastructure, and ongoing maintenance. That experience shapes how I protect the systems your team relies on, plan changes around your work, and prepare for recovery before you need it.",
-    metaDescription: "Small-business cybersecurity in Western Colorado. RAW partners with Huntress for managed threat detection and Fortinet for FortiGate firewalls and secure access.",
+    metaDescription: "Small-business cybersecurity in Western Colorado. Explore Huntress endpoint threat detection, FortiGate firewall care and secure access for your office.",
     aside: "Tell me what would bring work to a standstill. We’ll start there. Keep passwords, access keys, and sensitive system details out of the contact form.",
     sections: [
       {
@@ -74,20 +74,20 @@ export const pages: PageContent[] = [
           {
             "title": "Microsoft 365 Identity & Recovery",
             "text": "Combine identity monitoring, employee training and backup of covered Microsoft 365 data.",
-            "href": "/pricing#microsoft-365-identity-recovery",
+            "href": "/packages/microsoft-365-identity-recovery",
             "linkLabel": "See Microsoft 365 care"
           },
           {
             "title": "Office Network Care",
             "text": "Plan firewall monitoring and maintenance for one office. Equipment, subscriptions, installation and expansion are separate.",
-            "href": "/pricing#office-network-care",
+            "href": "/packages/office-network-care",
             "linkLabel": "See network care"
           }
         ]
       },
       {
         heading: "Detect threats on your computers. Control access to your network.",
-        intro: "RAW partners with Huntress and Fortinet. I’ll help you choose what fits, set it up, and agree on who handles alerts, changes, and follow-up.",
+        intro: "Huntress analysts investigate threats on enrolled endpoints around the clock. FortiGate firewall care is scoped to the office network. Chris coordinates changes and follow-up during your agreed RAW support hours.",
         cards: [
           { title: "Huntress Managed EDR", label: "Threat detection and response", text: "Huntress monitors covered computers around the clock. Its security team investigates suspicious activity and responds to threats within the service scope. If account takeover is also a concern, we can discuss Huntress Managed ITDR for Microsoft 365.", href: "https://www.huntress.com/platform/managed-edr", linkLabel: "Explore Huntress Managed EDR" },
           { title: "Fortinet FortiGate", label: "Firewall and network security", text: "A FortiGate firewall helps control what can reach your network and who can connect remotely. RAW can help select, configure, and maintain the firewall and plan changes such as separating guest Wi-Fi from your business systems.", href: "https://www.fortinet.com/products/next-generation-firewall", linkLabel: "Explore FortiGate firewalls" },
@@ -131,13 +131,13 @@ export const pages: PageContent[] = [
           {
             "title": "Website Care",
             "text": "Keep a supported website hosted, maintained, protected and checked for working forms.",
-            "href": "/pricing#website-care",
+            "href": "/packages/website-care",
             "linkLabel": "See Website Care pricing"
           },
           {
             "title": "Business App Care",
             "text": "Combine application hosting, daily exports, maintenance and a tested recovery procedure for one supported application.",
-            "href": "/pricing#business-app-care",
+            "href": "/packages/business-app-care",
             "linkLabel": "See Business App Care pricing"
           },
           {
@@ -712,31 +712,31 @@ export const pages: PageContent[] = [
           {
             "title": "Critical Workstation Recovery",
             "text": "Add more frequent backup and a measured recovery exercise for a selected PC on a core plan.",
-            "href": "/pricing#critical-workstation-recovery",
+            "href": "/packages/critical-workstation-recovery",
             "linkLabel": "See the recovery add-on"
           },
           {
             "title": "Standalone Managed File Backup",
             "text": "Choose managed file protection for eligible computers that do not already have overlapping backup coverage.",
-            "href": "/pricing#standalone-managed-file-backup",
+            "href": "/packages/standalone-managed-file-backup",
             "linkLabel": "See standalone file backup"
           },
           {
             "title": "Microsoft 365 Identity & Recovery",
             "text": "Combine identity monitoring, employee training and backup of covered Microsoft 365 data.",
-            "href": "/pricing#microsoft-365-identity-recovery",
+            "href": "/packages/microsoft-365-identity-recovery",
             "linkLabel": "See Microsoft 365 care"
           },
           {
             "title": "Website Care",
             "text": "Keep a supported website hosted, maintained, protected and checked for working forms.",
-            "href": "/pricing#website-care",
+            "href": "/packages/website-care",
             "linkLabel": "See Website Care pricing"
           },
           {
             "title": "Business App Care",
             "text": "Combine application hosting, daily exports, maintenance and a tested recovery procedure for one supported application.",
-            "href": "/pricing#business-app-care",
+            "href": "/packages/business-app-care",
             "linkLabel": "See Business App Care pricing"
           }
         ]
@@ -916,7 +916,7 @@ export const pages: PageContent[] = [
           {
             "title": "Business App Care",
             "text": "Combine application hosting, daily exports, maintenance and a tested recovery procedure for one supported application.",
-            "href": "/pricing#business-app-care",
+            "href": "/packages/business-app-care",
             "linkLabel": "See Business App Care pricing"
           },
           {
@@ -954,7 +954,7 @@ export const pages: PageContent[] = [
           {
             "title": "Office Network Care",
             "text": "Plan firewall monitoring and maintenance for one office. Equipment, subscriptions, installation and expansion are separate.",
-            "href": "/pricing#office-network-care",
+            "href": "/packages/office-network-care",
             "linkLabel": "See network care"
           },
           {
@@ -1121,19 +1121,19 @@ export const pages: PageContent[] = [
           {
             "title": "Office Network Care",
             "text": "Plan firewall monitoring and maintenance for one office. Equipment, subscriptions, installation and expansion are separate.",
-            "href": "/pricing#office-network-care",
+            "href": "/packages/office-network-care",
             "linkLabel": "See network care"
           },
           {
             "title": "Website Care",
             "text": "Keep a supported website hosted, maintained, protected and checked for working forms.",
-            "href": "/pricing#website-care",
+            "href": "/packages/website-care",
             "linkLabel": "See Website Care pricing"
           },
           {
             "title": "Business App Care",
             "text": "Combine application hosting, daily exports, maintenance and a tested recovery procedure for one supported application.",
-            "href": "/pricing#business-app-care",
+            "href": "/packages/business-app-care",
             "linkLabel": "See Business App Care pricing"
           }
         ]
@@ -1250,7 +1250,7 @@ export const pages: PageContent[] = [
           {
             "title": "Office Network Care",
             "text": "Plan firewall monitoring and maintenance for one office. Equipment, subscriptions, installation and expansion are separate.",
-            "href": "/pricing#office-network-care",
+            "href": "/packages/office-network-care",
             "linkLabel": "See network care"
           },
           {
@@ -1495,7 +1495,7 @@ export const pages: PageContent[] = [
           {
             "title": "Business App Care",
             "text": "Combine application hosting, daily exports, maintenance and a tested recovery procedure for one supported application.",
-            "href": "/pricing#business-app-care",
+            "href": "/packages/business-app-care",
             "linkLabel": "See Business App Care pricing"
           }
         ]

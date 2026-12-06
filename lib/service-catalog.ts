@@ -11,6 +11,8 @@ export type Offer = {
   service: string;
   price: MonthlyPrice;
   summary: string;
+  approachTitle: string;
+  approach: string;
   included: readonly string[];
   extra: string;
 };
@@ -36,7 +38,9 @@ export const corePlans: readonly CorePlan[] = [
   {
     id: "it-essentials", name: "IT Essentials", service: "it", price: monthly(199), computers: 2,
     summary: "For a very small business that needs its computers maintained and business files protected.",
-    storageGB: 250, historyDays: 30, protectedData: "Agreed business folders on covered workstations.",
+    approachTitle: "When a computer or a folder needs attention",
+    approach: "Chris reviews device, patch and backup exceptions each week. A quarterly file restore checks whether a file in an agreed folder can be recovered. Your summary identifies any gaps and what to do next.",
+    storageGB: 500, historyDays: 30, protectedData: "Agreed business folders on covered workstations.",
     fileTest: "Quarterly sample-file recovery.",
     machineTest: "Full-machine recovery exercises are quoted separately.",
     report: "Health and protection summary with next actions.",
@@ -45,9 +49,11 @@ export const corePlans: readonly CorePlan[] = [
     included: [], extra: "Requested support is billed separately.",
   },
   {
-    id: "business-care", name: "Business Care", service: "it", price: monthly(499), computers: 5,
+    id: "business-care", name: "Business Care", service: "it", price: monthly(449), computers: 5,
     summary: "For a small office or contractor that needs ongoing protection and time for day-to-day support.",
-    storageGB: 1000, historyDays: 60, protectedData: "Agreed business folders on covered workstations.",
+    approachTitle: "Know what came back from backup",
+    approach: "Each month Chris checks a sample file from a different covered computer. The report records the result, repeated failures, growing storage use and the remote help your team requested.",
+    storageGB: 2000, historyDays: 60, protectedData: "Agreed business folders on covered workstations.",
     fileTest: "Monthly sample-file recovery across rotating devices.",
     machineTest: "Full-machine recovery exercises are quoted separately.",
     report: "Health and protection summary, recovery result and support usage.",
@@ -56,9 +62,11 @@ export const corePlans: readonly CorePlan[] = [
     included: ["Review recurring failures and backup capacity growth."], extra: "Additional support is quoted or billed at agreed rates.",
   },
   {
-    id: "business-plus", name: "Business Plus", service: "it", price: monthly(899), computers: 10,
+    id: "business-plus", name: "Business Plus", service: "it", price: monthly(849), computers: 10,
     summary: "For teams that need deeper protection for two computers their business depends on.",
-    storageGB: 2000, historyDays: 90,
+    approachTitle: "Prove a critical PC can be recovered",
+    approach: "Choose two Windows PCs that would interrupt your business if they failed. RAW backs up the whole machine on each. Each quarter we exercise one recovery in isolation, record the result and alternate to the other PC next quarter.",
+    storageGB: 5000, historyDays: 90,
     protectedData: "Full-machine backups of two named critical PCs, plus agreed business folders on the other covered workstations. Files are recoverable from the two machine images.",
     fileTest: "Monthly sample-file recovery across rotating devices.",
     machineTest: "One representative isolated recovery exercise per quarter, alternating the two named PCs.",
@@ -75,6 +83,8 @@ export const specializedOffers: readonly Offer[] = [
   {
     id: "critical-workstation-recovery", name: "Critical Workstation Recovery", service: "cloud", price: monthly(129, "computer"),
     summary: "Add more frequent protection and a tested recovery procedure for a selected PC on a core plan.",
+    approachTitle: "Two locations give you two ways back",
+    approach: "A local copy can help restore a failed PC over your office network. If the office or its storage is lost, the off-site copy gives you a separate recovery path. During onboarding we document the hardware, recovery media and applications needed to bring that PC back.",
     included: [
       "Backups every four hours during the agreed operating window, with local and off-site copies.",
       "500 GB of additional retained cloud backup capacity per selected PC.",
@@ -86,6 +96,8 @@ export const specializedOffers: readonly Offer[] = [
   {
     id: "microsoft-365-identity-recovery", name: "Microsoft 365 Identity & Recovery", service: "cybersecurity", price: monthly(39, "user", 5),
     summary: "Look after account security, employee training and recovery of covered Microsoft 365 data together.",
+    approachTitle: "Protect the sign-in and the work behind it",
+    approach: "Identity monitoring helps identify suspicious account activity. Staff training addresses what to do when a message looks wrong. The quarterly restore checks that an agreed mailbox item or file can be retrieved.",
     included: [
       "Identity threat monitoring and employee security awareness training with completion review.",
       "Daily backup of covered Exchange, OneDrive, SharePoint and supported Teams data, with a 12-month recovery-history policy.",
@@ -97,6 +109,8 @@ export const specializedOffers: readonly Offer[] = [
   {
     id: "website-care", name: "Website Care", service: "website", price: monthly(149, "website"),
     summary: "Keep your website working and customer inquiries reaching the right person.",
+    approachTitle: "Check the path from visitor to inbox",
+    approach: "An available homepage can still have a broken enquiry form. Chris tests the contact or quote form each month and records the result. The quarterly recovery or redeployment check covers the agreed site content and database.",
     included: [
       "Managed hosting, routine maintenance and availability monitoring for one supported small-business website.",
       "Daily protection of agreed site content and database, with 25 GB of retained off-site storage and a 30-day history policy sized to the data.",
@@ -107,6 +121,8 @@ export const specializedOffers: readonly Offer[] = [
   {
     id: "business-app-care", name: "Business App Care", service: "software", price: monthly(299, "application", 1, true),
     summary: "Keep one supported business application running and know how its data can be restored.",
+    approachTitle: "Recover the application and its records together",
+    approach: "A running server alone tells you little about the records inside an application. RAW uses application-aware exports, then tests the application and its data together in an isolated environment.",
     included: [
       "Agreed hosting capacity and availability and capacity checks.",
       "Daily application-aware exports, 100 GB retained off-site backup storage and a 30-day history policy.",
@@ -117,6 +133,8 @@ export const specializedOffers: readonly Offer[] = [
   {
     id: "office-network-care", name: "Office Network Care", service: "cybersecurity", price: monthly(149, "site", 1, true),
     summary: "Look after the supported firewall and agreed network scope at one office.",
+    approachTitle: "Keep a record of how your office connects",
+    approach: "For supported FortiGate equipment, RAW records approved changes and saves the firewall configuration. Chris reviews administrator and remote access quarterly so the business knows who can connect and what is needed to recover its network.",
     included: [
       "Availability monitoring, configuration records and backups after approved changes.",
       "Weekly review of issues, planned firmware maintenance and monthly reporting.",
@@ -127,6 +145,8 @@ export const specializedOffers: readonly Offer[] = [
   {
     id: "standalone-managed-file-backup", name: "Standalone Managed File Backup", service: "cloud", price: monthly(39, "computer", 2),
     summary: "Managed file protection on computers that need backup without a core IT plan.",
+    approachTitle: "Recover an earlier version of a work file",
+    approach: "RAW uses Backblaze Computer Backup for eligible files on covered computers. We review protection and rotate a sample file recovery across devices each quarter. The service suits a business that already manages its PCs and wants help operating file backups.",
     included: [
       "Eligible-file protection with Backblaze Computer Backup and an enabled one-year version-history policy.",
       "Protection review, a monthly summary and rotating quarterly sample-file recovery.",
@@ -160,20 +180,30 @@ export function storageLabel(gigabytes: number) {
   return gigabytes >= 1000 ? `${gigabytes / 1000} TB` : `${gigabytes} GB`;
 }
 
-export function offerContactHref(offer: Offer) {
+export const packageHref = (offer: Offer) => `/packages/${offer.id}`;
+export const customPackageHref = "/contact?engagement=ongoing&custom=yes";
+
+export function offerContactHref(offer: Offer, custom = false) {
   const query = new URLSearchParams({ service: offer.service, engagement: "ongoing", offer: offer.id });
+  if (custom) query.set("custom", "yes");
   return `/contact?${query}`;
 }
 
 export const backupScope = "Capacity is shared across covered computers and counts retained versions and protected data. It is separate from live file sharing and application storage. Onboarding records the folders and computers covered, required capacity and how far back you can recover. History builds from the first successful backup. We agree on additional capacity or coverage before changing the scope.";
 export const recoveryScope = "The backup schedule says how often we run a job. Restore time depends on available hardware, connectivity, data volume, applications and the conditions we can test. A representative recovery exercise checks one agreed scenario, and other machines remain on their scheduled checks.";
-export const supportScope = "Scheduled maintenance, reporting and the listed recovery tests are included separately from requested remote support. Included hours are monthly and do not roll over. Incident response and recovery outside routine care use applicable support hours or an agreed additional charge.";
+export const securityScope = "Managed endpoint threat protection and scheduled security updates on covered Windows computers.";
+export const monitoringScope = "Huntress analysts monitor enrolled endpoints for threats around the clock. RAW reviews alerts, coordinates follow-up and helps your team during the support hours in your agreement.";
+export const rolloverScope = "Bank 50% of each month’s unused included remote support time. Banked time never expires and has no balance cap.";
+export const rolloverDetail = "We use your current monthly allowance first, then any banked time. Each month’s unused allowance earns credit once. If you use 20 minutes of a one-hour allowance, 20 minutes go into your bank. Your monthly summary shows time earned, used and remaining.";
+export const supportScope = `Scheduled maintenance, reporting and the listed recovery tests are included separately from requested remote support. ${rolloverScope} Incident response and recovery outside routine care use applicable support hours or an agreed additional charge.`;
 export const recurringScope = "We collect automated alerts, review actionable backup and outage alerts on agreed support days, and review device, update and backup exceptions each week. Care and Plus also review recurring failures and growing storage use. Plus checks critical-machine readiness. Your written agreement sets support days and response expectations.";
 export const widerScope = "Servers, NAS, mixed operating systems, database-specific protection, migrations, major remediation, equipment and larger environments are quoted for the workload. Workstation backups do not cover an entire Microsoft 365 or Google Workspace tenant.";
 
 
 export const careFaqs = [
   { question: "What does ongoing IT care cover?", answer: `All core plans include monitoring, scheduled updates, managed endpoint threat protection and daily backup. ${recurringScope}` },
+  { question: "Does unused support time roll over?", answer: `Business Care and Business Plus include remote support. ${rolloverScope} ${rolloverDetail} IT Essentials bills requested help separately.` },
+  { question: "Can I customize a package?", answer: "Yes. Start with a core plan or a specialized service and tell Chris which computers, accounts, sites or applications need care. You receive a written scope and price before onboarding." },
   { question: "How do backup capacity and recovery history work?", answer: backupScope },
   { question: "How quickly can you restore a file or computer?", answer: recoveryScope },
   { question: "Do routine checks use my support hours?", answer: supportScope },

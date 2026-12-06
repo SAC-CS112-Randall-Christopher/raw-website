@@ -15,6 +15,7 @@ export const primaryNav = [
   { href: "/pricing#monthly-it-care", label: "Monthly IT Care" },
   { href: "/services", label: "All Services" },
   { href: "/pricing", label: "Pricing" },
+  { href: "/service-area", label: "Areas We Serve" },
   { href: "/about", label: "About" },
 ];
 
@@ -73,6 +74,7 @@ export function Footer() {
         </div>
         <div>
           <h2>Working with RAW</h2>
+          <Link href="/service-area">Areas We Serve</Link>
           <Link href="/about">About</Link>
           <Link href="/how-engagements-work">How it works</Link>
           <Link href="/pricing">Pricing</Link>

@@ -1,8 +1,10 @@
 import { publicServices } from "./discovery";
 
+import { offers, packageHref } from "./service-catalog";
+
 // Only these public pages and fixed categories may enter marketing measurement.
 export const marketingPaths = [
-  "/", "/pricing", "/services", "/it-services", "/ai-services", "/cloud-backups", "/business-software", "/website-design", "/cybersecurity",
+  "/", "/service-area", ...offers.map(packageHref), "/pricing", "/services", "/it-services", "/ai-services", "/cloud-backups", "/business-software", "/website-design", "/cybersecurity",
   "/small-businesses", "/utilities-and-special-districts",
   "/gis-and-field-operations", "/gis-modernization", "/responsible-ai-and-security",
   "/local-ai-deployments", "/hosted-ai-deployments", "/workflow-automation-examples",

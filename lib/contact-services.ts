@@ -1,4 +1,4 @@
-import { publicServices } from "./discovery";
+import { publicServices, serviceTowns } from "./discovery";
 import { corePlans, offerById, type Offer } from "./service-catalog";
 
 export const contactServiceOptions = [
@@ -14,13 +14,15 @@ export const engagementOptions = [
   { value: "project", label: "Defined project" },
 ] as const;
 
-export const contactLocations = ["Western Colorado", "Elsewhere in Colorado", "Outside Colorado"] as const;
+export const contactLocations = ["Western Colorado", ...serviceTowns, "Elsewhere in Colorado", "Outside Colorado"] as const;
 
 export type InquirySelection = {
   service: string;
   engagement: string;
   offer: string;
   quantity: string;
+  custom: boolean;
+  location: string;
 };
 
 const serviceChoice = (id: string | null) => contactServiceOptions.find(option => option.value === id);
@@ -39,8 +41,8 @@ export function quantityLabel(offer: Offer) {
   }
 }
 
-export function validQuantity(value: string, offer: Offer): boolean {
-  return !!quantityLabel(offer) && /^[1-9]\d{0,2}$/.test(value) && Number(value) >= offer.price.minimum;
+export function validQuantity(value: string, offer: Offer, custom = false): boolean {
+  return !!quantityLabel(offer) && /^[1-9]\d{0,2}$/.test(value) && Number(value) >= (custom ? 1 : offer.price.minimum);
 }
 
 export function needsQuantityQuote(offer: Offer, quantity: number) {
@@ -52,11 +54,14 @@ export function inquirySelection(query: URLSearchParams): InquirySelection {
   const requestedOffer = query.get("offer");
   const offer = offerById(requestedOffer);
   const quantity = query.get("quantity") ?? "";
-  if (requestedOffer && !offer) return { service: "", engagement: "", offer: "", quantity: "" };
+  const location = contactLocations.find(item => item === query.get("location")) ?? "Western Colorado";
+  if (requestedOffer && !offer) return { service: "", engagement: "", offer: "", quantity: "", custom: false, location };
+  const custom = query.get("custom") === "yes" && (Boolean(offer) || query.get("engagement") === "ongoing");
   return {
     service: offer?.service ?? serviceChoice(query.get("service"))?.value ?? "",
     engagement: offer ? "ongoing" : engagementChoice(query.get("engagement"))?.value ?? "",
     offer: offer?.id ?? "",
-    quantity: offer && validQuantity(quantity, offer) ? quantity : "",
+    quantity: offer && validQuantity(quantity, offer, custom) ? quantity : "",
+    custom, location,
   };
 }

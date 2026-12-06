@@ -28,7 +28,12 @@ export const companyProfiles = [
   { label: "X", url: "https://x.com/RandallAutoRAW" },
 ] as const;
 
-export const serviceArea = ["Montrose", "Grand Junction", "Western Colorado"];
+export const serviceTowns = [
+  "Austin", "Cedaredge", "Clifton", "Delta", "Fruita", "Fruitvale", "Grand Junction",
+  "Gunnison", "Hotchkiss", "Montrose", "Mountain Village", "Olathe", "Orchard City", "Orchard Mesa",
+  "Ouray", "Palisade", "Paonia", "Redlands", "Ridgway", "Telluride",
+] as const;
+export const serviceArea = [...serviceTowns.map(town => `${town}, Colorado`), "Western Colorado"];
 
 export function serializeStructuredData(value: unknown): string {
   return JSON.stringify(value).replace(/</g, "\\u003c");
