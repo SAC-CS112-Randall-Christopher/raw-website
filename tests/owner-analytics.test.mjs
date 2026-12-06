@@ -108,6 +108,11 @@ test("the real Worker verifies Access and reads both D1 reports only after autho
     assert.match(html, /<dt>Page views<\/dt><dd>12<\/dd>/);
     assert.match(html, /<dt>Page views<\/dt><dd>8<\/dd>/);
     assert.match(html, /<dt>Form inquiries<\/dt><dd>2<\/dd>/);
+    for (const site of ["raw", "connected-frontiers"]) {
+      const card = html.split(`<section class="site" aria-labelledby="${site}-summary">`)[1]?.split("</section>")[0];
+      assert.match(card, /<details class="report">\s*<summary>See sources and inquiries<\/summary>\s*<h3>Traffic sources<\/h3>/);
+      assert.match(card, /Landing pages before contact[\s\S]*<\/details>/);
+    }
     assert.match(html, /<th scope="row">Google<\/th>\s*<td>12<\/td><td>0<\/td><td>2<\/td>/);
     assert.match(html, /Build a customer’s equipment quote<\/th>\s*<td>5<\/td><td>3<\/td><td>2<\/td><td>1<\/td>/);
     assert.doesNotMatch(html, /9999|9,999|owner@example|<script/);
@@ -118,7 +123,9 @@ test("the real Worker verifies Access and reads both D1 reports only after autho
     assert.doesNotMatch(wide, /8,888|7,777|9,999/);
     const partial = await visit(path, { auth: good, environment: { ...env, CONNECTED_FRONTIERS_METRICS: undefined } });
     assert.equal(partial.status, 200);
-    assert.match(await partial.text(), /temporarily unavailable/);
+    const partialHtml = await partial.text();
+    assert.match(partialHtml, /temporarily unavailable/);
+    assert.equal(partialHtml.match(/<summary>See sources and inquiries<\/summary>/g)?.length, 1);
     assert.equal(fetches, 1, "reuses public Access signing keys");
   } finally {
     globalThis.fetch = originalFetch;
