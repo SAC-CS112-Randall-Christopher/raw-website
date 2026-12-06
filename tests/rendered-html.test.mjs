@@ -7,6 +7,28 @@ const productionTitle = /<title>Small Business IT Support in Montrose, CO \| Ran
 const developmentPreviewMeta = /<meta(?=[^>]*\bname=["']codex-preview["'])[^>]*>/i;
 const productionCanonical = /<link(?=[^>]*\brel=["']canonical["'])(?=[^>]*\bhref=["']https:\/\/randallautomationworks\.com\/?["'])[^>]*>/i;
 
+test("serves the current RAW favicon through explicit and default icon URLs", async () => {
+  const html = await renderReviewPage("/");
+  for (const [rel, asset] of [
+    ["icon", "favicon-192.png"],
+    ["shortcut icon", "favicon.ico"],
+    ["apple-touch-icon", "apple-touch-icon.png"],
+  ]) {
+    const link = html.match(new RegExp('<link\\b(?=[^>]*\\brel="' + rel + '")(?=[^>]*\\bhref="https://randallautomationworks\\.com/' + asset.replace(".", "\\.") + '")[^>]*>'));
+    assert.ok(link, rel);
+    const bytes = await readFile(new URL("../dist/client/" + asset, import.meta.url));
+    if (asset.endsWith(".png")) {
+      const size = asset === "favicon-192.png" ? 192 : 180;
+      assert.equal(bytes.readUInt32BE(16), size);
+      assert.equal(bytes.readUInt32BE(20), size);
+    } else {
+      assert.equal(bytes.readUInt16LE(2), 1);
+      assert.equal(bytes.readUInt16LE(4), 4);
+    }
+  }
+  assert.doesNotMatch(html, /rel="icon"[^>]+raw-favicon-32\.png/);
+});
+
 test("renders production branding without staging metadata", async () => {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
