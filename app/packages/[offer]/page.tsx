@@ -1,0 +1,72 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { CoreCoverageDetails, packageStructuredOffer } from "../../../components/service-packages";
+import { publicSearchRobots, serializeStructuredData, siteUrl } from "../../../lib/discovery";
+import {
+  backupScope, corePlans, dollars, monitoringScope, monthlyMinimum, monthlyPrice, offerById,
+  offerContactHref, offers, packageHref, recoveryScope, recurringScope, rolloverDetail, supportScope,
+} from "../../../lib/service-catalog";
+
+type Props = { params: Promise<{ offer: string }> };
+
+export function generateStaticParams() {
+  return offers.map(offer => ({ offer: offer.id }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const offer = offerById((await params).offer);
+  if (!offer) return {};
+  const title = `${offer.name} in Western Colorado | RAW`;
+  const description = `${monthlyPrice(offer)}. ${offer.summary}`;
+  const url = packageHref(offer);
+  return {
+    title: { absolute: title }, description, alternates: { canonical: url }, robots: publicSearchRobots,
+    openGraph: { type: "website", title, description, url, images: ["/opengraph-image.png"] },
+    twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image.png"] },
+  };
+}
+
+export default async function PackagePage({ params }: Props) {
+  const offer = offerById((await params).offer);
+  if (!offer) notFound();
+  const plan = corePlans.find(item => item.id === offer.id);
+  const comparison = plan ? "/pricing#monthly-it-care" : "/pricing#specialized-care";
+  const minimum = monthlyMinimum(offer);
+  return <main id="main-content">
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeStructuredData({
+      "@context": "https://schema.org", ...packageStructuredOffer(offer, siteUrl, siteUrl + "/#business"),
+    }) }} />
+    <header className="raw-hero care-hero"><div className="shell care-hero-grid">
+      <div><Link className="raw-hero-link" href={comparison}>← Compare {plan ? "monthly IT plans" : "specialized services"}</Link>
+        <h1>{offer.name}</h1><p className="raw-hero-intro">{offer.summary}</p></div>
+      <div className="care-quote"><p className="care-rate">{monthlyPrice(offer)}</p>
+        {minimum && <p>{minimum}</p>}
+        {plan && <p>Up to {plan.computers} Windows workstations<br />Onboarding from {dollars(plan.onboarding)}</p>}
+        {offer.id === "critical-workstation-recovery" && <p>Add to a core plan for each selected PC.</p>}
+        <Link className="button button-primary" href={offerContactHref(offer)}>Ask about {offer.name}</Link>
+        <Link className="raw-hero-link" href={offerContactHref(offer, true)}>Customize this package</Link>
+      </div>
+    </div></header>
+    <div className="shell care-body">
+      <section className="content-section"><h2>What’s included</h2>
+        {plan && <CoreCoverageDetails plan={plan} />}
+        {offer.included.length > 0 && <ul className="care-inclusions">{offer.included.map(item => <li key={item}>{item}</li>)}</ul>}
+        <h3>Scope and extra costs</h3><p>{offer.extra}</p>
+        <Link className="text-link" href={offerContactHref(offer, true)}>Ask for a custom scope and price</Link>
+      </section>
+      <section className="content-section care-explainer">
+        <h2>{offer.approachTitle}</h2><p>{offer.approach}</p>
+        {plan && <>
+          <h3>Who watches for threats?</h3><p>{monitoringScope} We use Level to track workstation health and schedule approved updates. Identity monitoring for Microsoft 365 and office firewall management have their own scopes.</p>
+          <h3>Where are backups kept?</h3><p>RAW uses Veeam for workstation backups and Backblaze B2 for off-site retained copies. {backupScope}</p>
+          <h3>What happens between reports?</h3><p>{recurringScope}</p>
+          {plan.supportHours > 0 && <><h3>How does support time carry over?</h3><p>{supportScope} {rolloverDetail}</p></>}
+        </>}
+        {!plan && <><h3>When does Chris follow up?</h3><p>Chris reviews actionable outage or backup alerts on agreed support days. Routine care and the listed tests are included. Requested incident recovery uses applicable support time or a separately agreed charge.</p></>}
+        {offer.id === "critical-workstation-recovery" && <p>{recoveryScope}</p>}
+        <Link className="text-link" href="/service-area">See where RAW works in Western Colorado</Link>
+      </section>
+    </div>
+  </main>;
+}

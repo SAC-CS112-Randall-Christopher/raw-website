@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { itCareGuides } from "./insights/it-care-guides";
 import { pages } from "./page-content";
+import { offers, packageHref } from "../lib/service-catalog";
 import { siteUrl } from "../lib/discovery";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -11,19 +12,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "utilities-and-special-districts": "2026-12-05",
     "hosted-ai-deployments": "2026-12-05",
     "responsible-ai-and-security": "2026-12-05",
-    pricing: "2026-12-05",
+    pricing: "2026-12-06",
     services: "2026-12-05",
-    cybersecurity: "2026-12-05",
-    "it-services": "2026-12-05",
+    cybersecurity: "2026-12-06",
+    "it-services": "2026-12-06",
     "ai-services": "2026-12-05",
     "cloud-backups": "2026-12-05",
     "business-software": "2026-12-05",
     "website-design": "2026-12-05",
     "small-businesses": "2026-12-05",
     about: "2026-12-05",
-    contact: "2026-12-05",
+    contact: "2026-12-06",
     "how-engagements-work": "2026-12-05",
-    "frequently-asked-questions": "2026-12-05",
+    "frequently-asked-questions": "2026-12-06",
     "workflow-automation-examples": "2026-12-05",
     "gis-and-field-operations": "2026-12-05",
     "local-ai-deployments": "2026-12-05",
@@ -38,6 +39,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ...(modifiedDates[page.slug] ? { lastModified: modifiedDates[page.slug] } : {}),
       priority: ["services", "it-services", "ai-services", "cloud-backups", "business-software", "cybersecurity", "utilities-and-special-districts", "small-businesses", "gis-and-field-operations", "responsible-ai-and-security", "local-ai-deployments", "hosted-ai-deployments", "workflow-automation-examples", "about"].includes(page.slug) ? .8 : .6,
     })),
+    ...["/service-area", ...offers.map(packageHref)].map(path => ({ url: base + path, changeFrequency: "monthly" as const, priority: .8, lastModified: "2026-12-06" })),
     { url: `${base}/gis-modernization`, changeFrequency: "monthly", priority: .9, lastModified: "2026-12-05" },
     { url: `${base}/insights`, changeFrequency: "weekly", priority: .7, lastModified: "2026-12-05" },
     ...Object.values(itCareGuides).map(guide => ({ url: base + "/insights/" + guide.slug, changeFrequency: "monthly" as const, priority: .8, lastModified: guide.date })),

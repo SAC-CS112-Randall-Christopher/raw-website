@@ -53,11 +53,11 @@ function inquiryPayload(fields: Record<string, unknown>) {
 
   const selection = inquirySelection(new URLSearchParams({
     service: text("service", 80), engagement: text("engagement", 80),
-    offer: text("offer", 100), quantity: text("quantity", 16),
+    offer: text("offer", 100), quantity: text("quantity", 16), custom: text("custom", 8),
   }));
   const offer = offerById(selection.offer);
   const suppliedQuantity = text("quantity", 16);
-  if (offer && suppliedQuantity && !validQuantity(suppliedQuantity, offer)) return null;
+  if (offer && suppliedQuantity && !validQuantity(suppliedQuantity, offer, selection.custom)) return null;
 
   const quantity = selection.quantity ? Number(selection.quantity) : null;
   const landing = publicMarketingPath(text("website_landing_page", 160));
@@ -69,6 +69,7 @@ function inquiryPayload(fields: Record<string, unknown>) {
     consent: "Agreed to use these details to respond to this inquiry",
     service: contactServiceLabel(selection.service), service_id: selection.service || "general",
     engagement: engagementLabel(selection.engagement), engagement_id: selection.engagement || "general",
+    ...(selection.custom && { inquiry_type: "Custom package quote", pricing_note: "Requested coverage and price to be agreed." }),
     ...(offer && {
       package: offer.name, package_id: offer.id, published_price_basis: monthlyPrice(offer),
       ...(monthlyMinimum(offer) && { package_minimum: monthlyMinimum(offer) }),

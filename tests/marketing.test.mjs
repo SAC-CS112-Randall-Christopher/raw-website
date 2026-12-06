@@ -17,7 +17,7 @@ function loadTs(file, context, dependencies = {}) {
 }
 const globals = { URL, URLSearchParams, Request, Response, TextDecoder, FormData, console, process: { env: {} } };
 const discovery = loadTs("lib/discovery.ts", globals);
-const definitions = loadTs("lib/marketing-events.ts", globals, { "./discovery": discovery });
+const definitions = loadTs("lib/marketing-events.ts", globals, { "./discovery": discovery, "./service-catalog": loadTs("lib/service-catalog.ts", globals) });
 const { collectMarketingEvent } = loadTs("lib/marketing-collector.ts", globals, { "./marketing-events": definitions });
 const payload = { event: "booking_click", page: "/gis-and-field-operations", landing: "/gis-and-field-operations", channel: "google", campaign: "none", test: true };
 const request = (data = payload, extra = {}) => new Request("https://randallautomationworks.com/api/marketing-events", {

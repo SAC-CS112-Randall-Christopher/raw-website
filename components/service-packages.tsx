@@ -1,5 +1,21 @@
 import Link from "next/link";
-import { backupScope, corePlans, currency, dollars, monthlyMinimum, monthlyPrice, offerById, offerContactHref, offers, recoveryScope, recurringScope, specializedOffers, storageLabel, supportScope, widerScope, type Offer } from "../lib/service-catalog";
+import { backupScope, corePlans, currency, dollars, monthlyMinimum, monthlyPrice, offerById, offerContactHref, offers, recoveryScope, recurringScope, specializedOffers, storageLabel, supportScope, widerScope, type Offer, type CorePlan, monitoringScope, securityScope, rolloverScope, packageHref, customPackageHref } from "../lib/service-catalog";
+
+export function CoreCoverageDetails({ plan }: { plan: CorePlan }) {
+  return (
+    <dl className="package-details">
+      <div><dt>Computers</dt><dd>Up to {plan.computers} supported Windows workstations</dd></div>
+      <div><dt>Security included</dt><dd>{securityScope}</dd></div>
+      <div><dt>Daily backups</dt><dd>{storageLabel(plan.storageGB)} pooled retained storage · {plan.historyDays}-day recovery-history policy. {plan.protectedData}</dd></div>
+      <div><dt>Recovery checks</dt><dd>{plan.fileTest} {plan.machineTest}</dd></div>
+      <div><dt>Monthly deliverable</dt><dd>{plan.report}</dd></div>
+      <div><dt>Requested remote support</dt><dd>{plan.supportHours ? `${plan.supportHours} new ${plan.supportHours === 1 ? "hour" : "hours"} each month.` : "Billed separately."} {plan.supportHours > 0 && rolloverScope}</dd></div>
+      <div><dt>Account access</dt><dd>{plan.accounts}</dd></div>
+      <div><dt>Quarterly review</dt><dd>{plan.review}</dd></div>
+      <div><dt>Onboarding</dt><dd>From {dollars(plan.onboarding)}</dd></div>
+    </dl>
+  );
+}
 
 export function CorePlanComparison() {
   return (
@@ -12,23 +28,17 @@ export function CorePlanComparison() {
             <h3>{plan.name}</h3>
             <p className="package-price">{monthlyPrice(plan)}</p>
             <p>{plan.summary}</p>
-            <dl className="package-details">
-              <div><dt>Computers</dt><dd>Up to {plan.computers} supported Windows workstations</dd></div>
-              <div><dt>Daily backups</dt><dd>{storageLabel(plan.storageGB)} pooled retained storage · {plan.historyDays}-day recovery-history policy. {plan.protectedData}</dd></div>
-              <div><dt>Recovery checks</dt><dd>{plan.fileTest} {plan.machineTest}</dd></div>
-              <div><dt>Monthly deliverable</dt><dd>{plan.report}</dd></div>
-              <div><dt>Requested remote support</dt><dd>{plan.supportHours ? `${plan.supportHours} total ${plan.supportHours === 1 ? "hour" : "hours"}/month.` : "Billed separately."}</dd></div>
-              <div><dt>Account access</dt><dd>{plan.accounts}</dd></div>
-              <div><dt>Quarterly review</dt><dd>{plan.review}</dd></div>
-              <div><dt>Onboarding</dt><dd>From {dollars(plan.onboarding)}</dd></div>
-            </dl>
+            <CoreCoverageDetails plan={plan} />
             {plan.included.length > 0 && <ul className="card-details">{plan.included.map(detail => <li key={detail}>{detail}</li>)}</ul>}
             {plan.supportHours > 0 && <p>{plan.extra}</p>}
-            <Link className="button button-primary" href={offerContactHref(plan)}>Ask about {plan.name}</Link>
+            <div className="care-links"><Link className="text-link" href={packageHref(plan)}>Explore {plan.name}</Link>
+              <Link className="button button-primary" href={offerContactHref(plan)}>Ask about {plan.name}</Link></div>
           </article>
         ))}
       </div>
+      <div className="care-custom"><h3>Need a different mix?</h3><p>Choose the computers, people and systems you want covered. Chris will put the scope, monthly price and onboarding costs in writing.</p><Link className="text-link" href={customPackageHref}>Build a custom package</Link></div>
       <div className="package-notes">
+        <div><h3>Who responds to security alerts?</h3><p>{monitoringScope}</p></div>
         <div><h3>What RAW does each week</h3><p>{recurringScope}</p></div>
         <div><h3>What counts toward support time</h3><p>{supportScope}</p></div>
         <div><h3>Backup storage and recovery</h3><p>{backupScope}</p><p>{recoveryScope}</p></div>
@@ -47,7 +57,8 @@ function OfferCard({ offer }: { offer: Offer }) {
       <p>{offer.summary}</p>
       <ul className="card-details">{offer.included.map(detail => <li key={detail}>{detail}</li>)}</ul>
       <p><strong>Scope and extra costs</strong> {offer.extra}</p>
-      <Link className="text-link" href={offerContactHref(offer)}>Ask about {offer.name}</Link>
+      <div className="care-links"><Link className="text-link" href={packageHref(offer)}>Explore {offer.name}</Link>
+        <Link className="text-link" href={offerContactHref(offer)}>Ask about {offer.name}</Link></div>
     </article>
   );
 }
@@ -94,18 +105,22 @@ export function packageOfferCatalog(pageUrl: string, providerId: string) {
     "@type": "OfferCatalog",
     "@id": `${pageUrl}#offers`,
     name: "RAW monthly IT and specialized care",
-    itemListElement: offers.map(offer => ({
-      "@type": "Offer",
-      name: offer.name,
-      url: `${pageUrl}#${offer.id}`,
-      itemOffered: { "@type": "Service", name: offer.name, description: offer.summary, provider: { "@id": providerId } },
-      priceSpecification: {
-        "@type": "UnitPriceSpecification",
-        ...(offer.price.from ? { minPrice: offer.price.amount } : { price: offer.price.amount }),
-        priceCurrency: currency,
-        unitText: offer.price.unit === "plan" ? "month" : `${offer.price.unit} per month`,
-        ...(offer.price.minimum > 1 && { eligibleQuantity: { "@type": "QuantitativeValue", minValue: offer.price.minimum, unitText: offer.price.unit } }),
-      },
-    })),
+    itemListElement: offers.map(offer => packageStructuredOffer(offer, pageUrl, providerId)),
+  };
+}
+
+export function packageStructuredOffer(offer: Offer, pageUrl: string, providerId: string) {
+  return {
+    "@type": "Offer",
+    name: offer.name,
+    url: new URL(packageHref(offer), pageUrl).href,
+    itemOffered: { "@type": "Service", name: offer.name, description: offer.summary, provider: { "@id": providerId } },
+    priceSpecification: {
+      "@type": "UnitPriceSpecification",
+      ...(offer.price.from ? { minPrice: offer.price.amount } : { price: offer.price.amount }),
+      priceCurrency: currency,
+      unitText: offer.price.unit === "plan" ? "month" : `${offer.price.unit} per month`,
+      ...(offer.price.minimum > 1 && { eligibleQuantity: { "@type": "QuantitativeValue", minValue: offer.price.minimum, unitText: offer.price.unit } }),
+    },
   };
 }

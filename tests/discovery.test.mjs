@@ -163,7 +163,7 @@ test("Website Design and Cybersecurity are featured services with a focused cybe
   const html = await render("/cybersecurity");
   assert.match(html, /sole person responsible for a water utility’s cybersecurity, IT infrastructure, and ongoing maintenance/);
   assert.doesNotMatch(html, /I[’']m Chris Randall/);
-  assert.match(html, /RAW partners with Huntress and Fortinet/);
+  assert.match(html, /Huntress analysts investigate threats on enrolled endpoints around the clock/);
   assert.match(html, /<h3>Huntress Managed EDR<\/h3>/);
   assert.match(html, /<h3>Fortinet FortiGate<\/h3>/);
   assert.match(html, /Discuss your security setup/);
@@ -208,7 +208,7 @@ test("company identity links are visible and do not introduce unverified busines
   const html = await render("/");
   const business = schemas(html).find(node => node["@type"] === "Organization");
   assert.equal(business.alternateName, "RAW");
-  assert.deepEqual(business.areaServed, ["Montrose", "Grand Junction", "Western Colorado"]);
+  assert.deepEqual(business.areaServed, ["Montrose, Colorado", "Grand Junction, Colorado", "Delta, Colorado", "Ouray, Colorado", "Ridgway, Colorado", "Olathe, Colorado", "Hotchkiss, Colorado", "Paonia, Colorado", "Cedaredge, Colorado", "Austin, Colorado", "Western Colorado"]);
   assert.equal(business.sameAs.length, 3);
   for (const url of business.sameAs) assert.ok(html.includes(`href="${url.replaceAll("&", "&amp;")}"`), url);
   assert.ok(business.sameAs.includes("https://www.linkedin.com/company/randall-automation-works/"));

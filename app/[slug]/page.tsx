@@ -173,7 +173,7 @@ export default async function InteriorPage({ params }: { params: Promise<{ slug:
                 <h3 id="existing-client-help">Existing-client help</h3>
                 <p>Use the support method and hours in your agreement. If you can’t reach that channel, email or call Chris through RAW’s business contact below.</p>
                 <p>A few useful details:</p>
-                <ul><li>What needs fixing, setting up or improving</li><li>The computers, software or tools involved</li><li>Your business location</li><li>When you need help</li></ul>
+                <ul><li>What needs fixing, setting up or improving</li><li>The computers, software or tools involved</li><li><Link href="/service-area">Your business location</Link></li><li>When you need help</li></ul>
                 <div className="contact-details">
                   <a href={contactEmailLink}>{contactEmail}</a>
                   <a href={contactPhoneLink}>{contactPhone}</a>

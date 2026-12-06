@@ -7,7 +7,7 @@ import { recordGoogleEvent } from "../lib/google-analytics";
 import { marketingContext, recordMarketingEvent } from "../lib/marketing-client";
 import { marketingCampaign } from "../lib/marketing-events";
 
-const empty = { service: "", engagement: "", offer: "", quantity: "" };
+const empty = { service: "", engagement: "", offer: "", quantity: "", custom: false, location: "Western Colorado" };
 const serverSearch = () => null;
 const browserSearch = () => window.location.search;
 function subscribeToLocation(notify: () => void) {
@@ -35,7 +35,7 @@ export function ContactForm() {
   function changeOffer(id: string) {
     const offer = offerById(id);
     setSelection(offer
-      ? { service: offer.service, engagement: "ongoing", offer: offer.id, quantity: "" }
+      ? { ...selection, service: offer.service, engagement: "ongoing", offer: offer.id, quantity: "" }
       : { ...selection, offer: "", quantity: "" });
   }
 
@@ -113,7 +113,7 @@ export function ContactForm() {
           How would you like to work with RAW?
           <select name="engagement" value={selection.engagement} onChange={event => {
             const engagement = event.target.value;
-            setSelection({ ...selection, engagement, ...(engagement !== "ongoing" && { offer: "", quantity: "" }) });
+            setSelection({ ...selection, engagement, ...(engagement !== "ongoing" && { offer: "", quantity: "", custom: false }) });
           }}>
             <option value="">Let’s discuss</option>
             {engagementOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -130,20 +130,25 @@ export function ContactForm() {
         </label>
         <label>
           Location
-          <select name="location" defaultValue="Western Colorado">
+          <select name="location" value={selection.location} onChange={event => setSelection({ ...selection, location: event.target.value })}>
             {contactLocations.map(location => <option key={location}>{location}</option>)}
           </select>
         </label>
       </div>
+      {selection.engagement === "ongoing" && <label className="consent">
+        <input type="checkbox" name="custom" value="yes" checked={selection.custom} onChange={event => setSelection({ ...selection, custom: event.target.checked })} />
+        <span>Request a custom package{selected ? ` based on ${selected.name}` : ""}</span>
+      </label>}
+      {selection.custom && <p className="inquiry-selection">Tell Chris what you’d like to change. We’ll confirm coverage and quote your custom package.</p>}
       {selected && (
         <div className="inquiry-selection">
-          <p id="package-details" aria-live="polite"><strong>{selected.name}</strong> · {monthlyPrice(selected)}
+          <p id="package-details" aria-live="polite"><strong>{selection.custom ? "Starting package: " : ""}{selected.name}</strong> · {monthlyPrice(selected)}
             {monthlyMinimum(selected) && <> · {monthlyMinimum(selected)}</>}
             {selection.quantity && needsQuantityQuote(selected, Number(selection.quantity)) && <> · We’ll quote the larger scope.</>}
           </p>
           {quantityName && (
             <label>{quantityName} (optional)
-              <input name="quantity" type="number" inputMode="numeric" min={selected.price.minimum} max={999} step={1}
+              <input name="quantity" type="number" inputMode="numeric" min={selection.custom ? 1 : selected.price.minimum} max={999} step={1}
                 value={selection.quantity} aria-describedby="package-details" onChange={event => setSelection({ ...selection, quantity: event.target.value })} />
             </label>
           )}
