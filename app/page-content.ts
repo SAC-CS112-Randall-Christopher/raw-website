@@ -771,7 +771,7 @@ export const pages: PageContent[] = [
       },
       {
         "heading": "Hosting and ongoing care",
-        "intro": "For applications RAW installs or agrees to manage, a support plan can include hosting configuration, updates, backup checks and troubleshooting. Provider charges, routine work, support hours and response expectations are agreed before service begins.",
+        "intro": "RAW can set up DigitalOcean hosting for web apps and other business services. For applications RAW agrees to manage, ongoing care can include updates, backup checks and troubleshooting. We agree on provider charges, routine work, support hours and response expectations before service begins.",
         "cards": [
           {
             "title": "Discuss your files, backups or cloud move",
