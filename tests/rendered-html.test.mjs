@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 
-const publishedRouteCount = 36;
-const productionTitle = /<title>AI &amp; IT Services in Montrose, CO \| Randall Automation Works<\/title>/i;
+const publishedRouteCount = 38;
+const productionTitle = /<title>Small Business IT Support in Montrose, CO \| Randall Automation Works<\/title>/i;
 const developmentPreviewMeta = /<meta(?=[^>]*\bname=["']codex-preview["'])[^>]*>/i;
 const productionCanonical = /<link(?=[^>]*\brel=["']canonical["'])(?=[^>]*\bhref=["']https:\/\/randallautomationworks\.com\/?["'])[^>]*>/i;
 
@@ -35,8 +35,8 @@ test("renders production branding without staging metadata", async () => {
   const html = await response.text();
   assert.match(html, productionTitle);
   assert.match(html, productionCanonical);
-  assert.match(html, /AI &amp; IT services/);
-  assert.match(html, /for small business/);
+  assert.match(html, /Practical IT support/);
+  assert.match(html, /for your whole business/);
   assert.doesNotMatch(html, /raw-copper-brand\.jpg|raw-brand-art/);
   assert.match(html, /Connected Frontiers/);
   assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1"/);
@@ -45,7 +45,7 @@ test("renders production branding without staging metadata", async () => {
   const nav = html.match(/<nav class="desktop-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert.ok(nav);
   assert.equal((nav.match(/<a /g) ?? []).length, 6, "Five primary pages and one contact link");
-  for (const path of ["/it-services", "/ai-services", "/services", "/pricing", "/about", "/contact"]) assert.ok(nav.includes(`href="${path}"`));
+  for (const path of ["/it-services", "/pricing#monthly-it-care", "/services", "/pricing", "/about", "/contact"]) assert.ok(nav.includes(`href="${path}"`));
   assert.match(html, /href="\/responsible-ai-and-security"/i);
   assert.match(html, /free 30-minute consultation/i);
   assert.match(html, /paid assessment/i);
@@ -77,7 +77,8 @@ test("leads Services with everyday needs while preserving founder expertise", as
   assert.match(services, /computers, printers, Wi-Fi, networks and business email/i);
   assert.match(services, /Microsoft 365/);
   assert.match(services, /Google Workspace/);
-  assert.match(services, /support hours and response expectations/);
+  assert.match(services, /Three ways to work with RAW/);
+  assert.match(services, /Accepting new clients|accepting new clients/);
   assert.match(about, /Python, C#, SQL/i);
   assert.match(about, /JSON, APIs and SDKs/i);
 });
@@ -132,9 +133,9 @@ test("publishes generalized workflow examples and founder expertise", async () =
   assert.equal(examplesResponse.status, 200);
   assert.equal(aboutResponse.status, 200);
   assert.match(examples, /Recurring customer-notification lists/i);
-  assert.match(examples, /Three opportunities to discuss/i);
+  for (const label of ["Illustrative IT setup", "Illustrative recovery check", "Illustrative security review", "Published website work", "RAW-owned software examples"]) assert.ok(examples.includes(label), label);
   assert.match(examples, /Asset and business-data reconciliation/i);
-  assert.match(examples, /not published client case studies/i);
+  assert.match(examples, /published client work and RAW product sites are labeled/i);
   assert.match(about, /Python/i);
   assert.match(about, /SQL, JSON, APIs and SDKs/i);
   assert.match(about, /GIS, assets and field operations/i);
@@ -209,7 +210,7 @@ test("publishes local and hosted AI deployment options under AI systems", async 
   assert.match(hosted, /Hybrid setup/i);
   assert.match(hosted, /Review data handling before launch/i);
   assert.match(hosted, /Optional ongoing support/i);
-  assert.match(`${local}\n${hosted}`, /AI setup overview/i);
+  assert.match(`${local}\n${hosted}`, /Custom AI assistants/i);
 
 });
 
@@ -257,9 +258,10 @@ test("keeps contact, booking and related service paths accessible", async () => 
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1, path);
     assert.doesNotMatch(html, /noindex/i, path);
     if (path === "/contact") {
+      assert.ok(html.includes('method="post"') && html.includes('action="/api/contact"'));
       assert.match(html, /<form\b/);
       assert.match(html, /<input(?=[^>]*name="email")(?=[^>]*required)[^>]*>/);
-      for (const label of ["IT Setup &amp; Support", "AI Setup &amp; Training", "Cloud &amp; Backups", "Business Software"]) assert.ok(html.includes(`<option value="${label}">${label}</option>`));
+      for (const [id, label] of [["it", "IT Setup &amp; Support"], ["ai", "AI Setup &amp; Training"], ["cloud", "Cloud &amp; Backups"], ["software", "Business Software"]]) assert.ok(html.includes(`<option value="${id}">${label}</option>`));
     }
   }
 });
@@ -351,7 +353,7 @@ test("preserves unique indexable metadata for every sitemap route", async () => 
     assert.doesNotMatch(metaContent(html, "robots") ?? "", /noindex/, path);
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1, path);
   }
-  for (const [path, date] of [["pricing", "2026-12-01"], ["workflow-automation-examples", "2026-11-12"], ["insights", "2026-11-29"], ["small-businesses", "2026-12-01"], ["insights/quote-to-job-handoff-checklist", "2026-11-29"], ["gis-and-field-operations", "2026-11-22"], ["insights/offline-field-inspection-sync-checklist", "2026-11-22"], ["services", "2026-12-05"], ["cybersecurity", "2026-12-05"], ["it-services", "2026-12-05"], ["ai-services", "2026-12-01"], ["cloud-backups", "2026-12-05"], ["business-software", "2026-12-01"], ["insights/ai-assistant-pilot-acceptance-tests", "2026-11-15"], ["insights/ai-assistant-action-approval", "2026-12-01"], ["insights/ai-integration-readiness-checklist", "2026-10-18"], ["local-ai-deployments", "2026-10-11"], ["insights/local-vs-hosted-ai-assistants", "2026-10-11"], ["insights/prepare-sops-for-ai-assistant", "2026-10-04"], ["privacy", "2026-12-01"], ["terms", "2026-09-30"]]) {
+  for (const [path, date] of [["pricing", "2026-12-05"], ["workflow-automation-examples", "2026-12-05"], ["insights", "2026-12-05"], ["small-businesses", "2026-12-05"], ["insights/quote-to-job-handoff-checklist", "2026-11-29"], ["gis-and-field-operations", "2026-12-05"], ["insights/offline-field-inspection-sync-checklist", "2026-11-22"], ["services", "2026-12-05"], ["cybersecurity", "2026-12-05"], ["it-services", "2026-12-05"], ["ai-services", "2026-12-05"], ["cloud-backups", "2026-12-05"], ["business-software", "2026-12-05"], ["insights/ai-assistant-pilot-acceptance-tests", "2026-11-15"], ["insights/ai-assistant-action-approval", "2026-12-01"], ["insights/ai-integration-readiness-checklist", "2026-10-18"], ["local-ai-deployments", "2026-12-05"], ["insights/local-vs-hosted-ai-assistants", "2026-10-11"], ["insights/prepare-sops-for-ai-assistant", "2026-10-04"], ["privacy", "2026-12-05"], ["terms", "2026-09-30"]]) {
     assert.match(sitemap, new RegExp(`<loc>https://randallautomationworks\\.com/${path}</loc>\\s*<lastmod>${date}</lastmod>`), path);
   }
 });
@@ -370,7 +372,7 @@ test("describes the Montrose organization and distinguishes product proof from o
   assert.doesNotMatch(html, /ProfessionalService/);
   const examples = await renderReviewPage("/workflow-automation-examples");
   assert.match(examples, /Connected Frontiers/);
-  assert.match(examples, /not published client case studies/);
+  assert.match(examples, /Published client work and RAW product sites are labeled/);
   assert.doesNotMatch(examples, /RAW Business Workspace|RAW Workspace|RAW Harness/);
   assert.match(examples, /href="https:\/\/connectedfrontiers\.com\/platform\/"/);
 });
@@ -404,7 +406,7 @@ test("publishes integration readiness with consistent dates and acceptance evide
     assert.ok(html.includes(`id="${anchor}"`), anchor);
   }
   for (const source of ["https://learn.microsoft.com/en-us/graph/delta-query-overview", "https://learn.microsoft.com/en-us/graph/throttling"]) assert.ok(html.includes(`href="${source}"`));
-  for (const incoming of ["/insights", "/services"]) assert.ok((await renderReviewPage(incoming)).includes(`href="${path}"`));
+  for (const incoming of ["/insights", "/ai-services"]) assert.ok((await renderReviewPage(incoming)).includes(`href="${path}"`));
   for (const destination of ["/services", "/workflow-automation-examples", "/how-engagements-work", "/contact"]) assert.ok(html.includes(`href="${destination}"`));
 });
 

@@ -1,6 +1,8 @@
+import { careFaqs } from "../lib/service-catalog";
+
 export type InfoCard = { title: string; text: string; label?: string; details?: string[]; href?: string; linkLabel?: string };
 export type PriceRow = { name: string; price: string; description: string };
-export type ContentSection = { priceRows?: PriceRow[]; heading: string; intro?: string; bullets?: string[]; cards?: InfoCard[]; callout?: { title: string; text: string } };
+export type ContentSection = { id?: string; priceRows?: PriceRow[]; heading: string; intro?: string; bullets?: string[]; cards?: InfoCard[]; callout?: { title: string; text: string } };
 export type PageFaq = { question: string; answer: string };
 export type PageContent = { slug: string; navLabel: string; metaTitle: string; eyebrow: string; title: string; lead: string; metaDescription: string; aside: string; sections: ContentSection[]; faqs?: PageFaq[]; indexable?: boolean };
 
@@ -24,6 +26,24 @@ export const pages: PageContent[] = [
           { title: "Hosting and care if you need it", text: "Keep your domain in your business’s name. RAW can quote hosting and agreed maintenance separately from the design work.", href: "/pricing", linkLabel: "See hosting pricing" },
         ],
       },
+      {
+        "heading": "Design, hosting and ongoing care",
+        "intro": "Website design and redesign are quoted as projects. Light Website Hosting covers hosting and agreed basic maintenance. Choose Website Care when you want form tests, backup history and recovery checks included.",
+        "cards": [
+          {
+            "title": "Website Care",
+            "text": "Keep a supported website hosted, maintained, protected and checked for working forms.",
+            "href": "/pricing#website-care",
+            "linkLabel": "See Website Care pricing"
+          },
+          {
+            "title": "Light Website Hosting",
+            "text": "See other hosting options and what the scope covers.",
+            "href": "/pricing#hosting-workload-quotes",
+            "linkLabel": "Compare hosting options"
+          }
+        ]
+      }
     ],
     faqs: [
       { question: "Can you redesign my existing website?", answer: "Yes. Share your current site and what you want to improve. We’ll review which pages and URLs should carry over, and plan the launch around your existing domain and business email." },
@@ -41,6 +61,30 @@ export const pages: PageContent[] = [
     metaDescription: "Small-business cybersecurity in Western Colorado. RAW partners with Huntress for managed threat detection and Fortinet for FortiGate firewalls and secure access.",
     aside: "Tell me what would bring work to a standstill. We’ll start there. Keep passwords, access keys, and sensitive system details out of the contact form.",
     sections: [
+      {
+        "heading": "Protection for devices, accounts and the office network",
+        "intro": "Choose the scope that matches what needs protecting. Each service defines what we monitor, what we review and how we follow up.",
+        "cards": [
+          {
+            "title": "Managed IT and recovery",
+            "text": "Compare workstation protection, scheduled maintenance, backups and support hours.",
+            "href": "/pricing#monthly-it-care",
+            "linkLabel": "Compare IT care plans"
+          },
+          {
+            "title": "Microsoft 365 Identity & Recovery",
+            "text": "Combine identity monitoring, employee training and backup of covered Microsoft 365 data.",
+            "href": "/pricing#microsoft-365-identity-recovery",
+            "linkLabel": "See Microsoft 365 care"
+          },
+          {
+            "title": "Office Network Care",
+            "text": "Plan firewall monitoring and maintenance for one office. Equipment, subscriptions, installation and expansion are separate.",
+            "href": "/pricing#office-network-care",
+            "linkLabel": "See network care"
+          }
+        ]
+      },
       {
         heading: "Detect threats on your computers. Control access to your network.",
         intro: "RAW partners with Huntress and Fortinet. I’ll help you choose what fits, set it up, and agree on who handles alerts, changes, and follow-up.",
@@ -61,7 +105,7 @@ export const pages: PageContent[] = [
       {
         heading: "Start with what would hurt most to lose",
         intro: "We’ll pick out the accounts, devices, and files your team needs to keep working. Then we’ll decide what to fix first, which tools earn their place, and how to make changes without unnecessary disruption.",
-      },
+      }
     ],
     faqs: [
       { question: "Can we start with one concern?", answer: "Yes. We can start with business email, remote access, or whether your backups can be restored. We’ll agree on the scope before work begins." },
@@ -72,13 +116,66 @@ export const pages: PageContent[] = [
   {
     "slug": "pricing",
     "navLabel": "Pricing",
-    "metaTitle": "AI & IT Service Pricing in Montrose, CO | RAW",
+    "metaTitle": "IT Support Plans & Service Pricing in Montrose, CO | RAW",
     "eyebrow": "Transparent pricing · USD",
-    "title": "Know what your IT help will cost.",
-    "lead": "Clear rates for computers, Wi-Fi, email, AI training and technical projects. Start with one appointment or discuss monthly IT care, backups and hosting. We agree on scope and cost before work begins.",
-    "metaDescription": "RAW's $95 remote and $115 on-site IT rates, AI training, setup prices and monthly care, backup and hosting plans in Western Colorado.",
-    "aside": "Free 30-minute introductory consultation. Prices are in US dollars. Confirm scope, availability and total cost before work starts.",
+    "title": "IT care plans, service rates and project pricing.",
+    "lead": "Compare monthly IT care, backup and recovery, Microsoft 365 protection, website and application care, and office network management. See hourly rates and common one-time jobs.",
+    "metaDescription": "Compare RAW’s monthly IT care, security, backup, website and app plans, onboarding costs and hourly rates for Western Colorado small businesses.",
+    "aside": "Prices are in US dollars. We agree on onboarding, coverage and any additional costs before service begins.",
     "sections": [
+      {
+        "heading": "Hosting and workload-specific quotes",
+        "id": "hosting-workload-quotes",
+        "intro": "Light website hosting, Linux infrastructure and server protection have their own scopes. Website design and builds are separate projects. We quote hosting capacity, workloads and coverage before onboarding.",
+        "cards": [
+          {
+            "title": "Website Care",
+            "text": "Keep a supported website hosted, maintained, protected and checked for working forms.",
+            "href": "/pricing#website-care",
+            "linkLabel": "See Website Care pricing"
+          },
+          {
+            "title": "Business App Care",
+            "text": "Combine application hosting, daily exports, maintenance and a tested recovery procedure for one supported application.",
+            "href": "/pricing#business-app-care",
+            "linkLabel": "See Business App Care pricing"
+          },
+          {
+            "title": "Workspace or standalone image backup",
+            "text": "Ask about Google Workspace, a Microsoft 365 backup-only scope, server or NAS protection, or full-machine recovery outside a core plan.",
+            "href": "/contact?service=cloud&engagement=project",
+            "linkLabel": "Request a workload quote"
+          }
+        ],
+        priceRows: [
+              {"name":"Light Website Hosting","price":"From $79 / month","description":"Supported site hosting and agreed basic maintenance. Website design, form tests and recovery checks are separately scoped."},
+              {
+                  "name": "Business server protection",
+                  "price": "From $149 / server / month",
+                  "description": "Setup from $299. Server backups, supported immutable storage, monitoring and documented recovery procedures."
+                },
+              {
+                  "name": "Managed Linux VM — 2 GB RAM",
+                  "price": "From $149 / month",
+                  "description": "Routine monitoring, patching and agreed backups/support."
+                },
+              {
+                  "name": "Managed Linux VM — 4 GB RAM",
+                  "price": "From $179 / month",
+                  "description": "For a larger supported workload."
+                },
+              {
+                  "name": "Managed Linux VM — 8 GB RAM",
+                  "price": "From $249 / month",
+                  "description": "For a larger supported workload."
+                },
+              {
+                  "name": "Managed database, private AI or Windows hosting",
+                  "price": "Custom quote",
+                  "description": "Provider, licensing, workload and recovery requirements determine price."
+                }
+        ]
+      },
       {
         "heading": "Hourly rates",
         "intro": "Choose practical help without a monthly commitment.",
@@ -212,118 +309,6 @@ export const pages: PageContent[] = [
         ]
       },
       {
-        "heading": "Monthly IT care",
-        "intro": "Planned launch packages. Request availability and a written quote; confirm tools, coverage and support capacity before onboarding.",
-        "cards": [
-          {
-            "title": "IT Essentials — from $99/month",
-            "label": "Up to 2 computers",
-            "text": "For owner-operated businesses.",
-            "details": [
-              "Device health monitoring and scheduled software updates",
-              "Monthly health report",
-              "Troubleshooting billed separately"
-            ],
-            "href": "/contact?service=it",
-            "linkLabel": "Ask about IT Essentials"
-          },
-          {
-            "title": "Business Care — from $299/month",
-            "label": "Up to 5 computers",
-            "text": "For a small office or contractor.",
-            "details": [
-              "Everything in Essentials, plus basic account and security administration",
-              "1 hour of scheduled remote support per month",
-              "Backup status review where configured; technology planning"
-            ],
-            "href": "/contact?service=it",
-            "linkLabel": "Ask about Business Care"
-          },
-          {
-            "title": "Business Plus — from $499/month",
-            "label": "Up to 10 computers",
-            "text": "For growing teams.",
-            "details": [
-              "Everything in Business Care, with 2 total scheduled remote support hours per month",
-              "Network health monitoring and quarterly technology review",
-              "Priority scheduling within agreed availability"
-            ],
-            "href": "/contact?service=it",
-            "linkLabel": "Ask about Business Plus"
-          }
-        ],
-        "callout": {
-          "title": "Know what's included",
-          "text": "Initial onboarding, backup subscriptions, third-party licenses, major projects and support beyond included hours are priced separately. These are scheduled plans, not unlimited or round-the-clock emergency support."
-        }
-      },
-      {
-        "heading": "Managed backup & recovery",
-        "intro": "Indicative launch prices. Availability, provider licensing, storage and recovery scope must be confirmed before a subscription begins.",
-        "priceRows": [
-          {
-            "name": "Managed computer file backup",
-            "price": "From $25 / device / month",
-            "description": "Setup from $99 per device. File protection, status review and agreed recovery checks. $49 minimum monthly backup account charge."
-          },
-          {
-            "name": "Advanced workstation backup",
-            "price": "From $49 / device / month",
-            "description": "Setup from $149. Image-level protection where supported, encrypted offsite copies and agreed recovery checks."
-          },
-          {
-            "name": "Business server protection",
-            "price": "From $149 / server / month",
-            "description": "Setup from $299. Server backups, supported immutable storage, monitoring and documented recovery procedures."
-          },
-          {
-            "name": "Microsoft 365 or Google Workspace backup",
-            "price": "Estimated $6–$10 / user / month",
-            "description": "Quote required; licensing, supported data, setup and retention confirmed first."
-          }
-        ],
-        "callout": {
-          "title": "Storage and recovery are scoped before activation",
-          "text": "The quote identifies included retained capacity, retention, extra storage charges, recovery testing and separately billed restore labor. A successful backup is not a guarantee of recovery."
-        }
-      },
-      {
-        "heading": "Managed cloud hosting",
-        "intro": "Indicative monthly launch prices. Confirm workload, infrastructure, storage, traffic, backups and support before activation.",
-        "priceRows": [
-          {
-            "name": "Basic managed business website",
-            "price": "From $79 / month",
-            "description": "Hosting and agreed maintenance; website development quoted separately."
-          },
-          {
-            "name": "Managed Linux VM — 2 GB RAM",
-            "price": "From $149 / month",
-            "description": "Routine monitoring, patching and agreed backups/support."
-          },
-          {
-            "name": "Managed Linux VM — 4 GB RAM",
-            "price": "From $179 / month",
-            "description": "For a larger supported workload."
-          },
-          {
-            "name": "Managed Linux VM — 8 GB RAM",
-            "price": "From $249 / month",
-            "description": "For a larger supported workload."
-          },
-          {
-            "name": "Managed business application",
-            "price": "From $249 / month",
-            "description": "Hosting, application care, database backups where applicable and defined support."
-          },
-          {
-            "name": "Managed database, private AI or Windows hosting",
-            "price": "Custom quote",
-            "description": "Provider, licensing, workload and recovery requirements determine price."
-          }
-        ]
-      },
-      {
         "heading": "Larger projects & additional costs",
         "intro": "Network installation, email migration, custom AI assistants, software integrations, GIS, equipment and larger cloud migrations are quoted against an agreed result.",
         "bullets": [
@@ -368,10 +353,7 @@ export const pages: PageContent[] = [
         "question": "Can I get a price before you start?",
         "answer": "Yes. The introductory 30-minute consultation is free. RAW confirms the scope, pricing basis, expected costs and timing before work begins. Hardware, licenses, provider usage, taxes and travel are identified where applicable."
       },
-      {
-        "question": "Can I sign up for monthly support or backup today?",
-        "answer": "Contact RAW for a quote and availability. The published monthly prices are launch starting prices; onboarding, provider licensing, storage allowances, supported devices, recovery scope and support availability must be confirmed in writing before activation."
-      }
+      ...careFaqs
     ]
   },
   {
@@ -380,10 +362,34 @@ export const pages: PageContent[] = [
     "metaTitle": "AI & IT Services for Small Businesses | Montrose, CO | RAW",
     "eyebrow": "AI & IT Services for Small Businesses",
     "title": "Technology help for the work in front of you.",
-    "lead": "Set up a computer, fix unreliable Wi-Fi, get business email working or put AI to useful work. Randall Automation Works helps small businesses in Montrose and across Western Colorado.",
+    "lead": "Get one-time help with technology, choose ongoing care or plan a defined project. RAW is accepting new clients in Montrose and across Western Colorado.",
     "metaDescription": "AI and IT services in Montrose and Western Colorado: computers, Wi-Fi, business email, AI training, cloud backups and business software.",
     "aside": "Tell Chris what you need help with. We will agree on the work, cost and timing before getting started.",
     "sections": [
+      {
+        "heading": "Three ways to work with RAW",
+        "intro": "Choose the kind of help you need now. We confirm the scope, timing and costs together.",
+        "cards": [
+          {
+            "title": "One-time help",
+            "text": "Get a computer, network or account working again. Start with one support appointment.",
+            "href": "/contact?service=it&engagement=one-time",
+            "linkLabel": "Request one-time help"
+          },
+          {
+            "title": "Ongoing care",
+            "text": "Choose regular care for workstations, accounts, backups, a website or a business system.",
+            "href": "/pricing#monthly-it-care",
+            "linkLabel": "Compare ongoing care"
+          },
+          {
+            "title": "Defined project",
+            "text": "Agree on the scope and result for a move, new website, integration, AI setup or GIS project.",
+            "href": "/contact?engagement=project",
+            "linkLabel": "Discuss a project"
+          }
+        ]
+      },
       {
         "heading": "How RAW can help",
         "cards": [
@@ -430,24 +436,6 @@ export const pages: PageContent[] = [
         ]
       },
       {
-        "heading": "An appointment, a project or ongoing help",
-        "intro": "Start with the problem you have today. A service appointment can cover a defined setup or troubleshooting task. A larger project gets a written scope and delivery plan. Ongoing support covers the systems and responsibilities we agree to manage.",
-        "bullets": [
-          "Confirm the work, access needed, cost and timing before starting",
-          "Review any hardware, software subscriptions and other ongoing costs",
-          "Check the result with the people using it and leave useful instructions",
-          "Define support hours and response expectations when ongoing care is included"
-        ],
-        "cards": [
-          {
-            "title": "See how the work is arranged",
-            "text": "Know what to expect from the first conversation through setup, testing and handoff.",
-            "href": "/how-engagements-work",
-            "linkLabel": "How working with RAW works"
-          }
-        ]
-      },
-      {
         "heading": "Help that fits your organization",
         "cards": [
           {
@@ -467,36 +455,6 @@ export const pages: PageContent[] = [
             "text": "Reporting, administration and GIS support with qualified people retaining operational authority.",
             "href": "/utilities-and-special-districts",
             "linkLabel": "Explore utility services"
-          }
-        ]
-      },
-      {
-        "heading": "Useful guides before a larger AI project",
-        "intro": "For work that involves business information or connected systems, these guides explain the choices and checks in more detail.",
-        "cards": [
-          {
-            "title": "Choose a useful first project",
-            "text": "Start with a task your team can describe and a result they can check.",
-            "href": "/insights/first-ai-automation-project",
-            "linkLabel": "Read the first-project guide"
-          },
-          {
-            "title": "Try an assistant with real examples",
-            "text": "Check answers, difficult questions and the work left for your team before expanding a pilot.",
-            "href": "/insights/ai-assistant-pilot-acceptance-tests",
-            "linkLabel": "Read the pilot testing guide"
-          },
-          {
-            "title": "Decide what needs approval",
-            "text": "Set clear review steps before an assistant sends messages or changes business records.",
-            "href": "/insights/ai-assistant-action-approval",
-            "linkLabel": "Read about action approvals"
-          },
-          {
-            "title": "Prepare your software connections",
-            "text": "Review access, information ownership and what should happen when a connection fails.",
-            "href": "/insights/ai-integration-readiness-checklist",
-            "linkLabel": "Read the connection checklist"
           }
         ]
       }
@@ -524,10 +482,7 @@ export const pages: PageContent[] = [
         "question": "Can I book a single IT appointment?",
         "answer": "Yes. You can arrange one-time help for a defined setup or troubleshooting task. Describe the equipment and problem so Chris can agree on the work, timing and price with you. A larger repair, replacement or project is discussed separately."
       },
-      {
-        "question": "What does an ongoing IT support plan cover?",
-        "answer": "The plan names the devices, accounts or applications covered, routine maintenance, support hours, response expectations and costs. Coverage is agreed for your setup before service begins, including which hardware, licenses or provider charges are separate."
-      }
+      ...careFaqs
     ],
     "sections": [
       {
@@ -651,7 +606,7 @@ export const pages: PageContent[] = [
         "heading": "Go further when the work calls for it",
         "cards": [
           {
-            "title": "AI assistant setup options",
+            "title": "Custom AI assistants",
             "text": "Review approved sources, permissions and how a business assistant can connect to your existing tools.",
             "href": "/responsible-ai-and-security",
             "linkLabel": "Explore assistant setup"
@@ -677,7 +632,7 @@ export const pages: PageContent[] = [
         ]
       },
       {
-        "heading": "Set up tools, train staff or build a small pilot",
+        "heading": "Start with setup, training or a defined assistant project",
         "intro": "We agree on the work, price and timing before starting. Ongoing support can cover the tools and responsibilities identified in your plan.",
         "cards": [
           {
@@ -685,6 +640,36 @@ export const pages: PageContent[] = [
             "text": "You do not need to choose a model or write a technical brief before talking.",
             "href": "/contact?service=ai",
             "linkLabel": "Ask about AI help"
+          }
+        ]
+      },
+      {
+        "heading": "Useful guides before a larger AI project",
+        "intro": "For work that involves business information or connected systems, these guides explain the choices and checks in more detail.",
+        "cards": [
+          {
+            "title": "Choose a useful first project",
+            "text": "Start with a task your team can describe and a result they can check.",
+            "href": "/insights/first-ai-automation-project",
+            "linkLabel": "Read the first-project guide"
+          },
+          {
+            "title": "Try an assistant with real examples",
+            "text": "Check answers, difficult questions and the work left for your team before expanding a pilot.",
+            "href": "/insights/ai-assistant-pilot-acceptance-tests",
+            "linkLabel": "Read the pilot testing guide"
+          },
+          {
+            "title": "Decide what needs approval",
+            "text": "Set clear review steps before an assistant sends messages or changes business records.",
+            "href": "/insights/ai-assistant-action-approval",
+            "linkLabel": "Read about action approvals"
+          },
+          {
+            "title": "Prepare your software connections",
+            "text": "Review access, information ownership and what should happen when a connection fails.",
+            "href": "/insights/ai-integration-readiness-checklist",
+            "linkLabel": "Read the connection checklist"
           }
         ]
       }
@@ -714,6 +699,48 @@ export const pages: PageContent[] = [
       }
     ],
     "sections": [
+      {
+        "heading": "Choose how much protection you need",
+        "intro": "Live file sharing, backup and application maintenance are separate jobs. Pick coverage for your devices and data before adding another service.",
+        "cards": [
+          {
+            "title": "Managed IT and recovery",
+            "text": "Compare workstation protection, scheduled maintenance, backups and support hours.",
+            "href": "/pricing#monthly-it-care",
+            "linkLabel": "Compare IT care plans"
+          },
+          {
+            "title": "Critical Workstation Recovery",
+            "text": "Add more frequent backup and a measured recovery exercise for a selected PC on a core plan.",
+            "href": "/pricing#critical-workstation-recovery",
+            "linkLabel": "See the recovery add-on"
+          },
+          {
+            "title": "Standalone Managed File Backup",
+            "text": "Choose managed file protection for eligible computers that do not already have overlapping backup coverage.",
+            "href": "/pricing#standalone-managed-file-backup",
+            "linkLabel": "See standalone file backup"
+          },
+          {
+            "title": "Microsoft 365 Identity & Recovery",
+            "text": "Combine identity monitoring, employee training and backup of covered Microsoft 365 data.",
+            "href": "/pricing#microsoft-365-identity-recovery",
+            "linkLabel": "See Microsoft 365 care"
+          },
+          {
+            "title": "Website Care",
+            "text": "Keep a supported website hosted, maintained, protected and checked for working forms.",
+            "href": "/pricing#website-care",
+            "linkLabel": "See Website Care pricing"
+          },
+          {
+            "title": "Business App Care",
+            "text": "Combine application hosting, daily exports, maintenance and a tested recovery procedure for one supported application.",
+            "href": "/pricing#business-app-care",
+            "linkLabel": "See Business App Care pricing"
+          }
+        ]
+      },
       {
         "heading": "Organize the systems behind your work",
         "cards": [
@@ -881,6 +908,30 @@ export const pages: PageContent[] = [
             "linkLabel": "See examples"
           }
         ]
+      },
+      {
+        "heading": "Keep the application working after handoff",
+        "intro": "Use your existing tools where they fit. If an app needs ongoing hosting or maintenance, agree on capacity, exports and recovery checks. RAW’s own products are optional.",
+        "cards": [
+          {
+            "title": "Business App Care",
+            "text": "Combine application hosting, daily exports, maintenance and a tested recovery procedure for one supported application.",
+            "href": "/pricing#business-app-care",
+            "linkLabel": "See Business App Care pricing"
+          },
+          {
+            "title": "Get help with the existing setup",
+            "text": "Start with a scoped fix or project when you have a specific problem.",
+            "href": "/contact?service=software&engagement=project",
+            "linkLabel": "Discuss a software project"
+          },
+          {
+            "title": "True to Plan",
+            "text": "Explore RAW’s construction-estimating product if it fits your workflow.",
+            "href": "https://truetoplan.com/",
+            "linkLabel": "Explore True to Plan"
+          }
+        ]
       }
     ]
   },
@@ -896,6 +947,30 @@ export const pages: PageContent[] = [
       { heading: "A firm initial boundary around OT", intro: "The consultancy does not initially perform or enable autonomous infrastructure control.", bullets: ["No direct pump or valve commands", "No chemical-feed, pressure or treatment-process control", "No PLC programming or operational configuration changes", "No write-enabled AI access to OT systems", "No public AI services installed directly in a control environment", "No replacement of licensed engineering or qualified operator judgment"] },
       { heading: "A controlled information pathway", intro: "When operational information is in scope, approved data should move through an intentional and documented path.", bullets: ["Identify the approved source and responsible owner", "Export only the necessary information", "Move information into a separate reporting environment", "Apply least-privilege and read-only access", "Flag AI-generated content as a draft", "Require qualified human review before use"] },
       { heading: "Administrative and organizational resilience", intro: "Administrative workflows often provide the safest, fastest place to begin.", bullets: ["Recurring report preparation", "Meeting notes and action tracking", "Form and document intake", "Customer communication drafts", "Policy and SOP search", "Training and employee knowledge support"] },
+      {
+        "heading": "Keep the supporting office systems covered",
+        "intro": "Ask about access for office and field users and recovery of approved files or applications. Operational control, engineering and surveying remain separate responsibilities.",
+        "cards": [
+          {
+            "title": "Office Network Care",
+            "text": "Plan firewall monitoring and maintenance for one office. Equipment, subscriptions, installation and expansion are separate.",
+            "href": "/pricing#office-network-care",
+            "linkLabel": "See network care"
+          },
+          {
+            "title": "Managed IT and recovery",
+            "text": "Compare workstation protection, scheduled maintenance, backups and support hours.",
+            "href": "/pricing#monthly-it-care",
+            "linkLabel": "Compare IT care plans"
+          },
+          {
+            "title": "GIS modernization",
+            "text": "Clean up foundational maps, records and identifiers before expanding field data collection.",
+            "href": "/gis-modernization",
+            "linkLabel": "Explore GIS modernization"
+          }
+        ]
+      }
     ],
   },
   {
@@ -908,6 +983,30 @@ export const pages: PageContent[] = [
     "metaDescription": "Small-business AI and IT help in Montrose and Western Colorado: computers, email, software setup, backups, training and easier reporting.",
     "aside": "You do not need an IT department or a technical project brief. Tell Chris what is happening and what you need to get done.",
     "sections": [
+      {
+        "heading": "Three ways to work with RAW",
+        "intro": "Choose the kind of help you need now. We confirm the scope, timing and costs together.",
+        "cards": [
+          {
+            "title": "One-time help",
+            "text": "Get a computer, network or account working again. Start with one support appointment.",
+            "href": "/contact?service=it&engagement=one-time",
+            "linkLabel": "Request one-time help"
+          },
+          {
+            "title": "Ongoing care",
+            "text": "Choose regular care for workstations, accounts, backups, a website or a business system.",
+            "href": "/pricing#monthly-it-care",
+            "linkLabel": "Compare ongoing care"
+          },
+          {
+            "title": "Defined project",
+            "text": "Agree on the scope and result for a move, new website, integration, AI setup or GIS project.",
+            "href": "/contact?engagement=project",
+            "linkLabel": "Discuss a project"
+          }
+        ]
+      },
       {
         "heading": "Start with the problem in front of you",
         "cards": [
@@ -1006,6 +1105,36 @@ export const pages: PageContent[] = [
             "text": "Start with a brief description. We will discuss the right service and next step.",
             "href": "/contact",
             "linkLabel": "Contact Chris"
+          }
+        ]
+      },
+      {
+        "heading": "Support for the systems you rely on",
+        "intro": "Solve a single problem or plan ongoing help for the office. Protect accounts and backups separately from website or app projects where the scope calls for it.",
+        "cards": [
+          {
+            "title": "Managed IT and recovery",
+            "text": "Compare workstation protection, scheduled maintenance, backups and support hours.",
+            "href": "/pricing#monthly-it-care",
+            "linkLabel": "Compare IT care plans"
+          },
+          {
+            "title": "Office Network Care",
+            "text": "Plan firewall monitoring and maintenance for one office. Equipment, subscriptions, installation and expansion are separate.",
+            "href": "/pricing#office-network-care",
+            "linkLabel": "See network care"
+          },
+          {
+            "title": "Website Care",
+            "text": "Keep a supported website hosted, maintained, protected and checked for working forms.",
+            "href": "/pricing#website-care",
+            "linkLabel": "See Website Care pricing"
+          },
+          {
+            "title": "Business App Care",
+            "text": "Combine application hosting, daily exports, maintenance and a tested recovery procedure for one supported application.",
+            "href": "/pricing#business-app-care",
+            "linkLabel": "See Business App Care pricing"
           }
         ]
       }
@@ -1113,19 +1242,67 @@ export const pages: PageContent[] = [
             "linkLabel": "Discuss your field workflow"
           }
         ]
+      },
+      {
+        "heading": "Keep the supporting office systems covered",
+        "intro": "Ask about access for office and field users and recovery of approved files or applications. Operational control, engineering and surveying remain separate responsibilities.",
+        "cards": [
+          {
+            "title": "Office Network Care",
+            "text": "Plan firewall monitoring and maintenance for one office. Equipment, subscriptions, installation and expansion are separate.",
+            "href": "/pricing#office-network-care",
+            "linkLabel": "See network care"
+          },
+          {
+            "title": "Managed IT and recovery",
+            "text": "Compare workstation protection, scheduled maintenance, backups and support hours.",
+            "href": "/pricing#monthly-it-care",
+            "linkLabel": "Compare IT care plans"
+          },
+          {
+            "title": "GIS modernization",
+            "text": "Clean up foundational maps, records and identifiers before expanding field data collection.",
+            "href": "/gis-modernization",
+            "linkLabel": "Explore GIS modernization"
+          }
+        ]
       }
     ]
   },
   {
     "slug": "responsible-ai-and-security",
-    "navLabel": "AI Setup",
-    "metaTitle": "AI Assistant & LLM Setup | Randall Automation Works",
-    "eyebrow": "AI assistants & LLM setup",
+    "navLabel": "Custom AI Assistants",
+    "metaTitle": "Custom AI Assistants & Data Handling | Randall Automation Works",
+    "eyebrow": "Custom AI Assistants",
     "title": "An AI assistant set up for your business.",
     "lead": "Turn a useful idea into a working assistant. I help choose the model, connect approved information and tools, test the workflow and show your team how to use it.",
     "metaDescription": "Custom AI assistant and LLM setup in Western Colorado. Model selection, document search, software integrations, local or hosted deployment, testing and training.",
     "aside": "You do not need to choose a model or hosting platform before we talk. Start with the work you want help with.",
     "sections": [
+      {
+        "heading": "Choose a deployment and define what the assistant can use",
+        "intro": "Start with an agreed workflow, approved data and access rules. For everyday identity, network and endpoint protection, see RAW’s general cybersecurity services.",
+        "cards": [
+          {
+            "title": "Local AI setup",
+            "text": "Review local hardware, maintenance and data boundaries.",
+            "href": "/local-ai-deployments",
+            "linkLabel": "Explore local AI"
+          },
+          {
+            "title": "Hosted AI setup",
+            "text": "Review provider, access, data handling and availability requirements.",
+            "href": "/hosted-ai-deployments",
+            "linkLabel": "Explore hosted AI"
+          },
+          {
+            "title": "Cybersecurity",
+            "text": "Protect the accounts, devices and office networks that your business uses day to day.",
+            "href": "/cybersecurity",
+            "linkLabel": "Explore cybersecurity"
+          }
+        ]
+      },
       {
         "heading": "What would you like help with?",
         "cards": [
@@ -1310,19 +1487,67 @@ export const pages: PageContent[] = [
           "Require human review for consequential actions",
           "Keep AI separate from safety-critical operational control"
         ]
+      },
+      {
+        "heading": "Hosting for an AI assistant or a business application",
+        "intro": "Hosted AI has its own data permissions, model and review requirements. For a supported non-AI application, see the separate application care scope.",
+        "cards": [
+          {
+            "title": "Business App Care",
+            "text": "Combine application hosting, daily exports, maintenance and a tested recovery procedure for one supported application.",
+            "href": "/pricing#business-app-care",
+            "linkLabel": "See Business App Care pricing"
+          }
+        ]
       }
     ]
   },
   {
     "slug": "workflow-automation-examples",
     "navLabel": "Examples",
-    "metaTitle": "Connected Work Examples | Randall Automation Works",
-    "eyebrow": "Examples & opportunities",
-    "title": "See it working. See where it could fit.",
-    "lead": "A connected business workspace and three focused opportunities to make everyday work easier.",
-    "metaDescription": "Explore Connected Frontiers and practical reporting, customer follow-up and GIS opportunities for your business.",
-    "aside": "Explore the workspace on connectedfrontiers.com. The opportunities below are generalized workflow patterns, not published client case studies.",
+    "metaTitle": "IT, Website, Recovery & Software Examples | Randall Automation Works",
+    "eyebrow": "Work examples",
+    "title": "See how practical technology work takes shape.",
+    "lead": "See how RAW approaches IT setup, backup recovery, security, websites, and software or field work. The examples distinguish published work from illustrative scenarios.",
+    "metaDescription": "Explore Randall Automation Works examples for IT, recovery, cybersecurity, web design, business software and GIS. See published client website work and RAW-owned demos.",
+    "aside": "Use a relevant example to start a conversation about your own work. Published client work and RAW product sites are labeled. Illustrative scenarios show what a project could involve.",
     "sections": [
+      {
+        "heading": "Work examples and scenarios",
+        "intro": "The scenarios below illustrate how RAW would scope and verify the work. The website portfolio has published examples and identifies our own sites.",
+        "cards": [
+          {
+            "title": "Illustrative IT setup",
+            "text": "Set up a Windows workstation and business account, confirm they work for the employee, and document how access will be managed.",
+            "href": "/it-services",
+            "linkLabel": "Explore IT support"
+          },
+          {
+            "title": "Illustrative recovery check",
+            "text": "Restore an agreed sample file to a safe location, verify it opens and document the recovery point and result.",
+            "href": "/insights/backup-recovery-checks",
+            "linkLabel": "See the recovery guide"
+          },
+          {
+            "title": "Illustrative security review",
+            "text": "Review authorized administrator and firewall access, save an approved configuration change and record what to follow up.",
+            "href": "/cybersecurity",
+            "linkLabel": "Explore cybersecurity"
+          },
+          {
+            "title": "Published website work",
+            "text": "See the JBI Construction website and RAW-owned site examples.",
+            "href": "/website-design#website-examples",
+            "linkLabel": "See the website portfolio"
+          },
+          {
+            "title": "RAW-owned software examples",
+            "text": "Explore the Connected Frontiers workspace and True to Plan estimating software for examples of RAW product work.",
+            "href": "/business-software",
+            "linkLabel": "See the software options"
+          }
+        ]
+      },
       {
         "heading": "A workspace shaped around your business",
         "intro": "Connected Frontiers brings people, business information and daily work together. Start with your team’s workflow and agree the capabilities, software connections and setup that fit.",
@@ -1394,6 +1619,48 @@ export const pages: PageContent[] = [
     "aside": "Start with a free 30-minute introductory conversation or send a short description of the problem. A service appointment or project is arranged separately.",
     "sections": [
       {
+        "heading": "Three ways to work with RAW",
+        "intro": "Choose the kind of help you need now. We confirm the scope, timing and costs together.",
+        "cards": [
+          {
+            "title": "One-time help",
+            "text": "Get a computer, network or account working again. Start with one support appointment.",
+            "href": "/contact?service=it&engagement=one-time",
+            "linkLabel": "Request one-time help"
+          },
+          {
+            "title": "Ongoing care",
+            "text": "Choose regular care for workstations, accounts, backups, a website or a business system.",
+            "href": "/pricing#monthly-it-care",
+            "linkLabel": "Compare ongoing care"
+          },
+          {
+            "title": "Defined project",
+            "text": "Agree on the scope and result for a move, new website, integration, AI setup or GIS project.",
+            "href": "/contact?engagement=project",
+            "linkLabel": "Discuss a project"
+          }
+        ]
+      },
+      {
+        "heading": "What onboarding covers",
+        "intro": "For ongoing care, we inventory agreed systems and accounts, define protection and recovery checks, and agree on support days and response expectations. Monthly reports show what was checked and what needs attention.",
+        "cards": [
+          {
+            "title": "Managed IT and recovery",
+            "text": "Compare workstation protection, scheduled maintenance, backups and support hours.",
+            "href": "/pricing#monthly-it-care",
+            "linkLabel": "Compare IT care plans"
+          },
+          {
+            "title": "Existing-client help",
+            "text": "Use the support method in your agreement or get in touch through RAW’s published business contacts.",
+            "href": "/contact#existing-client-help",
+            "linkLabel": "Find existing-client help"
+          }
+        ]
+      },
+      {
         "heading": "1. Tell Chris what you need help with",
         "intro": "Describe what is happening, the devices or software involved and when you need a result. We will discuss whether a service appointment, training session or project is the right fit."
       },
@@ -1433,32 +1700,10 @@ export const pages: PageContent[] = [
     "metaTitle": "About Chris Randall | AI & IT Services in Montrose, CO",
     "eyebrow": "The person behind RAW",
     "title": "Local IT experience. A practical approach.",
-    "lead": "I’m Chris Randall, founder of Randall Automation Works. I help small businesses with everyday IT, useful AI and software that makes work easier. My growing family and I are putting down roots in Montrose, Colorado.",
+    "lead": "I’m Chris Randall, founder of Randall Automation Works. My experience spans utility operations, network and computer support, business systems and GIS. I bring that hands-on experience to small businesses across Western Colorado.",
     "metaDescription": "Meet Chris Randall, providing AI and IT services in Montrose and Western Colorado. Practical experience in IT, GIS, field work and business operations.",
     "aside": "Based in Montrose. Building lasting relationships with businesses, utilities and field teams across Western Colorado.",
     "sections": [
-      {
-        "heading": "Putting down roots in Montrose.",
-        "intro": "My family is a big part of why I’m building Randall Automation Works. As our family grows and we establish our roots here, I want to build something lasting: a business that supports our life in Montrose and does useful work for the people and organizations around us."
-      },
-      {
-        "heading": "Experience on both sides of the counter.",
-        "intro": "My path into technology has included plumbing, office administration, accounts payable and receivable, project management, and customer service—including bartending and serving. I’ve worked in the field, behind a desk and face to face with customers. That range has taught me to listen, adapt and understand what people need to get through a busy day.",
-        "cards": [
-          {
-            "title": "Field work and follow-through",
-            "text": "Plumbing and utility operations have shaped my appreciation for practical solutions, clear information and the handoff between the people in the field and the people in the office."
-          },
-          {
-            "title": "The business behind the work",
-            "text": "Administration, AP/AR and project management have given me a close view of the records, details, deadlines and coordination that keep an organization moving."
-          },
-          {
-            "title": "People come first",
-            "text": "Bartending, serving and customer service taught me to stay attentive under pressure, communicate clearly and work with people from all walks of life."
-          }
-        ]
-      },
       {
         "heading": "Technology that helps with everyday work.",
         "intro": "Along the way, I’ve developed specialized experience in IT, GIS, software and automation. I enjoy figuring out why something is not working, explaining the options and helping people get useful results from their technology.",
@@ -1478,6 +1723,28 @@ export const pages: PageContent[] = [
           {
             "title": "Everyday IT and ongoing care",
             "text": "Computers, business email, networks, access controls, backup and recovery, employee training and practical documentation. Support is arranged around the systems and responsibilities we agree to manage."
+          }
+        ]
+      },
+      {
+        "heading": "Putting down roots in Montrose.",
+        "intro": "My growing family and I are putting down roots in Montrose, Colorado. I want to build a business that supports our life here and does useful work for the people and organizations around us."
+      },
+      {
+        "heading": "Experience on both sides of the counter.",
+        "intro": "My path into technology has included plumbing, office administration, accounts payable and receivable, project management, and customer service—including bartending and serving. I’ve worked in the field, behind a desk and face to face with customers. That range has taught me to listen, adapt and understand what people need to get through a busy day.",
+        "cards": [
+          {
+            "title": "Field work and follow-through",
+            "text": "Plumbing and utility operations have shaped my appreciation for practical solutions, clear information and the handoff between the people in the field and the people in the office."
+          },
+          {
+            "title": "The business behind the work",
+            "text": "Administration, AP/AR and project management have given me a close view of the records, details, deadlines and coordination that keep an organization moving."
+          },
+          {
+            "title": "People come first",
+            "text": "Bartending, serving and customer service taught me to stay attentive under pressure, communicate clearly and work with people from all walks of life."
           }
         ]
       },
@@ -1562,7 +1829,8 @@ export const pages: PageContent[] = [
       {
         "question": "Who owns our data and the resulting work?",
         "answer": "Client data remains client-owned. The written agreement identifies ownership of deliverables, licenses, reusable components, provider accounts and third-party services, along with the handoff and ongoing responsibilities."
-      }
+      },
+      ...careFaqs
     ],
     "sections": []
   },
@@ -1572,7 +1840,7 @@ export const pages: PageContent[] = [
     "metaTitle": "Contact Chris for AI & IT Help | Montrose, CO | RAW",
     "eyebrow": "Contact Chris",
     "title": "Tell us what you need help with.",
-    "lead": "A computer problem, business email, backups, useful AI or a software idea—start with a short description. Chris will follow up to discuss the work and timing. You can also book a free 30-minute introductory conversation.",
+    "lead": "Tell Chris about a one-time problem, an ongoing care package or a defined project. RAW is accepting new clients in Western Colorado. You can also book a free 30-minute introductory consultation.",
     "metaDescription": "Contact Chris Randall for small-business AI and IT help in Montrose and Western Colorado. Discuss computer support, email, backups, AI tools or business software.",
     "aside": "Please do not send passwords, protected records, confidential customer data or sensitive operational information through the contact form.",
     "sections": []
@@ -1584,8 +1852,8 @@ export const pages: PageContent[] = [
     metaDescription: "Website privacy policy for Randall Automation Works.",
     aside: "Website service information reviewed December 1, 2026. Contact: chris@randallautomationworks.com or (970) 787-2161.",
     sections: [
-      { heading: "Information you provide", intro: "The contact form asks for your name, email and message. Organization, phone and service interest are optional; you can also select a location. The form asks for permission to use the information to respond to your inquiry." },
-      { heading: "Contact and scheduling services", intro: "When you send the contact form, the submission is sent to Formspree. The booking links open Google Calendar, where you can choose a consultation time. An inquiry may include its public landing page, broad traffic source and the service link used so Chris can understand the context of your request. You can also contact Chris directly by email or phone." },
+      { heading: "Information you provide", intro: "The contact form asks for your name, email and message. Organization, phone and service, package, quantity and engagement type are optional; you can also select a location. The form asks for permission to use the information to respond to your inquiry." },
+      { heading: "Contact and scheduling services", intro: "When you send the contact form, RAW’s website validates your selections and sends the inquiry to Formspree. The booking links open Google Calendar, where you can choose a consultation time. An inquiry may include its public landing page, broad traffic source and the service link used so Chris can understand the context of your request. You can also contact Chris directly by email or phone." },
       { heading: "Sensitive information", intro: "Do not submit passwords, authentication codes, protected health information, payment-card information, confidential customer records or sensitive operational and infrastructure data." },
       { heading: "Current service providers", intro: "This website uses Cloudflare for hosting, Web Analytics and aggregate website event counts, Formspree for contact-form delivery, and Google Calendar for consultation booking. These services have their own privacy policies.", cards: [
         { title: "Cloudflare", text: "Website hosting and Web Analytics.", href: "https://www.cloudflare.com/privacypolicy/", linkLabel: "Cloudflare privacy policy" },
@@ -1598,7 +1866,7 @@ export const pages: PageContent[] = [
       { heading: "Optional Google Analytics", intro: "When the Google Analytics choice appears in the footer, you can allow analytics cookies to help us understand how visitors find the website and which services interest them. Google Tag Manager loads Google Analytics only after you choose Allow Google Analytics. Google receives approved public page addresses, broad traffic sources, and events for service visits, successful contact submissions and clicks to call, email, book a consultation or visit Connected Frontiers. We send the action only for contact and booking links. The events contain no contact-form answers, destination phone numbers, email addresses, appointment details or private-page activity. Google may process device and browser information and use cookies to distinguish visits. RAW keeps advertising and ad personalization off. You can turn Google Analytics off in the footer. Global Privacy Control and Do Not Track disable it. You can still use the contact form and schedule a consultation with analytics off.", cards: [
         { title: "How Google uses this information", text: "Google explains how it processes information from sites that use its services.", href: "https://policies.google.com/technologies/partner-sites", linkLabel: "Read Google's data-use explanation" },
       ] },
-      { heading: "Questions about information handling", intro: "Contact chris@randallautomationworks.com or (970) 787-2161 to ask about information you have submitted, its handling or retention, or a correction or deletion request. Do not include sensitive records in the request." },
+      { heading: "Questions about information handling", intro: "Contact chris@randallautomationworks.com or (970) 787-2161 to ask about information you have submitted, its handling or retention, or a correction or deletion request. Do not include sensitive records in the request." }
     ],
   },
   {

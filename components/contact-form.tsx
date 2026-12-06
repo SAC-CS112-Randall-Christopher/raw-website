@@ -1,53 +1,84 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState } from "react";
-
-import { contactServiceOptions, contactServiceValue } from "../lib/contact-services";
+import { type FormEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { contactLocations, contactServiceOptions, engagementOptions, inquirySelection, needsQuantityQuote, quantityLabel } from "../lib/contact-services";
+import { monthlyMinimum, monthlyPrice, offerById, offers } from "../lib/service-catalog";
 import { recordGoogleEvent } from "../lib/google-analytics";
 import { marketingContext, recordMarketingEvent } from "../lib/marketing-client";
 import { marketingCampaign } from "../lib/marketing-events";
 
-const FORM_ENDPOINT = "https://formspree.io/f/mpqvpoza";
+const empty = { service: "", engagement: "", offer: "", quantity: "" };
+const serverSearch = () => null;
+const browserSearch = () => window.location.search;
+function subscribeToLocation(notify: () => void) {
+  window.addEventListener("popstate", notify);
+  return () => window.removeEventListener("popstate", notify);
+}
 
 export function ContactForm() {
-  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
-
+  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "complete" | "error">("idle");
+  const [errorText, setErrorText] = useState("");
+  const search = useSyncExternalStore(subscribeToLocation, browserSearch, serverSearch);
+  const [draft, setDraft] = useState<{ search: string | null; choice: typeof empty }>();
+  const selection = draft && draft.search === search ? draft.choice : search === null ? empty : inquirySelection(new URLSearchParams(search));
+  function setSelection(choice: typeof empty) { setDraft({ search, choice }); }
   const inFlight = useRef(false);
-  const serviceRef = useRef<HTMLSelectElement>(null);
+  const sent = useRef(false);
+  const resultRef = useRef<HTMLParagraphElement>(null);
+  const selected = offerById(selection.offer);
+  const quantityName = selected && quantityLabel(selected);
+
   useEffect(() => {
-    const choice = contactServiceValue(window.location.search);
-    if (serviceRef.current && choice) serviceRef.current.value = choice;
-  }, []);
+    if (status === "success" || status === "complete" || status === "error") resultRef.current?.focus();
+  }, [status]);
+
+  function changeOffer(id: string) {
+    const offer = offerById(id);
+    setSelection(offer
+      ? { service: offer.service, engagement: "ongoing", offer: offer.id, quantity: "" }
+      : { ...selection, offer: "", quantity: "" });
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
-    if (inFlight.current || !form.reportValidity()) return;
+    if (search === null || inFlight.current || sent.current || !form.reportValidity()) return;
     inFlight.current = true;
-
     setStatus("submitting");
 
     try {
-      const data = new FormData(form);
+      const data = Object.fromEntries(new FormData(form));
       const context = marketingContext();
       if (context) {
-        data.set("website_landing_page", context.landing);
-        data.set("website_source", context.channel);
-        data.set("website_service_link", marketingCampaign(window.location.search));
+        data.website_landing_page = context.landing;
+        data.website_source = context.channel;
+        data.website_service_link = marketingCampaign(window.location.search);
       }
-      const response = await fetch(FORM_ENDPOINT, {
-        method: "POST",
-        body: data,
-        headers: { Accept: "application/json" },
+      const response = await fetch("/api/contact", {
+        method: "POST", headers: { Accept: "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify(data),
       });
+      if (response.status === 204) {
+        sent.current = true;
+        form.reset();
+        setStatus("complete");
+        return;
+      }
+      const result = await response.json().catch(() => null);
+      const reply = result && typeof result === "object" ? result : {};
+      if (!response.ok || !("ok" in reply) || reply.ok !== true) {
+        setErrorText("error" in reply && typeof reply.error === "string" ? reply.error : "The message could not be sent. Try again.");
+        setStatus("error");
+        return;
+      }
 
-      if (!response.ok) throw new Error("Form submission failed");
-
-      recordMarketingEvent("inquiry_success");
-      recordGoogleEvent("generate_lead");
+      sent.current = true;
       form.reset();
       setStatus("success");
+      recordMarketingEvent("inquiry_success");
+      recordGoogleEvent("generate_lead");
     } catch {
+      setErrorText("The message could not be sent. Try again.");
       setStatus("error");
     } finally {
       inFlight.current = false;
@@ -55,71 +86,87 @@ export function ContactForm() {
   }
 
   return (
-    <form className="contact-form" onSubmit={handleSubmit} aria-describedby="form-note">
-      <input type="hidden" name="_subject" value="New Randall Automation Works website inquiry" />
+    <form className="contact-form" method="post" action="/api/contact" onSubmit={handleSubmit} aria-describedby="form-note" aria-busy={status === "submitting"}>
+      <h2>Send a new inquiry</h2>
+      <noscript><p>To send this form, turn on JavaScript, or <a href="mailto:chris@randallautomationworks.com">email Chris</a> or <a href="tel:+19707872161">call (970) 787-2161</a>.</p></noscript>
       <label className="form-honeypot" aria-hidden="true">
         Leave this field empty
         <input name="_gotcha" tabIndex={-1} autoComplete="off" />
       </label>
       <div className="form-row">
-        <label>
-          <span>Name <span aria-hidden="true">*</span></span>
-          <input name="name" autoComplete="name" required />
-        </label>
-        <label>
-          Organization
-          <input name="organization" autoComplete="organization" />
-        </label>
+        <label><span>Name <span aria-hidden="true">*</span></span><input name="name" autoComplete="name" maxLength={100} required /></label>
+        <label>Organization<input name="organization" autoComplete="organization" maxLength={150} /></label>
       </div>
       <div className="form-row">
-        <label>
-          <span>Email <span aria-hidden="true">*</span></span>
-          <input name="email" type="email" autoComplete="email" required />
-        </label>
-        <label>
-          Phone
-          <input name="phone" type="tel" autoComplete="tel" />
-        </label>
+        <label><span>Email <span aria-hidden="true">*</span></span><input name="email" type="email" autoComplete="email" maxLength={254} required /></label>
+        <label>Phone<input name="phone" type="tel" autoComplete="tel" maxLength={40} /></label>
       </div>
       <div className="form-row">
         <label>
           What kind of help do you need?
-          <select name="service" ref={serviceRef} defaultValue="">
-            <option value="" disabled>Select a service</option>
-            {contactServiceOptions.map((service) => (
-              <option key={service.value} value={service.value}>{service.label}</option>
-            ))}
+          <select name="service" value={selection.service} onChange={event => setSelection({ ...selection, service: event.target.value, offer: "", quantity: "" })}>
+            <option value="">Not sure yet</option>
+            {contactServiceOptions.map(service => <option key={service.value} value={service.value}>{service.label}</option>)}
+          </select>
+        </label>
+        <label>
+          How would you like to work with RAW?
+          <select name="engagement" value={selection.engagement} onChange={event => {
+            const engagement = event.target.value;
+            setSelection({ ...selection, engagement, ...(engagement !== "ongoing" && { offer: "", quantity: "" }) });
+          }}>
+            <option value="">Let’s discuss</option>
+            {engagementOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+          </select>
+        </label>
+      </div>
+      <div className="form-row">
+        <label>
+          Package or add-on (optional)
+          <select name="offer" value={selection.offer} onChange={event => changeOffer(event.target.value)}>
+            <option value="">No package selected</option>
+            {offers.map(offer => <option key={offer.id} value={offer.id}>{offer.name}</option>)}
           </select>
         </label>
         <label>
           Location
           <select name="location" defaultValue="Western Colorado">
-            <option>Western Colorado</option>
-            <option>Elsewhere in Colorado</option>
-            <option>Outside Colorado</option>
+            {contactLocations.map(location => <option key={location}>{location}</option>)}
           </select>
         </label>
       </div>
+      {selected && (
+        <div className="inquiry-selection">
+          <p id="package-details" aria-live="polite"><strong>{selected.name}</strong> · {monthlyPrice(selected)}
+            {monthlyMinimum(selected) && <> · {monthlyMinimum(selected)}</>}
+            {selection.quantity && needsQuantityQuote(selected, Number(selection.quantity)) && <> · We’ll quote the larger scope.</>}
+          </p>
+          {quantityName && (
+            <label>{quantityName} (optional)
+              <input name="quantity" type="number" inputMode="numeric" min={selected.price.minimum} max={999} step={1}
+                value={selection.quantity} aria-describedby="package-details" onChange={event => setSelection({ ...selection, quantity: event.target.value })} />
+            </label>
+          )}
+          <small>Your selection is an inquiry. Service begins after we agree on scope and onboarding.</small>
+        </div>
+      )}
       <label>
         <span>Tell us what you need help with <span aria-hidden="true">*</span></span>
-        <textarea name="message" rows={6} required placeholder="Describe the computer, email, software or other problem—or what you would like AI to help with. Include the tools you use and any timing needs." />
+        <textarea name="message" rows={5} maxLength={3500} required placeholder="Tell us what needs fixing, setting up or improving, and when you need help." />
       </label>
       <label className="consent">
         <input name="consent" type="checkbox" required />
-        <span>I agree that the information provided may be used to respond to this inquiry. Please do not include passwords, protected records or sensitive operational data.</span>
+        <span>I agree that these details may be used to respond to this inquiry. Please leave out passwords, protected records and sensitive operational information.</span>
       </label>
-      <button className="button button-primary" type="submit" disabled={status === "submitting"}>
-        {status === "submitting" ? "Sending…" : "Send message"}
+      <button className="button button-primary" type="submit" disabled={search === null || status === "submitting" || status === "success" || status === "complete"}>
+        {status === "submitting" ? "Sending…" : status === "success" ? "Message sent" : "Send inquiry"}
       </button>
-      <p id="form-note" className="form-note">
-        Chris will review your message and discuss the work and timing with you. You can also contact Chris directly by email or phone.
-      </p>
-      {status === "success" && (
-        <p className="form-status" role="status">Thank you—your message was submitted successfully. Chris will follow up as soon as practical.</p>
-      )}
+      <p id="form-note" className="form-note">Chris will review your inquiry and follow up about the work and timing.</p>
+      {status === "success" && <p ref={resultRef} tabIndex={-1} className="form-status" role="status">Thank you. Your inquiry was submitted successfully.</p>}
+      {status === "complete" && <p ref={resultRef} tabIndex={-1} className="form-status" role="status">Thank you. For follow-up, use the business contacts on this page.</p>}
       {status === "error" && (
-        <p className="form-status form-status-error" role="alert">
-          The message could not be sent. Please email <a href="mailto:chris@randallautomationworks.com">chris@randallautomationworks.com</a> or call <a href="tel:+19707872161">(970) 787-2161</a>.
+        <p ref={resultRef} tabIndex={-1} className="form-status form-status-error" role="alert">
+          {errorText} You can also email <a href="mailto:chris@randallautomationworks.com">Chris</a> or call <a href="tel:+19707872161">(970) 787-2161</a>.
         </p>
       )}
     </form>

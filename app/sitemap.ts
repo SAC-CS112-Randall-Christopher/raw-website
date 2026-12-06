@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { itCareGuides } from "./insights/it-care-guides";
 import { pages } from "./page-content";
 import { siteUrl } from "../lib/discovery";
 
@@ -7,23 +8,26 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const indexablePages = pages.filter((page) => page.indexable !== false);
   // Dates record actual content edits, rather than the time of each build.
   const modifiedDates: Record<string, string> = {
-    pricing: "2026-12-01",
+    "utilities-and-special-districts": "2026-12-05",
+    "hosted-ai-deployments": "2026-12-05",
+    "responsible-ai-and-security": "2026-12-05",
+    pricing: "2026-12-05",
     services: "2026-12-05",
     cybersecurity: "2026-12-05",
     "it-services": "2026-12-05",
-    "ai-services": "2026-12-01",
+    "ai-services": "2026-12-05",
     "cloud-backups": "2026-12-05",
-    "business-software": "2026-12-01",
-    "website-design": "2026-12-03",
-    "small-businesses": "2026-12-01",
-    about: "2026-12-01",
-    contact: "2026-12-01",
-    "how-engagements-work": "2026-12-01",
-    "frequently-asked-questions": "2026-12-01",
-    "workflow-automation-examples": "2026-11-12",
-    "gis-and-field-operations": "2026-11-22",
-    "local-ai-deployments": "2026-10-11",
-    privacy: "2026-12-01",
+    "business-software": "2026-12-05",
+    "website-design": "2026-12-05",
+    "small-businesses": "2026-12-05",
+    about: "2026-12-05",
+    contact: "2026-12-05",
+    "how-engagements-work": "2026-12-05",
+    "frequently-asked-questions": "2026-12-05",
+    "workflow-automation-examples": "2026-12-05",
+    "gis-and-field-operations": "2026-12-05",
+    "local-ai-deployments": "2026-12-05",
+    privacy: "2026-12-05",
     terms: "2026-09-30",
   };
   return [
@@ -34,8 +38,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ...(modifiedDates[page.slug] ? { lastModified: modifiedDates[page.slug] } : {}),
       priority: ["services", "it-services", "ai-services", "cloud-backups", "business-software", "cybersecurity", "utilities-and-special-districts", "small-businesses", "gis-and-field-operations", "responsible-ai-and-security", "local-ai-deployments", "hosted-ai-deployments", "workflow-automation-examples", "about"].includes(page.slug) ? .8 : .6,
     })),
-    { url: `${base}/gis-modernization`, changeFrequency: "monthly", priority: .9 },
-    { url: `${base}/insights`, changeFrequency: "weekly", priority: .7, lastModified: "2026-11-29" },
+    { url: `${base}/gis-modernization`, changeFrequency: "monthly", priority: .9, lastModified: "2026-12-05" },
+    { url: `${base}/insights`, changeFrequency: "weekly", priority: .7, lastModified: "2026-12-05" },
+    ...Object.values(itCareGuides).map(guide => ({ url: base + "/insights/" + guide.slug, changeFrequency: "monthly" as const, priority: .8, lastModified: guide.date })),
     { url: `${base}/insights/quote-to-job-handoff-checklist`, changeFrequency: "monthly", priority: .9, lastModified: "2026-11-29" },
     { url: `${base}/insights/offline-field-inspection-sync-checklist`, changeFrequency: "monthly", priority: .9, lastModified: "2026-11-22" },
     { url: `${base}/insights/ai-assistant-pilot-acceptance-tests`, changeFrequency: "monthly", priority: .9, lastModified: "2026-11-15" },

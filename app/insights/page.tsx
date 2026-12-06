@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { itCareGuides } from "./it-care-guides";
 import { PageHeroVisual } from "../../components/page-hero-visual";
 
-const description = "Practical AI automation, workflow, GIS and responsible-adoption guidance for Western Colorado small businesses, utilities and local organizations.";
+const description = "Practical guides on IT support, backup recovery, cybersecurity, AI and field workflows for Western Colorado small businesses and utilities.";
 
 export const metadata: Metadata = {
-  title: { absolute: "Practical AI Automation Insights | Randall Automation Works" },
+  title: { absolute: "IT Support, Recovery & AI Insights | Randall Automation Works" },
   description,
   alternates: { canonical: "/insights" },
   robots: { index: true, follow: true },
@@ -13,14 +14,14 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     siteName: "Randall Automation Works",
-    title: "Practical AI Automation Insights",
+    title: "IT Support, Recovery & AI Insights",
     description,
     url: "/insights",
     images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "Randall Automation Works" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Practical AI Automation Insights",
+    title: "IT Support, Recovery & AI Insights",
     description,
     images: ["/opengraph-image.png"],
   },
@@ -36,7 +37,7 @@ export default function InsightsPage() {
             <h1>Practical guidance before you choose a tool or vendor.</h1>
           </div>
           <div className="page-hero-side">
-            <p className="lead">Experience-grounded articles for organizations that want useful automation, clear security boundaries and decisions employees can understand.</p>
+            <p className="lead">Learn what to ask about ongoing IT care, backups, security, practical AI and the tools connecting field work to the office.</p>
             <PageHeroVisual slug="insights" />
           </div>
         </div>
@@ -44,9 +45,12 @@ export default function InsightsPage() {
 
       <section className="section insights-index">
         <div className="shell">
+          <section aria-labelledby="it-care-guides"><h2 id="it-care-guides">IT support and recovery</h2>
+            {Object.values(itCareGuides).map(guide => <Link className="article-card" key={guide.slug} href={"/insights/" + guide.slug}><div><h3>{guide.title}</h3><p>{guide.description}</p><span className="article-card-link">Read the guide</span></div></Link>)}
+          </section>
           <div className="section-heading split-heading">
             <div>
-              <p className="eyebrow">Latest guide</p>
+              <p className="eyebrow">AI, business software and field operations</p>
               <h2>Send dispatch the work the customer approved.</h2>
             </div>
             <p>Check the service address, accepted revision and job scope before connecting estimating and scheduling.</p>

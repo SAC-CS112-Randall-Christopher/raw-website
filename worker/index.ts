@@ -1,6 +1,7 @@
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
+import { handleContactInquiry } from "../lib/contact-inquiry";
 import { collectMarketingEvent } from "../lib/marketing-collector";
 import { canonicalRedirect } from "../lib/canonical-redirect";
 import { legacyProductRedirect } from "../lib/legacy-product-redirect";
@@ -45,6 +46,7 @@ const worker = {
     if (url.pathname === "/owner/analytics" || url.pathname === "/owner/analytics/") {
       return ownerAnalytics(request, env);
     }
+    if (url.pathname === "/api/contact") return handleContactInquiry(request);
     if (url.pathname === "/api/marketing-events") return collectMarketingEvent(request, env.MARKETING_METRICS);
 
     const studio = await studioGateway(request, env);

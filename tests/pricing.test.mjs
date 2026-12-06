@@ -1,16 +1,123 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import worker from "../dist/server/index.js";
+
+const origin = "https://randallautomationworks.com";
 const env = { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } };
 const ctx = { waitUntil() {}, passThroughOnException() {} };
-const render = async path => { const response = await worker.fetch(new Request("https://randallautomationworks.com" + path), env, ctx); assert.equal(response.status, 200, path); return response.text(); };
-test("published pricing is discoverable, explicit and connected to service-specific inquiries", async () => {
+async function render(path) {
+  const response = await worker.fetch(new Request(origin + path), env, ctx);
+  assert.equal(response.status, 200, path);
+  return response.text();
+}
+const offers = [
+  ["it-essentials", "IT Essentials", "it", "$199/month", 199, 1],
+  ["business-care", "Business Care", "it", "$499/month", 499, 1],
+  ["business-plus", "Business Plus", "it", "$899/month", 899, 1],
+  ["critical-workstation-recovery", "Critical Workstation Recovery", "cloud", "$129/computer/month", 129, 1],
+  ["microsoft-365-identity-recovery", "Microsoft 365 Identity & Recovery", "cybersecurity", "$39/user/month", 39, 5],
+  ["website-care", "Website Care", "website", "$149/website/month", 149, 1],
+  ["business-app-care", "Business App Care", "software", "From $299/application/month", 299, 1],
+  ["office-network-care", "Office Network Care", "cybersecurity", "From $149/site/month", 149, 1],
+  ["standalone-managed-file-backup", "Standalone Managed File Backup", "cloud", "$39/computer/month", 39, 2],
+];
+const requiredFields = { name: "Test only", email: "test@example.invalid", message: "Controlled verification", location: "Western Colorado", consent: "on" };
+function submit(fields, { host = origin, requestOrigin = host } = {}) {
+  return worker.fetch(new Request(host + "/api/contact", {
+    method: "POST", headers: { Origin: requestOrigin, "Content-Type": "application/json" },
+    body: JSON.stringify({ ...requiredFields, ...fields }),
+  }), env, ctx);
+}
+
+test("published pricing agrees with the offer graph and preserves one-time and workload pricing", async () => {
   const html = await render("/pricing");
   assert.ok(html.includes('rel="canonical" href="https://randallautomationworks.com/pricing"'));
   assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1);
-  for (const rate of ["$95 / hour", "$115 / hour", "$125 / hour", "$150 / hour", "$49", "$99/month", "$299/month", "$499/month", "$25 / device / month", "$149 / server / month", "$179 / month", "$249 / month", "$349", "$599"]) assert.ok(html.includes(rate), rate);
-  for (const copy of ["Planned launch packages", "before a subscription begins", "No subscription starts from visiting this page", "$49 minimum monthly backup account charge", "not unlimited or round-the-clock emergency support"]) assert.ok(html.includes(copy), copy);
-  for (const key of ["it","ai","cloud","software"]) assert.ok(html.includes('href="/contact?service=' + key + '"'), key);
-  assert.ok((await render("/sitemap.xml")).includes("https://randallautomationworks.com/pricing</loc>"));
-  for (const path of ["/","/services","/it-services","/ai-services","/cloud-backups","/business-software"]) assert.ok((await render(path)).includes('href="/pricing"'), path);
+  const catalog = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)]
+    .map(match => JSON.parse(match[1])).find(item => item["@type"] === "OfferCatalog");
+  assert.equal(catalog.itemListElement.length, offers.length);
+  for (const [id, label,, display, amount, minimum] of offers) {
+    const offer = catalog.itemListElement.find(item => item.url.endsWith("#" + id));
+    const price = offer.priceSpecification;
+    assert.equal(offer.name, label);
+    assert.equal(price[display.startsWith("From ") ? "minPrice" : "price"], amount);
+    assert.equal(price.priceCurrency, "USD");
+    assert.equal(price.eligibleQuantity?.minValue ?? 1, minimum);
+    assert.ok(html.includes(display), display);
+  }
+
+  for (const rate of ["$95 / hour","$115 / hour","$125 / hour","$150 / hour","$49","From $89","From $149","From $199","From $129","From $125","From $79","From $99","From $119","From $159","From $249","From $349","From $599","$149 / server / month","$179 / month","$249 / month","$195/month minimum","$78/month minimum","$823/month","$648/month","$1,198/month"]) {
+    assert.ok(html.includes(rate), rate);
+  }
+  for (const old of [/Planned launch/i,/Indicative launch/i,/from \$99\/month/i,/\$25 \/ device \/ month/,/\$49 \/ device \/ month/,/\$6–\$10/,/basic managed business website/i]) assert.doesNotMatch(html, old);
+  for (const route of ["/","/services","/it-services","/cloud-backups","/cybersecurity","/business-software","/website-design"]) {
+    assert.match(await render(route), /href="\/pricing(?:#|")/, route);
+  }
+});
+
+test("every rendered package CTA carries canonical selection through the Worker transport", async t => {
+  const html = await render("/pricing");
+  const captured = [];
+  t.mock.method(globalThis, "fetch", async (url, init) => {
+    assert.equal(url, "https://formspree.io/f/mpqvpoza");
+    assert.equal(init.headers.Referer, origin + "/contact");
+    captured.push(JSON.parse(init.body));
+    return captured.length === 1 ? Response.json({ next: "https://example.invalid/thank-you" }) : Response.json({ ok: true });
+  });
+  for (const [id, label, service, price, , minimum] of offers) {
+    const href = [...html.matchAll(/href="(\/contact\?[^"]+)"/g)]
+      .map(m => m[1].replaceAll("&amp;", "&"))
+      .find(link => new URL(link, origin).searchParams.get("offer") === id);
+    assert.ok(href, id);
+    const query = Object.fromEntries(new URL(href, origin).searchParams);
+    const result = await submit({ ...query, quantity: String(minimum), price: "$0", _next: "https://example.invalid" });
+    assert.deepEqual(await result.json(), { ok: true });
+    const payload = captured.at(-1);
+    assert.equal(payload.package, label);
+    assert.equal(payload.package_id, id);
+    assert.equal(payload.service_id, service);
+    assert.equal(payload.engagement_id, "ongoing");
+    assert.equal(payload.published_price_basis, price);
+    assert.equal(payload.requested_quantity, minimum);
+    assert.equal(Object.hasOwn(payload, "price"), false);
+    assert.equal(Object.hasOwn(payload, "_next"), false);
+    if (minimum > 1) assert.match(payload.package_minimum, new RegExp(`^${minimum} `));
+  }
+  assert.equal(captured.length, offers.length);
+});
+
+test("Worker rejects unsafe requests, keeps general inquiries usable and reports provider failures", async t => {
+  const captured = [];
+  let providerStatus = 200;
+  t.mock.method(globalThis, "fetch", async (_url, init) => {
+    captured.push(JSON.parse(init.body));
+    return Response.json(providerStatus === 201 ? { ok: false, next: "https://example.invalid" } : { ok: providerStatus === 200 }, { status: providerStatus });
+  });
+  assert.equal((await submit({}, { requestOrigin: "https://other.invalid" })).status, 403);
+  assert.equal((await submit({ message: "" })).status, 400);
+  assert.equal((await submit({ message: "a".repeat(20_000) })).status, 400);
+  assert.equal((await submit({ offer: "microsoft-365-identity-recovery", quantity: "4" })).status, 400);
+  assert.equal((await submit({ offer: "standalone-managed-file-backup", quantity: "1" })).status, 400);
+  const discarded = await submit({ _gotcha: "bot" });
+  assert.equal(discarded.status, 204);
+  assert.equal(await discarded.text(), "");
+  assert.equal((await submit({}, { host: "https://example.workers.dev" })).status, 503);
+  assert.equal(captured.length, 0);
+  assert.equal((await submit({ offer: "obsolete", service: "it", engagement: "ongoing" })).status, 200);
+  assert.equal(captured.at(-1).service, "General inquiry");
+  assert.equal(captured.at(-1).package, undefined);
+  for (const id of ["website-care", "business-app-care", "office-network-care", "it-essentials"]) {
+    assert.equal((await submit({ offer: id, quantity: "12" })).status, 200);
+    assert.equal(captured.at(-1).requested_quantity, 12);
+    assert.match(captured.at(-1).scope_note, /separate scope quote/);
+  }
+  providerStatus = 429;
+  assert.equal((await submit({ service: "it", engagement: "one-time" })).status, 429);
+  assert.equal(captured.at(-1).engagement, "One-time help");
+  providerStatus = 201;
+  assert.equal((await submit({ service: "it", engagement: "one-time" })).status, 502);
+  providerStatus = 500;
+  assert.equal((await submit({ service: "it", engagement: "one-time" })).status, 502);
+  providerStatus = 200;
+  assert.equal((await submit({ service: "it", engagement: "one-time" })).status, 200);
 });

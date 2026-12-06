@@ -64,7 +64,7 @@ test("pilot acceptance guide keeps synthetic results bounded and has discovery l
   assert.ok(html.includes('href="https://airc.nist.gov/airmf-resources/playbook/measure/"'));
   assert.ok(html.includes('href="https://developers.openai.com/api/docs/guides/evaluation-best-practices"'));
   for (const path of ["/services", "/contact", "https://connectedfrontiers.com/platform/", "/insights/ai-integration-readiness-checklist", "/insights/ai-assistant-action-approval"]) assert.ok(html.includes(`href="${path}"`));
-  for (const path of ["/services", "/insights"]) assert.ok((await render(path)).includes(`href="${route}"`));
+  for (const path of ["/ai-services", "/insights"]) assert.ok((await render(path)).includes(`href="${route}"`));
 });
 
 test("offline inspection guide has verified entry points and bounded synthetic results", async () => {
@@ -143,7 +143,7 @@ test("website design shows the public portfolio and routes visitors to a website
     assert.ok(html.includes(`href="${site}"`), site);
   }
   assert.ok((await render("/sitemap.xml")).includes(`https://randallautomationworks.com${path}</loc>`));
-  assert.ok((await render("/contact?service=website")).includes('<option value="Website Design">Website Design</option>'));
+  assert.ok((await render("/contact?service=website")).includes('<option value="website">Website Design</option>'));
   for (const incoming of ["/", "/services"]) {
     const main = (await render(incoming)).match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0];
     assert.ok(main?.includes(`href="${path}"`), incoming);
@@ -169,7 +169,7 @@ test("Website Design and Cybersecurity are featured services with a focused cybe
   assert.match(html, /Discuss your security setup/);
   assert.match(html, /href="\/contact\?service=cybersecurity"/);
   assert.match(html, /rel="canonical" href="https:\/\/randallautomationworks\.com\/cybersecurity"/);
-  assert.match(await render("/contact?service=cybersecurity"), /<option value="Cybersecurity">Cybersecurity<\/option>/);
+  assert.match(await render("/contact?service=cybersecurity"), /<option value="cybersecurity">Cybersecurity<\/option>/);
   assert.match(await render("/sitemap.xml"), /<loc>https:\/\/randallautomationworks\.com\/cybersecurity<\/loc>/);
 });
 
