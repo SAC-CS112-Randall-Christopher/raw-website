@@ -60,6 +60,7 @@ test("every rendered package CTA carries canonical selection through the Worker 
   const captured = [];
   t.mock.method(globalThis, "fetch", async (url, init) => {
     assert.equal(url, "https://formspree.io/f/mpqvpoza");
+    assert.equal(init.redirect, "manual");
     assert.equal(init.headers.Referer, origin + "/contact");
     captured.push(JSON.parse(init.body));
     return captured.length === 1 ? Response.json({ next: "https://example.invalid/thank-you" }) : Response.json({ ok: true });
@@ -91,6 +92,7 @@ test("Worker rejects unsafe requests, keeps general inquiries usable and reports
   let providerStatus = 200;
   t.mock.method(globalThis, "fetch", async (_url, init) => {
     captured.push(JSON.parse(init.body));
+    if (providerStatus === 307) return Response.redirect("https://example.invalid/other-inbox", 307);
     return Response.json(providerStatus === 201 ? { ok: false, next: "https://example.invalid" } : { ok: providerStatus === 200 }, { status: providerStatus });
   });
   assert.equal((await submit({}, { requestOrigin: "https://other.invalid" })).status, 403);
@@ -116,6 +118,8 @@ test("Worker rejects unsafe requests, keeps general inquiries usable and reports
   assert.equal(captured.at(-1).engagement, "One-time help");
   providerStatus = 201;
   assert.equal((await submit({ service: "it", engagement: "one-time" })).status, 502);
+  providerStatus = 307;
+  assert.equal((await submit({ offer: "business-care", location: "Fruita" })).status, 502);
   providerStatus = 500;
   assert.equal((await submit({ service: "it", engagement: "one-time" })).status, 502);
   providerStatus = 200;
