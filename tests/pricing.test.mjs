@@ -126,6 +126,29 @@ test("Worker rejects unsafe requests, keeps general inquiries usable and reports
   assert.equal((await submit({ service: "it", engagement: "one-time" })).status, 200);
 });
 
+test("specialist project actions lead to a supported service and engagement", async t => {
+  let lead;
+  t.mock.method(globalThis, "fetch", async (_url, init) => {
+    lead = JSON.parse(init.body);
+    return Response.json({ ok: true });
+  });
+  for (const [route, service] of [
+    ["/gis-modernization", "GIS or field operations"],
+    ["/local-ai-deployments", "AI Setup & Training"],
+    ["/hosted-ai-deployments", "AI Setup & Training"],
+    ["/responsible-ai-and-security", "AI Setup & Training"],
+  ]) {
+    const html = await render(route);
+    const closing = html.match(/<section class="cta-section[^"]*">([\s\S]*?)<\/section>/)?.[1];
+    const href = closing?.match(/href="(\/contact[^"]*)"/)?.[1];
+    assert.ok(href, route);
+    const query = new URL(href.replaceAll("&amp;", "&"), origin).searchParams;
+    assert.equal((await submit(Object.fromEntries(query))).status, 200);
+    assert.equal(lead.service, service, route);
+    assert.equal(lead.engagement, "Defined project", route);
+  }
+});
+
 test("linked package pages preserve the offer and the editable custom quote through delivery", async t => {
   const index = await render("/pricing");
   const sitemap = await render("/sitemap.xml");

@@ -124,7 +124,7 @@ export const specializedOffers: readonly Offer[] = [
     approachTitle: "Recover the application and its records together",
     approach: "A running server alone tells you little about the records inside an application. RAW uses application-aware exports, then tests the application and its data together in an isolated environment.",
     included: [
-      "Agreed hosting capacity and availability and capacity checks.",
+      "Agreed hosting resources, with availability and capacity monitoring.",
       "Daily application-aware exports, 100 GB retained off-site backup storage and a 30-day history policy.",
       "Weekly review of issues, monthly maintenance and reporting, and a quarterly isolated application and data restore with recovery documentation.",
     ],
@@ -194,7 +194,14 @@ export const recoveryScope = "The backup schedule says how often we run a job. R
 export const securityScope = "Managed endpoint threat protection and scheduled security updates on covered Windows computers.";
 export const monitoringScope = "Huntress analysts monitor enrolled endpoints for threats around the clock. RAW reviews alerts, coordinates follow-up and helps your team during the support hours in your agreement.";
 export const rolloverScope = "Bank 50% of each month’s unused included remote support time. Banked time never expires and has no balance cap.";
-export const rolloverDetail = "We use your current monthly allowance first, then any banked time. Each month’s unused allowance earns credit once. If you use 20 minutes of a one-hour allowance, 20 minutes go into your bank. Your monthly summary shows time earned, used and remaining.";
+export function rolloverDetail(supportHours: number) {
+  const unusedMinutes = supportHours * 60 - 20;
+  const allowance = supportHours === 2 ? "two-hour" : `${supportHours}-hour`;
+  const example = supportHours === 1
+    ? "If you use 20 minutes of a one-hour allowance, 20 minutes go into your bank."
+    : `If you use 20 minutes of your ${allowance} monthly allowance, ${unusedMinutes} minutes remain unused and ${unusedMinutes / 2} minutes go into your support bank.`;
+  return `We use your current monthly allowance first, then any banked time. Each month’s unused allowance earns credit once. ${example} Your monthly summary shows time earned, used and remaining.`;
+}
 export const supportScope = `Scheduled maintenance, reporting and the listed recovery tests are included separately from requested remote support. ${rolloverScope} Incident response and recovery outside routine care use applicable support hours or an agreed additional charge.`;
 export const recurringScope = "We collect automated alerts, review actionable backup and outage alerts on agreed support days, and review device, update and backup exceptions each week. Care and Plus also review recurring failures and growing storage use. Plus checks critical-machine readiness. Your written agreement sets support days and response expectations.";
 export const widerScope = "Servers, NAS, mixed operating systems, database-specific protection, migrations, major remediation, equipment and larger environments are quoted for the workload. Workstation backups do not cover an entire Microsoft 365 or Google Workspace tenant.";
@@ -202,7 +209,7 @@ export const widerScope = "Servers, NAS, mixed operating systems, database-speci
 
 export const careFaqs = [
   { question: "What does ongoing IT care cover?", answer: `All core plans include monitoring, scheduled updates, managed endpoint threat protection and daily backup. ${recurringScope}` },
-  { question: "Does unused support time roll over?", answer: `Business Care and Business Plus include remote support. ${rolloverScope} ${rolloverDetail} IT Essentials bills requested help separately.` },
+  { question: "Does unused support time roll over?", answer: `Business Care and Business Plus include remote support. ${rolloverScope} ${rolloverDetail(1)} IT Essentials bills requested help separately.` },
   { question: "Can I customize a package?", answer: "Yes. Start with a core plan or a specialized service and tell Chris which computers, accounts, sites or applications need care. You receive a written scope and price before onboarding." },
   { question: "How do backup capacity and recovery history work?", answer: backupScope },
   { question: "How quickly can you restore a file or computer?", answer: recoveryScope },

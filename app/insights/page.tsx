@@ -153,9 +153,8 @@ export default function InsightsPage() {
           </Link>
 
           <aside className="editorial-promise">
-            <p className="eyebrow">The publishing standard</p>
-            <h2>Useful enough to support a real decision.</h2>
-            <p>Randall Automation Works publishes focused guidance grounded in operational questions—not thin city pages, manufactured statistics or filler written only to attract search traffic.</p>
+            <h2>Put a guide to work</h2>
+            <p>Use the checklists to compare IT support plans, test a backup restore or decide where software and AI can help your team.</p>
           </aside>
         </div>
       </section>
@@ -163,9 +162,8 @@ export default function InsightsPage() {
       <section className="cta-section">
         <div className="shell cta-inner">
           <div>
-            <p className="eyebrow eyebrow-light">Have a workflow in mind?</p>
-            <h2>Bring the process that keeps causing friction.</h2>
-            <p>An initial conversation can help determine whether it is ready for assessment—or whether a simpler improvement should come first.</p>
+            <h2>Talk through a question from your business</h2>
+            <p>Bring an IT problem, a backup or recovery question, a software need or a workflow you’d like to improve.</p>
           </div>
           <Link className="button button-sand" href="/contact">Start a conversation</Link>
         </div>

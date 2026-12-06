@@ -67,7 +67,7 @@ export default async function PackagePage({ params }: Props) {
           <h3>Who watches for threats?</h3><p>{monitoringScope} We use Level to track workstation health and schedule approved updates. Identity monitoring for Microsoft 365 and office firewall management have their own scopes.</p>
           <h3>Where are backups kept?</h3><p>RAW uses Veeam for workstation backups and Backblaze B2 for off-site retained copies. {backupScope}</p>
           <h3>What happens between reports?</h3><p>{recurringScope}</p>
-          {plan.supportHours > 0 && <><h3>How does support time carry over?</h3><p>{supportScope} {rolloverDetail}</p></>}
+          {plan.supportHours > 0 && <><h3>How does support time carry over?</h3><p>{supportScope} {rolloverDetail(plan.supportHours)}</p></>}
         </>}
         {!plan && <><h3>When does Chris follow up?</h3><p>Chris reviews actionable outage or backup alerts on agreed support days. Routine care and the listed tests are included. Requested incident recovery uses applicable support time or a separately agreed charge.</p></>}
         {offer.id === "critical-workstation-recovery" && <p>{recoveryScope}</p>}
