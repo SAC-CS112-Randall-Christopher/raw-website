@@ -37,7 +37,7 @@ function table(
 }
 
 const actionColumns = [["actions", "Actions"], ["inquiries", "Inquiries"]] as const;
-function siteSummary(name: string, id: string, data: OwnerAnalyticsSite | null) {
+function siteCard(name: string, id: string, data: OwnerAnalyticsSite | null) {
   const totals = data?.totals;
   return `<section class="site" aria-labelledby="${id}-summary">
     <h2 id="${id}-summary">${escape(name)}</h2>
@@ -46,16 +46,15 @@ function siteSummary(name: string, id: string, data: OwnerAnalyticsSite | null) 
       <div><dt>Contact actions</dt><dd>${formatter.format(totals.actions)}</dd></div>
       <div><dt>Form inquiries</dt><dd>${formatter.format(totals.inquiries)}</dd></div>
     </dl>` : '<p class="message">This site’s report is temporarily unavailable. Refresh to try again.</p>'}
-    ${data?.sources.length ? `<a class="details" href="#${id}">See sources and inquiries</a>` : ""}
+    ${data?.sources.length ? siteReport(data, id === "connected-frontiers") : ""}
     ${data && !data.sources.length ? '<p class="message">No measured activity in this period.</p>' : ""}
   </section>`;
 }
 
-function sitePanel(name: string, id: string, data: OwnerAnalyticsSite | null) {
-  if (!data?.sources.length) return "";
+function siteReport(data: OwnerAnalyticsSite, connectedFrontiers: boolean) {
   const { sources, landings, topics, recordings: clips } = data;
-  const connectedFrontiers = id === "connected-frontiers";
-  return `<section class="site" aria-labelledby="${id}"><h2 id="${id}">${escape(name)}</h2>
+  return `<details class="report">
+      <summary>See sources and inquiries</summary>
       <h3>Traffic sources</h3>
       ${table(sources, "Source", [["views", "Views"], ...actionColumns], key => Object.hasOwn(channels, key) ? channels[key] : key)}
       <h3>Landing pages before contact</h3>
@@ -66,7 +65,7 @@ function sitePanel(name: string, id: string, data: OwnerAnalyticsSite | null) {
       ${clips.length ? table(clips, "Recording", [["starts", "Starts"], ["finishes", "Finishes"], ...actionColumns],
         key => Object.hasOwn(recordings, key) ? recordings[key] : key)
         : '<p class="message">No recording activity in this period.</p>'}` : ""}
-  </section>`;
+  </details>`;
 }
 
 const styles = `
@@ -80,16 +79,15 @@ h1{font-size:clamp(1.65rem,4vw,2.5rem);line-height:1.12;letter-spacing:-.035em}
 h2{font-size:1.3rem;line-height:1.2}
 h3{font-size:1rem;margin-top:1.45rem}
 a{color:var(--accent)}
-a:focus-visible{outline:3px solid #a95715;outline-offset:3px}
+a:focus-visible,summary:focus-visible{outline:3px solid #a95715;outline-offset:3px}
 .signout{display:inline-block;white-space:nowrap;padding:.75rem 0}
 .filters{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:1.15rem 0}
 .filters a{border:1px solid #81958c;border-radius:7px;display:flex;align-items:center;min-height:44px;padding:.45rem .9rem;font-weight:650;text-decoration:none;background:white}
 .filters a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
 .dates,.notes,.message{color:var(--muted);font-size:.9rem}
 .sites{display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:start}
-.sites+ .sites:not(:empty){margin-top:1rem}
-.details{display:inline-flex;align-items:center;min-height:44px;margin-top:.1rem;font-size:.9rem}
-section:target,h2:target{scroll-margin-top:1rem}
+.report{margin-top:.25rem}
+.report summary{min-height:44px;padding:.65rem 0;cursor:pointer;color:var(--accent);font-size:.9rem;font-weight:650}
 .site{min-width:0;background:white;border:1px solid var(--border);border-radius:14px;padding:clamp(.8rem,2vw,1.4rem)}
 .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin-top:1rem;padding:.7rem .45rem;background:#edf5f1;border-radius:8px}
 .metrics div{padding:0 .25rem;display:flex;flex-direction:column-reverse;justify-content:flex-end}
@@ -118,8 +116,7 @@ export function ownerAnalyticsPage(
     <nav class="filters" aria-label="Reporting period">${range(7)}${range(28)}
       <p class="dates"><time datetime="${period.start}">${period.start}</time> to <time datetime="${period.end}">${period.end}</time> · UTC</p>
     </nav>
-    <div class="sites">${siteSummary("Randall Automation Works", "raw", raw)}${siteSummary("Connected Frontiers", "connected-frontiers", cf)}</div>
-    <div class="sites">${sitePanel("Randall Automation Works", "raw", raw)}${sitePanel("Connected Frontiers", "connected-frontiers", cf)}</div>
+    <div class="sites">${siteCard("Randall Automation Works", "raw", raw)}${siteCard("Connected Frontiers", "connected-frontiers", cf)}</div>
     <p class="notes">Contact actions count clicks to reach out or schedule. Form inquiries count provider acknowledgments. A person can take several actions. Services, topics, and recordings reflect the most recent tracked item in the same browsing session. Direct / unknown includes visits without an identifiable source. Test activity is excluded.</p>
     </main></body></html>`;
 }
