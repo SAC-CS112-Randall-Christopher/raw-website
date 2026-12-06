@@ -19,7 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "ai-services": "2026-12-05",
     "cloud-backups": "2026-12-05",
     "business-software": "2026-12-05",
-    "website-design": "2026-12-05",
+    "website-design": "2026-12-06",
     "small-businesses": "2026-12-05",
     about: "2026-12-05",
     contact: "2026-12-06",

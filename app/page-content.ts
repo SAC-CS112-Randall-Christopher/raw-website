@@ -14,7 +14,7 @@ export const pages: PageContent[] = [
     eyebrow: "Small-business website design · Montrose, Colorado",
     title: "I built the website you’re on right now.",
     lead: "When someone looks you up on their phone, make it easy for them to choose you. Show them your work, answer their first questions, and give them a clear way to call, book, or request a quote.",
-    metaDescription: "Website design and redesign for small businesses in Montrose and Western Colorado. See real websites built by Chris Randall and request a project quote.",
+    metaDescription: "Small-business website design in Montrose and Western Colorado with WCAG 2.2 Level AA as the accessibility standard. See Chris Randall’s work and request a quote.",
     aside: "Have a site already? Send me the link and tell me what you’d like it to do better. Starting from scratch? Tell me what you do and how customers usually get in touch.",
     sections: [
       {
@@ -24,6 +24,16 @@ export const pages: PageContent[] = [
           { title: "A clear path from search to inquiry", text: "Set up useful service pages, page titles and a sitemap. Connect your quote form or existing booking tool and check that it works before launch." },
           { title: "A launch you can plan around", text: "We agree on the pages, who supplies the copy and photos, and what revisions are included. If you have an existing site, we plan redirects for the pages that move." },
           { title: "Hosting and care if you need it", text: "Keep your domain in your business’s name. RAW can quote hosting and agreed maintenance separately from the design work.", href: "/pricing", linkLabel: "See hosting pricing" },
+        ],
+      },
+      {
+        id: "accessibility",
+        heading: "Accessible website design",
+        intro: "I use the Web Content Accessibility Guidelines (WCAG) 2.2 Level AA as the design and testing standard for new sites and redesigns. This work supports applicable accessibility requirements under the Americans with Disabilities Act (ADA).",
+        bullets: [
+          "Check that customers can open menus and reach links and form fields using only a keyboard.",
+          "Check that text stays readable on phones, including where it appears over a photo.",
+          "Give form fields clear labels and explain how to correct an error when someone requests a quote.",
         ],
       },
       {
