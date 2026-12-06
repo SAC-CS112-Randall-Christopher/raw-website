@@ -5,7 +5,7 @@ import { CoreCoverageDetails, packageStructuredOffer } from "../../../components
 import { publicSearchRobots, serializeStructuredData, siteUrl } from "../../../lib/discovery";
 import {
   backupScope, corePlans, dollars, monitoringScope, monthlyMinimum, monthlyPrice, offerById,
-  offerContactHref, offers, packageHref, recoveryScope, recurringScope, rolloverDetail, supportScope,
+  offerContactHref, offers, packageHref, recoveryScope, recurringScope, rolloverDetail, storageLabel, supportScope,
 } from "../../../lib/service-catalog";
 
 type Props = { params: Promise<{ offer: string }> };
@@ -42,7 +42,7 @@ export default async function PackagePage({ params }: Props) {
         <h1>{offer.name}</h1><p className="raw-hero-intro">{offer.summary}</p></div>
       <div className="care-quote"><p className="care-rate">{monthlyPrice(offer)}</p>
         {minimum && <p>{minimum}</p>}
-        {plan && <p>Up to {plan.computers} Windows workstations<br />Onboarding from {dollars(plan.onboarding)}</p>}
+        {plan && <><p>Threat protection for up to {plan.computers} Windows workstations<br />{storageLabel(plan.storageGB)} of off-site backup · {plan.historyDays}-day history</p><p>Onboarding from {dollars(plan.onboarding)}</p></>}
         {offer.id === "critical-workstation-recovery" && <p>Add to a core plan for each selected PC.</p>}
         <Link className="button button-primary" href={offerContactHref(offer)}>Ask about {offer.name}</Link>
         <Link className="raw-hero-link" href={offerContactHref(offer, true)}>Customize this package</Link>
