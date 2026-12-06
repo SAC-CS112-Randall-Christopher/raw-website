@@ -6,9 +6,9 @@ import { canonicalRedirect } from "../lib/canonical-redirect";
 import { legacyProductRedirect } from "../lib/legacy-product-redirect";
 import { studioGateway } from "../lib/dmph-gateway.mjs";
 import { publicDemoVideo } from "../lib/public-demo-video.mjs";
+import { ownerAnalytics, type OwnerAnalyticsEnv } from "../lib/owner-analytics";
 
-interface Env {
-  MARKETING_METRICS?: D1Database;
+interface Env extends OwnerAnalyticsEnv {
   DMPH_STUDIO_ORIGIN?: string;
   DMPH_GATEWAY_TOKEN?: string;
   ASSETS: Fetcher;
@@ -42,6 +42,9 @@ const worker = {
     if (legacy) return legacy;
 
     const url = new URL(request.url);
+    if (url.pathname === "/owner/analytics" || url.pathname === "/owner/analytics/") {
+      return ownerAnalytics(request, env);
+    }
     if (url.pathname === "/api/marketing-events") return collectMarketingEvent(request, env.MARKETING_METRICS);
 
     const studio = await studioGateway(request, env);

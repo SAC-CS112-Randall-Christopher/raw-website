@@ -4,6 +4,12 @@ The public site records aggregate page views, contact-page, phone and email clic
 
 The current site sends visitors to Connected Frontiers for its publicly published product recordings and walkthroughs. The RAW report counts that outbound click. Connected Frontiers reports activity on its own site.
 
+## Owner dashboard
+
+Bookmark `https://randallautomationworks.com/owner/analytics`. Cloudflare Access signs in the approved owner. The page reads both sites’ production aggregates for the last 7 or 28 UTC days, including the current day. Form inquiry counts are provider acknowledgments. Contact actions include clicks to get in touch or schedule. Landing pages show where a measured session began. The latest measured service, topic, or recording supplies additional context when available.
+
+The Worker validates the Cloudflare Access application token for the canonical RAW hostname, using the configured Access issuer, application audience, and exact owner email. The separately managed Access application policy restricts sign-in to the approved owner. Its scope is the dashboard path. The page is uncached and uses the existing RAW D1 binding plus `CONNECTED_FRONTIERS_METRICS` for read-only queries. The `ANALYTICS_ACCESS_ISSUER`, `ANALYTICS_ACCESS_AUDIENCE` and `ANALYTICS_OWNER_EMAIL` settings in Wrangler must match the Access app and policy. A missing binding degrades the corresponding report to an unavailable message.
+
 ## Read results
 
 In the [Cloudflare D1 dashboard](https://dash.cloudflare.com/?to=/:account/workers/d1), open **raw-marketing-metrics → Console**, or query the same database through the connected Cloudflare API. Database ID: `42a6aa4e-c5a0-4b2f-ad94-710fe145393d`.
