@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { TerrainPreload } from "../../../components/terrain-preload";
 import { CoreCoverageDetails, packageStructuredOffer } from "../../../components/service-packages";
 import { publicSearchRobots, serializeStructuredData, siteUrl } from "../../../lib/discovery";
 import {
@@ -17,8 +18,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const offer = offerById((await params).offer);
   if (!offer) return {};
-  const title = `${offer.name} in Western Colorado | RAW`;
-  const description = `${monthlyPrice(offer)}. ${offer.summary}`;
+  const plan = corePlans.find(item => item.id === offer.id);
+  const title = `${offer.name}${plan ? " Managed IT Plan" : ""} in Western Colorado | RAW`;
+  const minimum = monthlyMinimum(offer);
+  const description = plan
+    ? `${monthlyPrice(offer)} for up to ${plan.computers} Windows workstations. Includes managed threat protection and ${storageLabel(plan.storageGB)} of pooled off-site backup storage with a ${plan.historyDays}-day recovery-history policy.`
+    : `${monthlyPrice(offer)}${minimum ? `, ${minimum}` : ""}. ${offer.summary}`;
   const url = packageHref(offer);
   return {
     title: { absolute: title }, description, alternates: { canonical: url }, robots: publicSearchRobots,
@@ -34,6 +39,7 @@ export default async function PackagePage({ params }: Props) {
   const comparison = plan ? "/pricing#monthly-it-care" : "/pricing#specialized-care";
   const minimum = monthlyMinimum(offer);
   return <main id="main-content">
+    <TerrainPreload />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeStructuredData({
       "@context": "https://schema.org", ...packageStructuredOffer(offer, siteUrl, siteUrl + "/#business"),
     }) }} />
