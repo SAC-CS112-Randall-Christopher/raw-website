@@ -52,7 +52,7 @@ const services = [
   {
     id: "security", title: "Cybersecurity", href: "/cybersecurity", link: "Explore cybersecurity services",
     text: "Protect the accounts, computers and files your team depends on.",
-    examples: ["Stronger sign-ins and account access", "Computer updates and remote access reviews", "Backup and recovery planning"],
+    examples: ["Stronger sign-ins and account access", "Computer updates and remote access reviews", "Managed threat detection and response"],
   },
 ];
 
