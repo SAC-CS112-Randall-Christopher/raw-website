@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 
-const publishedRouteCount = 38;
+const publishedRouteCount = 39;
 const productionTitle = /<title>Small Business IT Support in Montrose, CO \| Randall Automation Works<\/title>/i;
 const developmentPreviewMeta = /<meta(?=[^>]*\bname=["']codex-preview["'])[^>]*>/i;
 const productionCanonical = /<link(?=[^>]*\brel=["']canonical["'])(?=[^>]*\bhref=["']https:\/\/randallautomationworks\.com\/?["'])[^>]*>/i;
@@ -353,9 +353,26 @@ test("preserves unique indexable metadata for every sitemap route", async () => 
     assert.doesNotMatch(metaContent(html, "robots") ?? "", /noindex/, path);
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1, path);
   }
-  for (const [path, date] of [["pricing", "2026-12-05"], ["workflow-automation-examples", "2026-12-05"], ["insights", "2026-12-05"], ["small-businesses", "2026-12-05"], ["insights/quote-to-job-handoff-checklist", "2026-11-29"], ["gis-and-field-operations", "2026-12-05"], ["insights/offline-field-inspection-sync-checklist", "2026-11-22"], ["services", "2026-12-05"], ["cybersecurity", "2026-12-05"], ["it-services", "2026-12-05"], ["ai-services", "2026-12-05"], ["cloud-backups", "2026-12-05"], ["business-software", "2026-12-05"], ["insights/ai-assistant-pilot-acceptance-tests", "2026-11-15"], ["insights/ai-assistant-action-approval", "2026-12-01"], ["insights/ai-integration-readiness-checklist", "2026-10-18"], ["local-ai-deployments", "2026-12-05"], ["insights/local-vs-hosted-ai-assistants", "2026-10-11"], ["insights/prepare-sops-for-ai-assistant", "2026-10-04"], ["privacy", "2026-12-05"], ["terms", "2026-09-30"]]) {
+  for (const [path, date] of [["pricing", "2026-12-05"], ["workflow-automation-examples", "2026-12-05"], ["insights", "2026-12-06"], ["insights/business-email-domain-handoff-checklist", "2026-12-06"], ["small-businesses", "2026-12-05"], ["insights/quote-to-job-handoff-checklist", "2026-11-29"], ["gis-and-field-operations", "2026-12-05"], ["insights/offline-field-inspection-sync-checklist", "2026-11-22"], ["services", "2026-12-05"], ["cybersecurity", "2026-12-05"], ["it-services", "2026-12-05"], ["ai-services", "2026-12-05"], ["cloud-backups", "2026-12-05"], ["business-software", "2026-12-05"], ["insights/ai-assistant-pilot-acceptance-tests", "2026-11-15"], ["insights/ai-assistant-action-approval", "2026-12-01"], ["insights/ai-integration-readiness-checklist", "2026-10-18"], ["local-ai-deployments", "2026-12-05"], ["insights/local-vs-hosted-ai-assistants", "2026-10-11"], ["insights/prepare-sops-for-ai-assistant", "2026-10-04"], ["privacy", "2026-12-05"], ["terms", "2026-09-30"]]) {
     assert.match(sitemap, new RegExp(`<loc>https://randallautomationworks\\.com/${path}</loc>\\s*<lastmod>${date}</lastmod>`), path);
   }
+});
+
+test("email and domain handoff guide uses current sources and can be reached from Insights", async () => {
+  const path = "/insights/business-email-domain-handoff-checklist";
+  const html = await renderReviewPage(path);
+  assert.match(html, /Business Email and Domain Handoff Checklist/);
+  assert.match(html, /Example, not a client result/);
+  assert.equal(canonicalUrl(html), "https://randallautomationworks.com" + path);
+  const schema = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(match => JSON.parse(match[1]));
+  const article = schema.find(item => item["@type"] === "Article");
+  assert.ok(article);
+  assert.equal(article.datePublished, "2026-12-06");
+  assert.equal(article.mainEntityOfPage, "https://randallautomationworks.com" + path);
+  for (const href of ["/it-services", "/contact?service=it", "/insights/small-business-it-support-plans", "https://www.icann.org/resources/pages/name-holder-faqs-2017-10-10-en", "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access"]) {
+    assert.ok(html.includes('href="' + href + '"'), href);
+  }
+  assert.ok((await renderReviewPage("/insights")).includes('href="' + path + '"'));
 });
 
 test("describes the Montrose organization and distinguishes product proof from opportunities", async () => {
