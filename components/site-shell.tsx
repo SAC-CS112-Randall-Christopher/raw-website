@@ -5,7 +5,7 @@ import { GoogleAnalyticsPreference } from "./google-analytics-preference";
 import { companyProfiles, publicServices } from "../lib/discovery";
 
 const contactEmail = "chris@randallautomationworks.com";
-const contactEmailLink = `mailto:${contactEmail}`;
+export const contactEmailLink = `mailto:${contactEmail}`;
 const contactPhone = "(970) 787-2161";
 const contactPhoneLink = "tel:+19707872161";
 export const bookingLink = "https://calendar.app.google/Qwnjw6tS5TdDo5Hh7";
@@ -80,6 +80,7 @@ export function Footer() {
           <Link href="/workflow-automation-examples">Examples</Link>
           <Link href="/insights">Insights</Link>
           <Link href="/contact">Contact</Link>
+          <a href="/#reviews">Reviews &amp; feedback</a>
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms & professional disclaimer</Link>
         </div>
