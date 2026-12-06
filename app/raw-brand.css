@@ -86,6 +86,12 @@
 .raw-inline-links { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px 28px; margin-top: 23px; }
 .raw-inline-links .text-link { margin-top: 0; }
 
+.raw-feedback { padding-block: clamp(32px, 5vw, 60px); background: var(--raw-paper); border-top: 1px solid var(--line); scroll-margin-top: 100px; }
+.raw-feedback-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 36px; }
+.raw-feedback h2 { margin: 0; font-size: clamp(28px, 3vw, 40px); line-height: 1.15; letter-spacing: -.035em; }
+.raw-feedback p { margin: 10px 0 0; color: var(--muted); }
+.raw-feedback-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
 .website-design-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 24px; }
 .website-design-actions .text-link { margin-top: 0; }
 .website-portfolio { padding-block: clamp(42px, 6vw, 76px); background: #f5f3ee; border-bottom: 1px solid var(--line); scroll-margin-top: 105px; }

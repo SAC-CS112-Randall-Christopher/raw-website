@@ -43,7 +43,7 @@ export function MarketingMeasurement() {
         recordMarketingEvent("phone_click");
         recordGoogleEvent("phone_click");
       }
-      if (url.protocol === "mailto:") {
+      if (url.protocol === "mailto:" && !anchor.hasAttribute("data-feedback-link")) {
         recordMarketingEvent("email_click");
         recordGoogleEvent("email_click");
       }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { bookingLink } from "../components/site-shell";
+import { bookingLink, contactEmailLink } from "../components/site-shell";
 import { HomeHeroPreload } from "../components/home-hero-preload";
 import { publicSearchRobots } from "../lib/discovery";
 
@@ -135,6 +135,21 @@ export default function Home() {
         <div className="shell raw-software-inner">
           <div><p className="eyebrow">When your business needs more</p><h2 id="software-heading">Software that fits<br />the way you work.</h2></div>
           <div><p>Connect your existing tools, improve reporting or discuss a custom application. Connected Frontiers, a business workspace by RAW, is another option for bringing your team’s work together.</p><div className="raw-inline-links"><Link className="text-link" href="/business-software">Business software services</Link><a className="text-link" href="https://connectedfrontiers.com/">Explore Connected Frontiers</a></div></div>
+        </div>
+      </section>
+
+      <section className="raw-feedback" id="reviews" aria-labelledby="reviews-heading">
+        <div className="shell raw-feedback-inner">
+          <div>
+            <h2 id="reviews-heading">Reviews &amp; feedback</h2>
+            <p>Worked with RAW? Share an honest review on Google or send feedback directly.</p>
+          </div>
+          <div className="raw-feedback-actions">
+            <a className="button button-primary" href="https://search.google.com/local/writereview?placeid=ChIJ8SSqtPP5qakRrbprto8x5bc">Leave a Google review</a>
+            <a className="button button-secondary" href={`${contactEmailLink}?subject=Feedback%20for%20RAW`} data-feedback-link="">
+              Email feedback
+            </a>
+          </div>
         </div>
       </section>
 
