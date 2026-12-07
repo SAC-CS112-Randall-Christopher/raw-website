@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { type FormEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { affiliateApplicationPath, affiliateTermsVersion } from "../lib/affiliate-program";
 
@@ -91,7 +92,7 @@ export function AffiliateApplicationForm() {
       </label>
       <p className="form-note affiliate-form-links">
         <a href="#program-terms">Read the terms</a>
-        <a href="/privacy">How we use your information</a>
+        <Link href="/privacy">How we use your information</Link>
       </p>
       <button className="button button-primary" type="submit" disabled={!ready || status === "submitting" || finished}>
         {status === "submitting" ? "Submitting…" : status === "success" ? "Application submitted" : "Submit application"}
