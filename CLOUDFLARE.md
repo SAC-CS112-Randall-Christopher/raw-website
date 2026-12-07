@@ -28,7 +28,6 @@ the Worker's **Settings → Variables & Secrets**:
 
 ```text
 NEXT_PUBLIC_SITE_URL=https://randallautomationworks.com
-NEXT_PUBLIC_CONTACT_FORM_ACTION=https://formspree.io/f/mpqvpoza
 ```
 
 Use the final canonical `https://` origin without a trailing slash. The Worker
@@ -44,9 +43,10 @@ both the apex domain and the preferred `www` behavior resolve consistently.
 
 ## Contact form status
 
-The contact form validates entries in the browser and submits them to the
-client-owned Formspree endpoint above. The endpoint is public by design; do not
-place private API keys in any variable beginning with `NEXT_PUBLIC_`.
+The browser submits to the same-origin `/api/contact` Worker handler. The
+handler validates the fields and forwards valid inquiries to the client-owned
+Formspree endpoint on the live RAW origin. Use the contact tests' capture
+transport for local and preview verification.
 
 ## Local verification
 

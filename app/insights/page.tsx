@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { itCareGuides } from "./it-care-guides";
 import { PageHeroVisual } from "../../components/page-hero-visual";
 
-const description = "Practical AI automation, workflow, GIS and responsible-adoption guidance for Western Colorado small businesses, utilities and local organizations.";
+const description = "Practical guides on IT support, backup recovery, cybersecurity, AI and field workflows for small businesses, utilities and field teams.";
 
 export const metadata: Metadata = {
-  title: { absolute: "Practical AI Automation Insights | Randall Automation Works" },
+  title: { absolute: "IT Support, Recovery & AI Insights | Randall Automation Works" },
   description,
   alternates: { canonical: "/insights" },
   robots: { index: true, follow: true },
@@ -13,14 +14,14 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     siteName: "Randall Automation Works",
-    title: "Practical AI Automation Insights",
+    title: "IT Support, Recovery & AI Insights",
     description,
     url: "/insights",
     images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "Randall Automation Works" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Practical AI Automation Insights",
+    title: "IT Support, Recovery & AI Insights",
     description,
     images: ["/opengraph-image.png"],
   },
@@ -36,7 +37,7 @@ export default function InsightsPage() {
             <h1>Practical guidance before you choose a tool or vendor.</h1>
           </div>
           <div className="page-hero-side">
-            <p className="lead">Experience-grounded articles for organizations that want useful automation, clear security boundaries and decisions employees can understand.</p>
+            <p className="lead">Learn what to ask about ongoing IT care, backups, security, practical AI and the tools connecting field work to the office.</p>
             <PageHeroVisual slug="insights" />
           </div>
         </div>
@@ -44,9 +45,12 @@ export default function InsightsPage() {
 
       <section className="section insights-index">
         <div className="shell">
+          <section aria-labelledby="it-care-guides"><h2 id="it-care-guides">IT support and recovery</h2>
+            {Object.values(itCareGuides).map(guide => <Link className="article-card" key={guide.slug} href={"/insights/" + guide.slug}><div><h3>{guide.title}</h3><p>{guide.description}</p><span className="article-card-link">Read the guide</span></div></Link>)}
+          </section>
           <div className="section-heading split-heading">
             <div>
-              <p className="eyebrow">Latest guide</p>
+              <p className="eyebrow">AI, business software and field operations</p>
               <h2>Send dispatch the work the customer approved.</h2>
             </div>
             <p>Check the service address, accepted revision and job scope before connecting estimating and scheduling.</p>
@@ -149,9 +153,8 @@ export default function InsightsPage() {
           </Link>
 
           <aside className="editorial-promise">
-            <p className="eyebrow">The publishing standard</p>
-            <h2>Useful enough to support a real decision.</h2>
-            <p>Randall Automation Works publishes focused guidance grounded in operational questions—not thin city pages, manufactured statistics or filler written only to attract search traffic.</p>
+            <h2>Put a guide to work</h2>
+            <p>Use the checklists to compare IT support plans, test a backup restore or decide where software and AI can help your team.</p>
           </aside>
         </div>
       </section>
@@ -159,9 +162,8 @@ export default function InsightsPage() {
       <section className="cta-section">
         <div className="shell cta-inner">
           <div>
-            <p className="eyebrow eyebrow-light">Have a workflow in mind?</p>
-            <h2>Bring the process that keeps causing friction.</h2>
-            <p>An initial conversation can help determine whether it is ready for assessment—or whether a simpler improvement should come first.</p>
+            <h2>Talk through a question from your business</h2>
+            <p>Bring an IT problem, a backup or recovery question, a software need or a workflow you’d like to improve.</p>
           </div>
           <Link className="button button-sand" href="/contact">Start a conversation</Link>
         </div>

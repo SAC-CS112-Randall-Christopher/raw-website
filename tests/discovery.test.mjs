@@ -64,7 +64,7 @@ test("pilot acceptance guide keeps synthetic results bounded and has discovery l
   assert.ok(html.includes('href="https://airc.nist.gov/airmf-resources/playbook/measure/"'));
   assert.ok(html.includes('href="https://developers.openai.com/api/docs/guides/evaluation-best-practices"'));
   for (const path of ["/services", "/contact", "https://connectedfrontiers.com/platform/", "/insights/ai-integration-readiness-checklist", "/insights/ai-assistant-action-approval"]) assert.ok(html.includes(`href="${path}"`));
-  for (const path of ["/services", "/insights"]) assert.ok((await render(path)).includes(`href="${route}"`));
+  for (const path of ["/ai-services", "/insights"]) assert.ok((await render(path)).includes(`href="${route}"`));
 });
 
 test("offline inspection guide has verified entry points and bounded synthetic results", async () => {
@@ -102,7 +102,7 @@ test("quote-to-job guide preserves accepted scope and is discoverable from the b
 test("service pages connect visible offers and answers to the same business identity", async () => {
   const homeNodes = schemas(await render("/"));
   const business = homeNodes.find(node => node["@type"] === "Organization");
-  for (const slug of ["it-services", "ai-services", "cloud-backups", "business-software", "website-design"]) {
+  for (const slug of ["it-services", "ai-services", "cloud-backups", "business-software", "website-design", "cybersecurity"]) {
     const url = `https://randallautomationworks.com/${slug}`;
     const html = await render(`/${slug}`);
     const nodes = schemas(html);
@@ -143,11 +143,49 @@ test("website design shows the public portfolio and routes visitors to a website
     assert.ok(html.includes(`href="${site}"`), site);
   }
   assert.ok((await render("/sitemap.xml")).includes(`https://randallautomationworks.com${path}</loc>`));
-  assert.ok((await render("/contact?service=website")).includes('<option value="Website Design">Website Design</option>'));
+  assert.ok((await render("/contact?service=website")).includes('<option value="website">Website Design</option>'));
   for (const incoming of ["/", "/services"]) {
     const main = (await render(incoming)).match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0];
     assert.ok(main?.includes(`href="${path}"`), incoming);
   }
+});
+
+test("Website Design and Cybersecurity are featured services with a focused cybersecurity inquiry", async () => {
+  const home = await render("/");
+  const grid = home.match(/<div class="raw-service-grid">([\s\S]*?)<\/div>/)?.[1];
+  assert.ok(grid);
+  assert.equal((grid.match(/class="raw-service"/g) ?? []).length, 6);
+  for (const [path, label] of [["/website-design", "Website Design"], ["/cybersecurity", "Cybersecurity"]]) {
+    assert.ok(grid.includes(`href="${path}">${label}</a>`));
+    const main = (await render("/services")).match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0];
+    assert.ok(main?.includes(`href="${path}"`));
+  }
+  const html = await render("/cybersecurity");
+  assert.match(html, /sole person responsible for a water utility’s cybersecurity, IT infrastructure, and ongoing maintenance/);
+  assert.doesNotMatch(html, /I[’']m Chris Randall/);
+  assert.match(html, /Huntress analysts investigate threats on enrolled endpoints around the clock/);
+  assert.match(html, /<h3>Huntress Managed EDR<\/h3>/);
+  assert.match(html, /<h3>Fortinet FortiGate<\/h3>/);
+  assert.match(html, /Discuss your security setup/);
+  assert.match(html, /href="\/contact\?service=cybersecurity"/);
+  assert.match(html, /rel="canonical" href="https:\/\/randallautomationworks\.com\/cybersecurity"/);
+  assert.match(await render("/contact?service=cybersecurity"), /<option value="cybersecurity">Cybersecurity<\/option>/);
+  assert.match(await render("/sitemap.xml"), /<loc>https:\/\/randallautomationworks\.com\/cybersecurity<\/loc>/);
+});
+
+test("backup tools and Level appear with their relevant services", async () => {
+  const cloud = await render("/cloud-backups");
+  assert.match(cloud, /<h1>Be ready to get your data back\.<\/h1>/);
+  assert.match(cloud, /Veeam Backup &amp; Replication/);
+  assert.match(cloud, /Backblaze B2 Cloud Storage/);
+  assert.match(cloud, /href="\/contact\?service=cloud"/);
+  assert.ok(cloud.includes('href="https://www.backblaze.com/cloud-storage/integrations/veeam"'));
+
+  const it = await render("/it-services");
+  assert.match(it, /<h1>IT support that keeps your team working\.<\/h1>/);
+  assert.match(it, /Level remote monitoring and management/);
+  assert.match(it, /which devices can be accessed, when remote access can be used, and who handles alerts/);
+  assert.match(it, /href="\/contact\?service=it"/);
 });
 
 test("general answers, about page and contact page have accurate page identities", async () => {
@@ -170,13 +208,28 @@ test("company identity links are visible and do not introduce unverified busines
   const html = await render("/");
   const business = schemas(html).find(node => node["@type"] === "Organization");
   assert.equal(business.alternateName, "RAW");
-  assert.deepEqual(business.areaServed, ["Montrose", "Grand Junction", "Western Colorado"]);
+  assert.deepEqual(business.areaServed, ["United States", "Austin, Colorado", "Cedaredge, Colorado", "Clifton, Colorado", "Delta, Colorado", "Fruita, Colorado", "Fruitvale, Colorado", "Grand Junction, Colorado", "Gunnison, Colorado", "Hotchkiss, Colorado", "Montrose, Colorado", "Mountain Village, Colorado", "Olathe, Colorado", "Orchard City, Colorado", "Orchard Mesa, Colorado", "Ouray, Colorado", "Palisade, Colorado", "Paonia, Colorado", "Redlands, Colorado", "Ridgway, Colorado", "Telluride, Colorado", "Western Colorado"]);
   assert.equal(business.sameAs.length, 3);
   for (const url of business.sameAs) assert.ok(html.includes(`href="${url.replaceAll("&", "&amp;")}"`), url);
   assert.ok(business.sameAs.includes("https://www.linkedin.com/company/randall-automation-works/"));
   assert.ok(business.sameAs.includes("https://www.facebook.com/profile.php?id=61596442131168"));
   assert.ok(business.sameAs.includes("https://x.com/RandallAutoRAW"));
   for (const field of ["address", "openingHours", "openingHoursSpecification", "aggregateRating", "review", "taxID"]) assert.equal(business[field], undefined, field);
+});
+
+test("reports remote and physical work in their respective service areas", async () => {
+  const areas = schemas(await render("/service-area")).find(node => node["@graph"])["@graph"];
+  const remote = areas.find(service => service.url.endsWith("#remote"));
+  const onSite = areas.find(service => service.url.endsWith("#on-site"));
+  assert.deepEqual(remote.areaServed, ["United States"]);
+  assert.ok(onSite.areaServed.includes("Western Colorado"));
+  assert.ok(onSite.areaServed.includes("Montrose, Colorado"));
+  assert.ok(!onSite.areaServed.includes("United States"));
+
+  const website = schemas(await render("/website-design")).find(node => node["@type"] === "Service");
+  assert.deepEqual(website.areaServed, remote.areaServed);
+  const it = schemas(await render("/it-services")).find(node => node["@type"] === "Service");
+  assert.deepEqual(it.areaServed, [...remote.areaServed, ...onSite.areaServed]);
 });
 
 test("public discovery permits useful previews while review-only demos remain noindex", async () => {

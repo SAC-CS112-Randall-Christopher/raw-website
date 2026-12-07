@@ -1,0 +1,45 @@
+import { launchOffer } from "../../lib/launch-offer";
+import { backupScope, corePlans, monthlyPrice, recoveryScope, supportScope } from "../../lib/service-catalog";
+
+export const itCareGuides = {
+  emailHandoff: {
+    slug: "business-email-domain-handoff-checklist",
+    date: "2026-12-06",
+    category: "Business email and IT support",
+    title: "Business Email and Domain Handoff Checklist",
+    description: "Before changing IT providers, prove who controls your domain, DNS and business email, then test the office workflow that must keep working.",
+    sections: [],
+    next: { href: "/it-services", label: "Explore small-business IT support" },
+  },
+  plans: {
+    slug: "small-business-it-support-plans",
+    date: "2026-12-05",
+    dateModified: "2026-12-07",
+    category: "IT support",
+    title: "How to choose a small-business IT support plan",
+    description: "Compare support hours, computer coverage, backup history and onboarding before choosing ongoing IT care.",
+    sections: [
+      { title: "List the computers and accounts you rely on", text: "Count supported Windows workstations and name the staff, shared accounts and critical computers the business cannot easily work without. Keep a separate list for servers, NAS and cloud accounts." },
+      { title: "Separate regular care from a support request", text: supportScope },
+      { title: "Compare plans against your actual work", text: corePlans.map(plan => `${plan.name} covers up to ${plan.computers} supported Windows workstations at ${monthlyPrice(plan)}. ${plan.fileTest}`).join(" ") + " " + launchOffer.savings },
+      { title: "Decide what to verify during onboarding", text: "Agree on supported devices, protected data, account access, recovery checks, reporting, and how and when support requests are handled. Confirm which equipment, licenses, extra work and larger environments require a separate quote." },
+    ],
+    next: { href: "/pricing#billing-term", label: launchOffer.compare },
+  },
+  recovery: {
+    slug: "backup-recovery-checks",
+    date: "2026-12-05",
+    category: "Backup and recovery",
+    title: "What a small-business backup recovery check should prove",
+    description: "Know what was protected, how far back you can recover, and what a tested restore actually proves.",
+    sections: [
+      { title: "Write down what you need back", text: "Pick an agreed folder, mailbox, workstation or application. Identify who needs the information, how long the business can operate without it and what else must work for the restored data to be useful." },
+      { title: "Check the history before you need it", text: backupScope },
+      { title: "Restore to a safe location and confirm the result", text: "Restore a representative file or agreed system in a separate location and verify it opens or runs as intended. Record the source, restored date, access needed, time taken and any gaps. A sampled file test and a full-machine exercise answer different questions." },
+      { title: "Use the result to plan the next check", text: recoveryScope },
+    ],
+    next: { href: "/cloud-backups", label: "Explore cloud and backup care" },
+  },
+} as const;
+
+export type ItCareGuide = typeof itCareGuides[keyof typeof itCareGuides];

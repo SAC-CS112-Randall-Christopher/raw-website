@@ -2,31 +2,70 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 
-const productionTitle = /<title>AI &amp; IT Services in Montrose, CO \| Randall Automation Works<\/title>/i;
+const publishedRouteCount = 50;
+const productionTitle = /<title>Small Business IT, AI &amp; Cybersecurity \| RAW<\/title>/i;
 const developmentPreviewMeta = /<meta(?=[^>]*\bname=["']codex-preview["'])[^>]*>/i;
 const productionCanonical = /<link(?=[^>]*\brel=["']canonical["'])(?=[^>]*\bhref=["']https:\/\/randallautomationworks\.com\/?["'])[^>]*>/i;
 
-test("shows the technology relationship and guides visitors to the matching service", async () => {
-  const { default: worker } = await import("../dist/server/index.js");
-  const env = { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } };
-  const context = { waitUntil() {}, passThroughOnException() {} };
-  const render = async (path) => {
-    const response = await worker.fetch(new Request(`https://randallautomationworks.com${path}`), env, context);
-    assert.equal(response.status, 200, path);
-    return response.text();
-  };
-  const [page, home, sitemap] = await Promise.all([render("/partners"), render("/"), render("/sitemap.xml")]);
+test("serves the current RAW favicon through explicit and default icon URLs", async () => {
+  const html = await renderReviewPage("/");
+  for (const [rel, asset] of [
+    ["icon", "favicon-192.png"],
+    ["shortcut icon", "favicon.ico"],
+    ["apple-touch-icon", "apple-touch-icon.png"],
+  ]) {
+    const link = html.match(new RegExp('<link\\b(?=[^>]*\\brel="' + rel + '")(?=[^>]*\\bhref="https://randallautomationworks\\.com/' + asset.replace(".", "\\.") + '")[^>]*>'));
+    assert.ok(link, rel);
+    const bytes = await readFile(new URL("../dist/client/" + asset, import.meta.url));
+    if (asset.endsWith(".png")) {
+      const size = asset === "favicon-192.png" ? 192 : 180;
+      assert.equal(bytes.readUInt32BE(16), size);
+      assert.equal(bytes.readUInt32BE(20), size);
+    } else {
+      assert.equal(bytes.readUInt16LE(2), 1);
+      assert.equal(bytes.readUInt16LE(4), 4);
+    }
+  }
+  assert.doesNotMatch(html, /rel="icon"[^>]+raw-favicon-32\.png/);
+});
+
+test("shows trusted providers with their actual relationship, artwork and service links", async () => {
+  const [page, home, sitemap] = await Promise.all(
+    ["/partners", "/", "/sitemap.xml"].map(renderReviewPage),
+  );
   const main = page.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
   assert.ok(main);
-  assert.match(main, /<h1>Technology partners<\/h1>/);
-  assert.match(main, /<h2>DigitalOcean<\/h2>/);
-  assert.match(main, /Registered Channel Partner/);
-  assert.match(main, /href="\/cloud-backups"/);
-  assert.match(main, /href="\/contact\?service=cloud"/);
-  assert.match(page, /rel="canonical" href="https:\/\/randallautomationworks\.com\/partners"/);
-  assert.match(home, /href="\/partners">Technology partners<\/a>/);
+  assert.match(main, /<h1>Trusted partners<\/h1>/);
+  assert.match(main, /<ul class="partners-list" role="list"/);
+
+  const cards = main.match(/<li class="partner-profile">[\s\S]*?<\/li>/g);
+  assert.equal(cards?.length, 3);
+  const expected = [
+    ["DigitalOcean", "Registered Channel Partner", "digitalocean.png", "/cloud-backups"],
+    ["Veeam", "Member of the Veeam Value-Added Reseller and Veeam Cloud &amp; Service Provider programs", null, "/cloud-backups"],
+    ["Level.io", "Endpoint management platform", "level.png", "/it-services"],
+  ];
+  for (const [index, [name, relationship, image, href]] of expected.entries()) {
+    const card = cards[index];
+    const heading = card.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/)?.[1];
+    assert.ok(heading?.includes(name), name);
+    assert.ok(card.includes(relationship), relationship);
+    assert.ok(card.includes('href="' + href + '"'), href);
+    if (image) {
+      assert.ok(card.includes('src="/partners/' + image + '"'), image);
+      const bytes = await readFile(new URL("../dist/client/partners/" + image, import.meta.url));
+      assert.equal(bytes.subarray(1, 4).toString(), "PNG");
+    } else {
+      assert.doesNotMatch(card, /<img\b/);
+    }
+  }
+
+  assert.match(main, /href="\/contact">Talk to Chris<\/a>/);
+  assert.equal(canonicalUrl(page), "https://randallautomationworks.com/partners");
+  assert.match(home, /href="\/partners">Trusted partners<\/a>/);
   assert.match(sitemap, /https:\/\/randallautomationworks\.com\/partners<\/loc>/);
 });
+
 
 test("renders production branding without staging metadata", async () => {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
@@ -56,8 +95,8 @@ test("renders production branding without staging metadata", async () => {
   const html = await response.text();
   assert.match(html, productionTitle);
   assert.match(html, productionCanonical);
-  assert.match(html, /AI &amp; IT services/);
-  assert.match(html, /for small business/);
+  const headline = html.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1].replace(/<[^>]+>/g, "");
+  assert.equal(headline, "Small-town service. Big-business standards.");
   assert.doesNotMatch(html, /raw-copper-brand\.jpg|raw-brand-art/);
   assert.match(html, /Connected Frontiers/);
   assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1"/);
@@ -65,8 +104,8 @@ test("renders production branding without staging metadata", async () => {
   for (const path of ["/it-services", "/ai-services", "/cloud-backups", "/business-software"]) assert.ok(html.includes(`href="${path}"`));
   const nav = html.match(/<nav class="desktop-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert.ok(nav);
-  assert.equal((nav.match(/<a /g) ?? []).length, 6, "Five primary pages and one contact link");
-  for (const path of ["/it-services", "/ai-services", "/services", "/pricing", "/about", "/contact"]) assert.ok(nav.includes(`href="${path}"`));
+  assert.equal((nav.match(/<a /g) ?? []).length, 7, "Six primary pages and one contact link");
+  for (const path of ["/it-services", "/pricing#monthly-it-care", "/services", "/pricing", "/service-area", "/about", "/contact"]) assert.ok(nav.includes(`href="${path}"`));
   assert.match(html, /href="\/responsible-ai-and-security"/i);
   assert.match(html, /free 30-minute consultation/i);
   assert.match(html, /paid assessment/i);
@@ -98,7 +137,8 @@ test("leads Services with everyday needs while preserving founder expertise", as
   assert.match(services, /computers, printers, Wi-Fi, networks and business email/i);
   assert.match(services, /Microsoft 365/);
   assert.match(services, /Google Workspace/);
-  assert.match(services, /support hours and response expectations/);
+  assert.match(services, /Three ways to work with RAW/);
+  assert.match(services, /Serving small businesses remotely across the United States/);
   assert.match(about, /Python, C#, SQL/i);
   assert.match(about, /JSON, APIs and SDKs/i);
 });
@@ -153,9 +193,9 @@ test("publishes generalized workflow examples and founder expertise", async () =
   assert.equal(examplesResponse.status, 200);
   assert.equal(aboutResponse.status, 200);
   assert.match(examples, /Recurring customer-notification lists/i);
-  assert.match(examples, /Three opportunities to discuss/i);
+  for (const label of ["Illustrative IT setup", "Illustrative recovery check", "Illustrative security review", "Published website work", "RAW-owned software examples"]) assert.ok(examples.includes(label), label);
   assert.match(examples, /Asset and business-data reconciliation/i);
-  assert.match(examples, /not published client case studies/i);
+  assert.match(examples, /published client work and RAW product sites are labeled/i);
   assert.match(about, /Python/i);
   assert.match(about, /SQL, JSON, APIs and SDKs/i);
   assert.match(about, /GIS, assets and field operations/i);
@@ -230,7 +270,7 @@ test("publishes local and hosted AI deployment options under AI systems", async 
   assert.match(hosted, /Hybrid setup/i);
   assert.match(hosted, /Review data handling before launch/i);
   assert.match(hosted, /Optional ongoing support/i);
-  assert.match(`${local}\n${hosted}`, /AI setup overview/i);
+  assert.match(`${local}\n${hosted}`, /Custom AI assistants/i);
 
 });
 
@@ -278,9 +318,10 @@ test("keeps contact, booking and related service paths accessible", async () => 
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1, path);
     assert.doesNotMatch(html, /noindex/i, path);
     if (path === "/contact") {
+      assert.ok(html.includes('method="post"') && html.includes('action="/api/contact"'));
       assert.match(html, /<form\b/);
       assert.match(html, /<input(?=[^>]*name="email")(?=[^>]*required)[^>]*>/);
-      for (const label of ["IT Setup &amp; Support", "AI Setup &amp; Training", "Cloud &amp; Backups", "Business Software"]) assert.ok(html.includes(`<option value="${label}">${label}</option>`));
+      for (const [id, label] of [["it", "IT Setup &amp; Support"], ["ai", "AI Setup &amp; Training"], ["cloud", "Cloud &amp; Backups"], ["software", "Business Software"]]) assert.ok(html.includes(`<option value="${id}">${label}</option>`));
     }
   }
 });
@@ -355,7 +396,7 @@ test("redirects production HTTP and www permanently while preserving path and qu
 test("preserves unique indexable metadata for every sitemap route", async () => {
   const sitemap = await renderReviewPage("/sitemap.xml");
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  assert.equal(urls.length, 36);
+  assert.equal(urls.length, publishedRouteCount);
   assert.equal(new Set(urls).size, urls.length);
   const titles = new Set();
   const descriptions = new Set();
@@ -372,9 +413,26 @@ test("preserves unique indexable metadata for every sitemap route", async () => 
     assert.doesNotMatch(metaContent(html, "robots") ?? "", /noindex/, path);
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1, path);
   }
-  for (const [path, date] of [["pricing", "2026-12-01"], ["workflow-automation-examples", "2026-11-12"], ["insights", "2026-11-29"], ["small-businesses", "2026-12-01"], ["insights/quote-to-job-handoff-checklist", "2026-11-29"], ["gis-and-field-operations", "2026-11-22"], ["insights/offline-field-inspection-sync-checklist", "2026-11-22"], ["services", "2026-12-01"], ["it-services", "2026-12-01"], ["ai-services", "2026-12-01"], ["cloud-backups", "2026-12-01"], ["business-software", "2026-12-01"], ["insights/ai-assistant-pilot-acceptance-tests", "2026-11-15"], ["insights/ai-assistant-action-approval", "2026-12-01"], ["insights/ai-integration-readiness-checklist", "2026-10-18"], ["local-ai-deployments", "2026-10-11"], ["insights/local-vs-hosted-ai-assistants", "2026-10-11"], ["insights/prepare-sops-for-ai-assistant", "2026-10-04"], ["privacy", "2026-12-01"], ["terms", "2026-09-30"]]) {
+  for (const [path, date] of [["pricing", "2026-12-07"], ["workflow-automation-examples", "2026-12-06"], ["insights", "2026-12-07"], ["insights/business-email-domain-handoff-checklist", "2026-12-06"], ["small-businesses", "2026-12-07"], ["insights/quote-to-job-handoff-checklist", "2026-11-29"], ["gis-and-field-operations", "2026-12-07"], ["insights/offline-field-inspection-sync-checklist", "2026-11-22"], ["services", "2026-12-07"], ["cybersecurity", "2026-12-07"], ["it-services", "2026-12-07"], ["ai-services", "2026-12-07"], ["cloud-backups", "2026-12-07"], ["business-software", "2026-12-07"], ["insights/ai-assistant-pilot-acceptance-tests", "2026-11-15"], ["insights/ai-assistant-action-approval", "2026-12-01"], ["insights/ai-integration-readiness-checklist", "2026-10-18"], ["local-ai-deployments", "2026-12-07"], ["insights/local-vs-hosted-ai-assistants", "2026-10-11"], ["insights/prepare-sops-for-ai-assistant", "2026-10-04"], ["privacy", "2026-12-05"], ["terms", "2026-09-30"]]) {
     assert.match(sitemap, new RegExp(`<loc>https://randallautomationworks\\.com/${path}</loc>\\s*<lastmod>${date}</lastmod>`), path);
   }
+});
+
+test("email and domain handoff guide uses current sources and can be reached from Insights", async () => {
+  const path = "/insights/business-email-domain-handoff-checklist";
+  const html = await renderReviewPage(path);
+  assert.match(html, /Business Email and Domain Handoff Checklist/);
+  assert.match(html, /Example, not a client result/);
+  assert.equal(canonicalUrl(html), "https://randallautomationworks.com" + path);
+  const schema = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(match => JSON.parse(match[1]));
+  const article = schema.find(item => item["@type"] === "Article");
+  assert.ok(article);
+  assert.equal(article.datePublished, "2026-12-06");
+  assert.equal(article.mainEntityOfPage, "https://randallautomationworks.com" + path);
+  for (const href of ["/it-services", "/contact?service=it", "/insights/small-business-it-support-plans", "https://www.icann.org/resources/pages/name-holder-faqs-2017-10-10-en", "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access"]) {
+    assert.ok(html.includes('href="' + href + '"'), href);
+  }
+  assert.ok((await renderReviewPage("/insights")).includes('href="' + path + '"'));
 });
 
 test("describes the Montrose organization and distinguishes product proof from opportunities", async () => {
@@ -391,7 +449,7 @@ test("describes the Montrose organization and distinguishes product proof from o
   assert.doesNotMatch(html, /ProfessionalService/);
   const examples = await renderReviewPage("/workflow-automation-examples");
   assert.match(examples, /Connected Frontiers/);
-  assert.match(examples, /not published client case studies/);
+  assert.match(examples, /Published client work and RAW product sites are labeled/);
   assert.doesNotMatch(examples, /RAW Business Workspace|RAW Workspace|RAW Harness/);
   assert.match(examples, /href="https:\/\/connectedfrontiers\.com\/platform\/"/);
 });
@@ -425,7 +483,7 @@ test("publishes integration readiness with consistent dates and acceptance evide
     assert.ok(html.includes(`id="${anchor}"`), anchor);
   }
   for (const source of ["https://learn.microsoft.com/en-us/graph/delta-query-overview", "https://learn.microsoft.com/en-us/graph/throttling"]) assert.ok(html.includes(`href="${source}"`));
-  for (const incoming of ["/insights", "/services"]) assert.ok((await renderReviewPage(incoming)).includes(`href="${path}"`));
+  for (const incoming of ["/insights", "/ai-services"]) assert.ok((await renderReviewPage(incoming)).includes(`href="${path}"`));
   for (const destination of ["/services", "/workflow-automation-examples", "/how-engagements-work", "/contact"]) assert.ok(html.includes(`href="${destination}"`));
 });
 
@@ -433,7 +491,7 @@ test("publishes integration readiness with consistent dates and acceptance evide
 test("all current public pages retire the old product brand and keep a small-business discovery path", async () => {
   const sitemap = await renderReviewPage("/sitemap.xml");
   const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
-  assert.equal(urls.length, 36);
+  assert.equal(urls.length, publishedRouteCount);
   for (const url of urls) {
     const html = await renderReviewPage(new URL(url).pathname);
     assert.doesNotMatch(html, /RAW (?:Business Workspace|Workspace|Harness)/, url);

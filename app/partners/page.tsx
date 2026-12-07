@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { publicSearchRobots } from "../../lib/discovery";
 import "./partners.css";
 
-const title = "Technology Partners";
-const description = "Technology partners of Randall Automation Works and how we help Western Colorado businesses plan and manage cloud hosting.";
+const title = "Trusted Partners";
+const description = "Meet the cloud, backup, and endpoint technology providers Randall Automation Works works with to support small businesses.";
 
 export const metadata: Metadata = {
   title,
@@ -23,14 +24,33 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image.png"] },
 };
 
-const partners = [
+const providers = [
   {
     name: "DigitalOcean",
     relationship: "Registered Channel Partner",
-    service: "Cloud infrastructure",
-    description: "We can help you plan and manage DigitalOcean cloud infrastructure for websites and business applications.",
+    description: "We help small businesses plan and manage DigitalOcean cloud hosting for websites and business applications.",
     href: "/cloud-backups",
-    linkLabel: "Explore cloud and backup services",
+    linkLabel: "Explore cloud hosting",
+    // Standard horizontal RGB logo from DigitalOcean's official logo suite.
+    logo: { src: "/partners/digitalocean.png", width: 834, height: 146, includesName: true },
+  },
+  {
+    name: "Veeam",
+    relationship: "Member of the Veeam Value-Added Reseller and Veeam Cloud & Service Provider programs",
+    description: "We help you choose backup coverage for workstations and servers, plan retention, and test that you can restore what matters.",
+    href: "/cloud-backups",
+    linkLabel: "Explore backup and recovery",
+    // The ProPartner branding guide limits company-logo use for VCSP listings.
+    logo: null,
+  },
+  {
+    name: "Level.io",
+    relationship: "Endpoint management platform",
+    description: "We’ve selected Level for device monitoring, patch management, and remote support on computers we’re authorized to manage.",
+    href: "/it-services",
+    linkLabel: "Explore managed IT support",
+    // Product mark from Level's official site. This is not a partner badge.
+    logo: { src: "/partners/level.png", width: 180, height: 180, includesName: false },
   },
 ];
 
@@ -39,36 +59,42 @@ export default function PartnersPage() {
     <main id="main-content">
       <section className="page-hero">
         <div className="shell page-hero-inner">
-          <h1>Technology partners</h1>
-          <p className="lead">Meet the technology providers we work with and see where Randall Automation Works can help.</p>
+          <h1>Trusted partners</h1>
+          <p className="lead">Meet our technology partners and the platforms we’ve chosen for cloud hosting, backup, and day-to-day IT support.</p>
         </div>
       </section>
 
       <div className="shell partners-layout">
-        <section aria-label="Partner directory">
-          <ul className="partners-list">
-            {partners.map((partner) => (
-              <li className="partner-profile" key={partner.name}>
-                <p className="partner-service">{partner.service}</p>
-                <h2>{partner.name}</h2>
-                <p className="partner-relationship">{partner.relationship}</p>
-                <p className="partner-description">{partner.description}</p>
-                <Link className="text-link" href={partner.href}>{partner.linkLabel}</Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <ul className="partners-list" role="list" aria-label="Technology partners and providers">
+          {providers.map((provider) => (
+            <li className="partner-profile" key={provider.name}>
+              <h2 className="partner-identity">
+                {provider.logo && (
+                  <Image
+                    src={provider.logo.src}
+                    width={provider.logo.width}
+                    height={provider.logo.height}
+                    className={provider.logo.includesName ? "partner-wordmark" : "partner-mark"}
+                    alt={provider.logo.includesName ? provider.name : ""}
+                    unoptimized
+                  />
+                )}
+                {!provider.logo?.includesName && provider.name}
+              </h2>
+              <p className="partner-relationship">{provider.relationship}</p>
+              <p className="partner-description">{provider.description}</p>
+              <Link className="text-link" href={provider.href}>{provider.linkLabel}</Link>
+            </li>
+          ))}
+        </ul>
 
-        <aside className="partner-project" aria-labelledby="partner-project-heading">
-          <h2 id="partner-project-heading">Planning a hosting project?</h2>
-          <p>Before setup, we’ll agree with you on:</p>
-          <ul>
-            <li>Who owns the accounts and manages access</li>
-            <li>Which hosting and support costs to expect</li>
-            <li>Who handles backups and recovery</li>
-          </ul>
-          <Link className="button button-primary" href="/contact?service=cloud">Talk to Chris about hosting</Link>
-        </aside>
+        <section className="partner-project" aria-labelledby="partner-project-heading">
+          <div>
+            <h2 id="partner-project-heading">Planning an IT project?</h2>
+            <p>We’ll discuss who owns the accounts, what the service costs, and who handles ongoing support.</p>
+          </div>
+          <Link className="button button-primary" href="/contact">Talk to Chris</Link>
+        </section>
       </div>
     </main>
   );

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { MarketingMeasurement } from "../components/marketing-measurement";
 import { FontPreloads } from "../components/font-preloads";
 import { Footer, Header } from "../components/site-shell";
-import { companyProfiles, publicServices, publicSearchRobots, serializeStructuredData, serviceArea, siteUrl } from "../lib/discovery";
+import { combinedServiceArea, companyProfiles, publicServices, publicSearchRobots, remoteServiceArea, serializeStructuredData, siteUrl, smallBusinessDescription, smallBusinessTitle } from "../lib/discovery";
 import "./fonts.css";
 import "../public/brand/raw-brand-tokens.css";
 import "./globals.css";
@@ -11,11 +11,10 @@ import "./raw-brand.css";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "AI & IT Services in Montrose, CO | Randall Automation Works",
+    default: smallBusinessTitle,
     template: "%s | Randall Automation Works",
   },
-  description:
-    "AI and IT services for small businesses in Montrose and Western Colorado. Computer and Wi-Fi support, business email, backups, AI training and business software.",
+  description: smallBusinessDescription,
   applicationName: "Randall Automation Works",
   category: "Business Services",
   alternates: { canonical: "/" },
@@ -24,20 +23,22 @@ export const metadata: Metadata = {
     locale: "en_US",
     siteName: "Randall Automation Works",
     url: "/",
-    title: "AI & IT Services for Small Businesses | RAW",
-    description:
-      "Everyday IT support, practical AI help, cloud and backups, and business software. Based in Montrose, serving Western Colorado.",
+    title: smallBusinessTitle,
+    description: smallBusinessDescription,
     images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "RAW — AI & IT Services for Small Businesses" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "AI & IT Services for Small Businesses | RAW",
-    description:
-      "Everyday IT support, practical AI help, cloud and backups, and business software. Based in Montrose, serving Western Colorado.",
+    title: smallBusinessTitle,
+    description: smallBusinessDescription,
     images: ["/opengraph-image.png"],
   },
   robots: publicSearchRobots,
-  icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/brand/raw-favicon-32.png", sizes: "32x32", type: "image/png" }], shortcut: "/favicon.svg", apple: "/brand/raw-favicon-180.png" },
+  icons: {
+    icon: [{ url: "/favicon-192.png", type: "image/png", sizes: "192x192" }],
+    shortcut: "/favicon.ico",
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+  },
 };
 
 const structuredData = {
@@ -65,14 +66,13 @@ const structuredData = {
     description:
       "Utility operations and technology specialist with hands-on experience in Python, SQL, JSON integration, Visual Basic, GIS, IT infrastructure, cybersecurity, agentic workflows, RAG knowledge systems and responsible AI configuration.",
   },
-  description:
-    "AI and IT services for small businesses in Montrose and Western Colorado: IT setup and support, AI setup and training, cloud and backups, and business software.",
-  areaServed: serviceArea,
+  description: smallBusinessDescription,
+  areaServed: combinedServiceArea,
   hasOfferCatalog: {
     "@type": "OfferCatalog",
-    name: "AI and IT services",
+    name: "IT, AI and cybersecurity services",
     itemListElement: [
-      ...publicServices.map(({ label, href }) => ({
+      ...publicServices.map(({ label, href, onSite }) => ({
         "@type": "Offer",
         itemOffered: {
           "@type": "Service",
@@ -80,7 +80,7 @@ const structuredData = {
           name: label,
           url: `${siteUrl}${href}`,
           provider: { "@id": `${siteUrl}/#business` },
-          areaServed: serviceArea,
+          areaServed: onSite ? combinedServiceArea : remoteServiceArea,
         },
       })),
       { "@type": "Offer", itemOffered: { "@type": "Service", name: "Connected Frontiers workspace setup", url: "https://connectedfrontiers.com/", description: "Business workspace configuration and systems integration with Randall Automation Works.", provider: { "@id": `${siteUrl}/#business` } } },
