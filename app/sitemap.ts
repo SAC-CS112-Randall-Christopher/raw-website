@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { itCareGuides } from "./insights/it-care-guides";
+import { affiliateProgramPath } from "../lib/affiliate-program";
 import { pages } from "./page-content";
 import { offers, packageHref } from "../lib/service-catalog";
 import { siteUrl } from "../lib/discovery";
@@ -28,7 +29,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "workflow-automation-examples": "2026-12-06",
     "gis-and-field-operations": "2026-12-07",
     "local-ai-deployments": "2026-12-07",
-    privacy: "2026-12-05",
+    privacy: "2026-12-07",
     terms: "2026-09-30",
   };
   return [
@@ -41,6 +42,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     ...["/service-area", ...offers.map(packageHref)].map(path => ({ url: base + path, changeFrequency: "monthly" as const, priority: .8, lastModified: "2026-12-07" })),
     { url: `${base}/partners`, changeFrequency: "monthly", priority: .6, lastModified: "2026-12-07" },
+    { url: base + affiliateProgramPath, changeFrequency: "monthly", priority: .6, lastModified: "2026-12-07" },
     { url: `${base}/gis-modernization`, changeFrequency: "monthly", priority: .9, lastModified: "2026-12-07" },
     { url: `${base}/insights`, changeFrequency: "weekly", priority: .7, lastModified: "2026-12-07" },
     ...Object.values(itCareGuides).map(guide => ({ url: base + "/insights/" + guide.slug, changeFrequency: "monthly" as const, priority: .8, lastModified: "dateModified" in guide ? guide.dateModified : guide.date })),
