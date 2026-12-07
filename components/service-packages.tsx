@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { remoteServiceArea } from "../lib/discovery";
 import { backupScope, corePlans, currency, dollars, monthlyMinimum, monthlyPrice, offerById, offerContactHref, offers, recoveryScope, recurringScope, specializedOffers, storageLabel, supportScope, widerScope, type Offer, type CorePlan, monitoringScope, securityScope, rolloverScope, packageHref, customPackageHref } from "../lib/service-catalog";
 
 export function CoreCoverageDetails({ plan }: { plan: CorePlan }) {
@@ -114,7 +115,7 @@ export function packageStructuredOffer(offer: Offer, pageUrl: string, providerId
     "@type": "Offer",
     name: offer.name,
     url: new URL(packageHref(offer), pageUrl).href,
-    itemOffered: { "@type": "Service", name: offer.name, description: offer.summary, provider: { "@id": providerId } },
+    itemOffered: { "@type": "Service", name: offer.name, description: offer.summary, areaServed: remoteServiceArea, provider: { "@id": providerId } },
     priceSpecification: {
       "@type": "UnitPriceSpecification",
       ...(offer.price.from ? { minPrice: offer.price.amount } : { price: offer.price.amount }),

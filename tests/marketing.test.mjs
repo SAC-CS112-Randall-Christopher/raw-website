@@ -115,6 +115,37 @@ test("inquiries count only after provider success and measurement never receives
   assert.doesNotMatch(JSON.stringify(googleEvents(success)), /example.invalid|Private message|never-measure|Test only/);
 });
 
+test("retry resubmits the same inquiry selections and records a single success", async () => {
+  const h = formHarness(true);
+  Object.assign(h.form.fields, {
+    service: "it", engagement: "ongoing", offer: "business-care", quantity: "5",
+    custom: "yes", location: "Outside Colorado", delivery: "remote",
+  });
+  let providerAvailable = false;
+  h.context.fetch = async (url, options) => {
+    h.calls.push({ url, options });
+    if (url !== "/api/contact" || providerAvailable) return Response.json({ ok: true });
+    return Response.json({ error: "The message service is unavailable." }, { status: 502 });
+  };
+  const submit = () => h.submit({ preventDefault() {}, currentTarget: h.form });
+  await submit();
+  assert.equal(h.statuses.at(-1), "error");
+  assert.equal(h.form.resets, 0);
+  assert.equal(h.calls.length, 1);
+
+  providerAvailable = true;
+  await submit();
+  assert.equal(h.statuses.at(-1), "success");
+  assert.equal(h.form.resets, 1);
+  const contacts = h.calls.filter(call => call.url === "/api/contact").map(call => JSON.parse(call.options.body));
+  assert.equal(contacts.length, 2);
+  for (const field of Object.keys(h.form.fields)) {
+    assert.equal(contacts[0][field], h.form.fields[field]);
+    assert.equal(contacts[1][field], h.form.fields[field]);
+  }
+  assert.equal(h.calls.filter(call => call.url === "/api/marketing-events").length, 1);
+});
+
 test("a discarded honeypot response completes without recording a lead", async () => {
   const h = formHarness(true);
   h.google.chooseGoogleAnalytics("allowed");

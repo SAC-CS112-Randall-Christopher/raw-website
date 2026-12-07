@@ -37,7 +37,7 @@ const monthly = (amount: number, unit: MonthlyPrice["unit"] = "plan", minimum = 
 export const corePlans: readonly CorePlan[] = [
   {
     id: "it-essentials", name: "IT Essentials", service: "it", price: monthly(199), computers: 2,
-    summary: "For a very small business that needs its computers maintained and business files protected.",
+    summary: "For an owner or small team that needs routine Windows maintenance and file backups. Requested remote support is billed separately.",
     approachTitle: "When a computer or a folder needs attention",
     approach: "Chris reviews device, patch and backup exceptions each week. A quarterly file restore checks whether a file in an agreed folder can be recovered. Your summary identifies any gaps and what to do next.",
     storageGB: 500, historyDays: 30, protectedData: "Agreed business folders on covered workstations.",
@@ -50,7 +50,7 @@ export const corePlans: readonly CorePlan[] = [
   },
   {
     id: "business-care", name: "Business Care", service: "it", price: monthly(449), computers: 5,
-    summary: "For a small office or contractor that needs ongoing protection and time for day-to-day support.",
+    summary: "For a small office or contractor that needs workstation protection and included time to ask for remote help.",
     approachTitle: "Know what came back from backup",
     approach: "Each month Chris checks a sample file from a different covered computer. The report records the result, repeated failures, growing storage use and the remote help your team requested.",
     storageGB: 2000, historyDays: 60, protectedData: "Agreed business folders on covered workstations.",
@@ -63,7 +63,7 @@ export const corePlans: readonly CorePlan[] = [
   },
   {
     id: "business-plus", name: "Business Plus", service: "it", price: monthly(849), computers: 10,
-    summary: "For teams that need deeper protection for two computers their business depends on.",
+    summary: "For a small team that needs full-machine backups of two critical PCs, a quarterly recovery exercise that alternates between them and more time for remote support.",
     approachTitle: "Prove a critical PC can be recovered",
     approach: "Choose two Windows PCs that would interrupt your business if they failed. RAW backs up the whole machine on each. Each quarter we exercise one recovery in isolation, record the result and alternate to the other PC next quarter.",
     storageGB: 5000, historyDays: 90,

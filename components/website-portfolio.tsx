@@ -7,7 +7,7 @@ const projects = [
     relationship: "RAW’s own website",
     image: "raw",
     alt: "Copper lettering and a dark mountain illustration on the RAW homepage",
-    description: "The site you’re on. I built it so local businesses can find the right service, see pricing and get in touch.",
+    description: "The site you’re on. I built it so small businesses can find the right service, see pricing and get in touch.",
   },
   {
     name: "JBI Construction",

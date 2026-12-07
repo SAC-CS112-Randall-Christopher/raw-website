@@ -1,30 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeroVisual } from "../../components/page-hero-visual";
+import { remoteServiceArea, siteUrl } from "../../lib/discovery";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://randallautomationworks.com";
+const title = "Remote GIS Modernization & ArcGIS Implementation | RAW";
 
 export const metadata: Metadata = {
-  title: "GIS Modernization & ArcGIS Implementation | Western Colorado",
+  title: { absolute: title },
   description:
-    "Modernize legacy GIS systems or implement a new ArcGIS environment with Survey123, Field Maps, GPS/GNSS data, maintenance databases, asset history and CIP forecasting.",
+    "Remote GIS modernization across the United States for utilities, districts and field teams. Plan ArcGIS, Survey123, Field Maps and maintenance-data workflows.",
   alternates: { canonical: "/gis-modernization" },
   robots: { index: true, follow: true },
   openGraph: {
     type: "website",
     locale: "en_US",
     siteName: "Randall Automation Works",
-    title: "GIS Modernization & ArcGIS Implementation | Western Colorado",
+    title,
     description:
-      "Turn legacy maps, spreadsheets and disconnected maintenance records into a current ArcGIS-based planning system for field operations, asset history and capital improvement forecasting.",
+      "Turn legacy maps and maintenance records into an ArcGIS-based planning system. RAW delivers GIS modernization remotely across the United States.",
     url: "/gis-modernization",
     images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "Randall Automation Works" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "GIS Modernization & ArcGIS Implementation | Western Colorado",
+    title,
     description:
-      "Modern ArcGIS, Survey123 and maintenance-data workflows for utilities, special districts and field-focused organizations.",
+      "Remote ArcGIS, Survey123 and maintenance-data projects for utilities, special districts and field teams across the United States.",
     images: ["/opengraph-image.png"],
   },
 };
@@ -42,12 +43,8 @@ const serviceData = {
   "@context": "https://schema.org",
   "@type": "Service",
   name: "GIS Modernization and ArcGIS Implementation",
-  provider: {
-    "@type": "Organization",
-    name: "Randall Automation Works",
-    url: siteUrl,
-  },
-  areaServed: "Western Colorado",
+  provider: { "@id": siteUrl + "/#business" },
+  areaServed: remoteServiceArea,
   serviceType: "GIS modernization, ArcGIS implementation, Survey123 configuration and maintenance data integration",
   description:
     "Modernize legacy GIS systems or implement a new ArcGIS environment that connects field data, maintenance history, asset information and management reporting for stronger capital improvement planning.",
@@ -68,7 +65,8 @@ export default function GisModernizationPage() {
           <div className="page-hero-side">
             <p className="lead">
               Modernize an existing GIS—or build one where none exists—using the ArcGIS suite, Survey123,
-              structured maintenance databases and practical field-to-office workflows.
+              structured maintenance databases and practical field-to-office workflows. RAW delivers this work remotely
+              across the United States. <Link href="/gis-and-field-operations">Physical field work</Link> is available in Western Colorado.
             </p>
             <PageHeroVisual slug="gis-modernization" />
           </div>

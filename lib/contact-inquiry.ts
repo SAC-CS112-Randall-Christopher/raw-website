@@ -1,4 +1,4 @@
-import { contactLocations, contactServiceLabel, engagementLabel, inquirySelection, needsQuantityQuote, quantityLabel, validQuantity } from "./contact-services";
+import { contactLocation, contactServiceLabel, deliveryOption, engagementLabel, inquirySelection, isOutsideOnSiteArea, needsQuantityQuote, quantityLabel, validQuantity } from "./contact-services";
 import { monthlyMinimum, monthlyPrice, offerById } from "./service-catalog";
 import { marketingCampaigns, marketingChannels, publicMarketingPath } from "./marketing-events";
 
@@ -48,8 +48,9 @@ function inquiryPayload(fields: Record<string, unknown>) {
   const organization = text("organization", 150);
   const phone = text("phone", 40);
   const message = text("message", 3500);
-  const location = contactLocations.find(item => item === text("location", 40));
-  if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !message || fields.consent !== "on" || !location) return null;
+  const location = contactLocation(text("location", 40));
+  const delivery = deliveryOption(text("delivery", 16) || "discuss");
+  if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !message || fields.consent !== "on" || !location || !delivery) return null;
 
   const selection = inquirySelection(new URLSearchParams({
     service: text("service", 80), engagement: text("engagement", 80),
@@ -66,6 +67,10 @@ function inquiryPayload(fields: Record<string, unknown>) {
   return {
     _subject: "New Randall Automation Works website inquiry",
     name, email, organization, phone, message, location,
+    delivery: delivery.label, delivery_id: delivery.value,
+    ...(delivery.value === "on-site" && isOutsideOnSiteArea(location) && {
+      delivery_note: "Outside scheduled Western Colorado coverage. Discuss hands-on work with the customer or their chosen local technician.",
+    }),
     consent: "Agreed to use these details to respond to this inquiry",
     service: contactServiceLabel(selection.service), service_id: selection.service || "general",
     engagement: engagementLabel(selection.engagement), engagement_id: selection.engagement || "general",
@@ -95,7 +100,7 @@ export async function handleContactInquiry(request: Request) {
   } catch {
     return json(400, "Check your inquiry and try again.");
   }
-  if (!payload) return json(400, "Check the required fields and the package quantity.");
+  if (!payload) return json(400, "Check the required fields, location, service preference and package quantity.");
   if (url.origin !== "https://randallautomationworks.com") return json(503, "Inquiry delivery is available on the live RAW site.");
 
   try {

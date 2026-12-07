@@ -16,6 +16,24 @@ export const engagementOptions = [
 
 export const contactLocations = ["Western Colorado", ...serviceTowns, "Elsewhere in Colorado", "Outside Colorado"] as const;
 
+export const deliveryOptions = [
+  { value: "discuss", label: "Let’s discuss" },
+  { value: "remote", label: "Remote help" },
+  { value: "on-site", label: "On-site visit" },
+] as const;
+
+export function contactLocation(value: string | null) {
+  return contactLocations.find(location => location === value);
+}
+
+export function isOutsideOnSiteArea(location: string) {
+  return location === "Elsewhere in Colorado" || location === "Outside Colorado";
+}
+
+export function deliveryOption(value: string | null) {
+  return deliveryOptions.find(option => option.value === value);
+}
+
 export type InquirySelection = {
   service: string;
   engagement: string;
@@ -23,6 +41,7 @@ export type InquirySelection = {
   quantity: string;
   custom: boolean;
   location: string;
+  delivery: string;
 };
 
 const serviceChoice = (id: string | null) => contactServiceOptions.find(option => option.value === id);
@@ -50,18 +69,38 @@ export function needsQuantityQuote(offer: Offer, quantity: number) {
   return plan ? quantity > plan.computers : (["site", "website", "application"].includes(offer.price.unit) && quantity > 1);
 }
 
+export type InquirySearchParams = Record<string, string | string[] | undefined>;
+
+export function inquiryQuery(searchParams: InquirySearchParams) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(searchParams)) {
+    const first = Array.isArray(value) ? value[0] : value;
+    if (first) query.set(key, first);
+  }
+  return query;
+}
+
 export function inquirySelection(query: URLSearchParams): InquirySelection {
   const requestedOffer = query.get("offer");
   const offer = offerById(requestedOffer);
   const quantity = query.get("quantity") ?? "";
-  const location = contactLocations.find(item => item === query.get("location")) ?? "Western Colorado";
-  if (requestedOffer && !offer) return { service: "", engagement: "", offer: "", quantity: "", custom: false, location };
+  const location = contactLocation(query.get("location")) ?? "";
+  const delivery = deliveryOption(query.get("delivery"))?.value ?? "discuss";
+  if (requestedOffer && !offer) return { service: "", engagement: "", offer: "", quantity: "", custom: false, location, delivery };
   const custom = query.get("custom") === "yes" && (Boolean(offer) || query.get("engagement") === "ongoing");
   return {
     service: offer?.service ?? serviceChoice(query.get("service"))?.value ?? "",
     engagement: offer ? "ongoing" : engagementChoice(query.get("engagement"))?.value ?? "",
     offer: offer?.id ?? "",
     quantity: offer && validQuantity(quantity, offer, custom) ? quantity : "",
-    custom, location,
+    custom, location, delivery,
   };
+}
+
+export function inquiryHref(path: "/contact" | "/service-area", selection: Partial<InquirySelection>, anchor = "") {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(selection)) {
+    if (value) query.set(key, value === true ? "yes" : value);
+  }
+  return path + (query.size ? "?" + query.toString() : "") + anchor;
 }

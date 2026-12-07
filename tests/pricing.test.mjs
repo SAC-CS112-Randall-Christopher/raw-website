@@ -179,9 +179,13 @@ test("linked package pages preserve the offer and the editable custom quote thro
   }
   const locations = await render("/service-area");
   for (const town of ["Austin", "Cedaredge", "Clifton", "Delta", "Fruita", "Fruitvale", "Grand Junction", "Gunnison", "Hotchkiss", "Montrose", "Mountain Village", "Olathe", "Orchard City", "Orchard Mesa", "Ouray", "Palisade", "Paonia", "Redlands", "Ridgway", "Telluride"]) {
-    assert.ok(locations.includes('/contact?location=' + encodeURIComponent(town)));
-    assert.equal((await submit({ location: town })).status, 200);
+    const links = [...locations.matchAll(/href="(\/contact\?[^"]+)"/g)];
+    const query = links.map(match => new URL(match[1].replaceAll("&amp;", "&"), origin).searchParams)
+      .find(params => params.get("location") === town);
+    assert.equal(query?.get("delivery"), "on-site", town);
+    assert.equal((await submit(Object.fromEntries(query))).status, 200);
     assert.equal(lead.location, town);
+    assert.equal(lead.delivery_id, "on-site");
   }
   assert.ok(sitemap.includes(origin + "/service-area</loc>"));
   const unknown = await worker.fetch(new Request(origin + "/packages/unknown-offer"), env, ctx);
@@ -192,5 +196,88 @@ test("linked package pages preserve the offer and the editable custom quote thro
     assert.ok(html.includes(storage));
     if (id !== "it-essentials") assert.match(html, /Banked time never expires/);
     else assert.doesNotMatch(html, /Banked time never expires/);
+  }
+});
+
+test("coverage links keep package, scope and location while choosing a delivery preference", async t => {
+  const preselected = { location: "Outside Colorado", quantity: "5", custom: "yes" };
+  const packageQuery = new URLSearchParams({ ...preselected, offer: "business-plus", delivery: "remote" });
+  const packageHtml = await render("/packages/business-care?" + packageQuery);
+  const coverageHref = packageHtml.match(/href="(\/service-area\?[^"]+)"/)?.[1];
+  assert.ok(coverageHref);
+  const context = { ...preselected, offer: "business-care", service: "it", engagement: "ongoing", delivery: "remote" };
+  const coverage = new URL(coverageHref.replaceAll("&amp;", "&"), origin);
+  assert.deepEqual(Object.fromEntries(coverage.searchParams), context);
+  const directHref = packageHtml.replaceAll("<!-- -->", "").match(/href="(\/contact\?[^"]+)"[^>]*>Ask about Business Care/)?.[1];
+  assert.ok(directHref);
+  assert.deepEqual(Object.fromEntries(new URL(directHref.replaceAll("&amp;", "&"), origin).searchParams), context);
+  const areaHtml = await render(coverage.pathname + coverage.search);
+  assert.match(areaHtml, /Asking about <strong>Business Care/);
+  const inquiry = [...areaHtml.matchAll(/href="(\/contact\?[^"]+)"/g)]
+    .map(match => Object.fromEntries(new URL(match[1].replaceAll("&amp;", "&"), origin).searchParams))
+    .find(fields => fields.delivery === "remote");
+  assert.deepEqual(inquiry, context);
+  const handsOnHref = areaHtml.match(/href="(\/contact\?[^"]+)"[^>]*>Discuss hands-on work/)?.[1];
+  const anotherLocationHref = areaHtml.match(/href="(\/contact\?[^"]+)"[^>]*>Ask about another location/)?.[1];
+  assert.ok(handsOnHref);
+  assert.ok(anotherLocationHref);
+  assert.deepEqual(Object.fromEntries(new URL(handsOnHref.replaceAll("&amp;", "&"), origin).searchParams), { ...context, delivery: "discuss" });
+  const selectionWithoutLocation = { ...context };
+  delete selectionWithoutLocation.location;
+  assert.deepEqual(Object.fromEntries(new URL(anotherLocationHref.replaceAll("&amp;", "&"), origin).searchParams), { ...selectionWithoutLocation, delivery: "discuss" });
+
+  let lead;
+  t.mock.method(globalThis, "fetch", async (_url, init) => {
+    lead = JSON.parse(init.body);
+    return Response.json({ ok: true });
+  });
+  const message = "Portland, OR. Prefer 10 a.m. Pacific. Quote additional workstation coverage.";
+  assert.equal((await submit({ ...inquiry, message })).status, 200);
+  assert.equal(lead.message, message);
+  assert.equal(lead.location, "Outside Colorado");
+  assert.equal(lead.delivery, "Remote help");
+  assert.equal(lead.delivery_id, "remote");
+  assert.equal(lead.inquiry_type, "Custom package quote");
+  assert.equal(lead.service_id, "it");
+  assert.equal(lead.engagement_id, "ongoing");
+  assert.equal(lead.package_id, "business-care");
+  assert.equal(lead.published_price_basis, "$449/month");
+  assert.equal(lead.requested_quantity, 5);
+  assert.equal((await submit({ ...inquiry, location: "Montrose" })).status, 200);
+  assert.equal(lead.location, "Montrose");
+  assert.equal(lead.delivery_id, "remote");
+  assert.equal(lead.delivery_note, undefined);
+  for (const location of ["Outside Colorado", "Elsewhere in Colorado"]) {
+    assert.equal((await submit({ ...inquiry, location, delivery: "on-site" })).status, 200);
+    assert.equal(lead.location, location);
+    assert.equal(lead.delivery_id, "on-site");
+    assert.match(lead.delivery_note, /chosen local technician/);
+  }
+  assert.equal((await submit({ ...inquiry, location: "Montrose", delivery: "on-site" })).status, 200);
+  assert.equal(lead.delivery_note, undefined);
+
+  const serviceHtml = await render("/service-area?service=cloud&engagement=project&location=Elsewhere+in+Colorado");
+  const serviceInquiry = [...serviceHtml.matchAll(/href="(\/contact\?[^"]+)"/g)]
+    .map(match => Object.fromEntries(new URL(match[1].replaceAll("&amp;", "&"), origin).searchParams))
+    .find(fields => fields.delivery === "remote");
+  assert.deepEqual(serviceInquiry, { service: "cloud", engagement: "project", location: "Elsewhere in Colorado", delivery: "remote" });
+});
+
+test("requires a valid location, bounds delivery input and accepts prior inquiry values", async t => {
+  const captured = [];
+  t.mock.method(globalThis, "fetch", async (_url, init) => {
+    captured.push(JSON.parse(init.body));
+    return Response.json({ ok: true });
+  });
+  for (const fields of [
+    { location: "" }, { location: "Atlantis" }, { location: "x".repeat(41) },
+    { delivery: "dispatch" }, { delivery: "x".repeat(17) }, { delivery: false },
+  ]) assert.equal((await submit(fields)).status, 400, JSON.stringify(fields));
+  assert.equal(captured.length, 0);
+  for (const location of ["Outside Colorado", "Elsewhere in Colorado", "Western Colorado", "Grand Junction"]) {
+    assert.equal((await submit({ service: "it", engagement: "one-time", location })).status, 200);
+    assert.equal(captured.at(-1).location, location);
+    assert.equal(captured.at(-1).delivery_id, "discuss");
+    assert.equal(captured.at(-1).service_id, "it");
   }
 });

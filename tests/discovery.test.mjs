@@ -208,13 +208,28 @@ test("company identity links are visible and do not introduce unverified busines
   const html = await render("/");
   const business = schemas(html).find(node => node["@type"] === "Organization");
   assert.equal(business.alternateName, "RAW");
-  assert.deepEqual(business.areaServed, ["Austin, Colorado", "Cedaredge, Colorado", "Clifton, Colorado", "Delta, Colorado", "Fruita, Colorado", "Fruitvale, Colorado", "Grand Junction, Colorado", "Gunnison, Colorado", "Hotchkiss, Colorado", "Montrose, Colorado", "Mountain Village, Colorado", "Olathe, Colorado", "Orchard City, Colorado", "Orchard Mesa, Colorado", "Ouray, Colorado", "Palisade, Colorado", "Paonia, Colorado", "Redlands, Colorado", "Ridgway, Colorado", "Telluride, Colorado", "Western Colorado"]);
+  assert.deepEqual(business.areaServed, ["United States", "Austin, Colorado", "Cedaredge, Colorado", "Clifton, Colorado", "Delta, Colorado", "Fruita, Colorado", "Fruitvale, Colorado", "Grand Junction, Colorado", "Gunnison, Colorado", "Hotchkiss, Colorado", "Montrose, Colorado", "Mountain Village, Colorado", "Olathe, Colorado", "Orchard City, Colorado", "Orchard Mesa, Colorado", "Ouray, Colorado", "Palisade, Colorado", "Paonia, Colorado", "Redlands, Colorado", "Ridgway, Colorado", "Telluride, Colorado", "Western Colorado"]);
   assert.equal(business.sameAs.length, 3);
   for (const url of business.sameAs) assert.ok(html.includes(`href="${url.replaceAll("&", "&amp;")}"`), url);
   assert.ok(business.sameAs.includes("https://www.linkedin.com/company/randall-automation-works/"));
   assert.ok(business.sameAs.includes("https://www.facebook.com/profile.php?id=61596442131168"));
   assert.ok(business.sameAs.includes("https://x.com/RandallAutoRAW"));
   for (const field of ["address", "openingHours", "openingHoursSpecification", "aggregateRating", "review", "taxID"]) assert.equal(business[field], undefined, field);
+});
+
+test("reports remote and physical work in their respective service areas", async () => {
+  const areas = schemas(await render("/service-area")).find(node => node["@graph"])["@graph"];
+  const remote = areas.find(service => service.url.endsWith("#remote"));
+  const onSite = areas.find(service => service.url.endsWith("#on-site"));
+  assert.deepEqual(remote.areaServed, ["United States"]);
+  assert.ok(onSite.areaServed.includes("Western Colorado"));
+  assert.ok(onSite.areaServed.includes("Montrose, Colorado"));
+  assert.ok(!onSite.areaServed.includes("United States"));
+
+  const website = schemas(await render("/website-design")).find(node => node["@type"] === "Service");
+  assert.deepEqual(website.areaServed, remote.areaServed);
+  const it = schemas(await render("/it-services")).find(node => node["@type"] === "Service");
+  assert.deepEqual(it.areaServed, [...remote.areaServed, ...onSite.areaServed]);
 });
 
 test("public discovery permits useful previews while review-only demos remain noindex", async () => {

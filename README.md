@@ -1,6 +1,6 @@
 # Randall Automation Works website
 
-A portable Next.js website for Randall Automation Works, offering AI and IT services to small businesses in Montrose and Western Colorado. The site introduces everyday IT support, AI setup and training, cloud and backups, and business software before its more specialized capabilities.
+A portable Next.js website for Randall Automation Works, offering IT, AI and cybersecurity to small businesses remotely across the United States and on-site in Western Colorado. The site introduces everyday IT support, AI setup and training, cloud and backups, and business software before its more specialized capabilities.
 
 ## Current status
 
@@ -8,7 +8,7 @@ The business is **Randall Automation Works LLC**, founded by Chris Randall, and 
 
 The current identity follows the copper, charcoal and blue business card. See [`BRAND.md`](./BRAND.md), the outlined logo masters and tokens in `public/brand/`, and the visual guide in `design/raw-brand-2026/`. Historical concepts are retained for reference. Use the current masters for the website, documents, email and social graphics.
 
-The contact form validates in the browser and submits to a client-owned Formspree endpoint. Business email and phone links provide a direct fallback.
+The contact form submits to the same-origin Worker. The Worker validates the inquiry and forwards it to the client-owned Formspree endpoint on the live site. Business email and phone links provide a direct fallback.
 
 ## Requirements
 
@@ -28,7 +28,7 @@ The private Sites checkout uses its included Vinext development and build script
 
 Run `npm run build`. The current build produces a Cloudflare-compatible Worker artifact through Vinext. The application code uses standard Next.js App Router, React, CSS and public assets.
 
-Before public launch:
+Release checks:
 
 - Set `NEXT_PUBLIC_SITE_URL` to the canonical `https://` domain.
 - Connect a client-owned contact-form provider.
@@ -60,8 +60,7 @@ Keep DNS, hosting, form delivery, analytics and scheduling under client-owned ac
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Public launch | Canonical domain used by metadata, sitemap and robots files |
-| `NEXT_PUBLIC_CONTACT_FORM_ACTION` | Contact form | Replaceable public form endpoint; currently Formspree |
+| `NEXT_PUBLIC_SITE_URL` | Production | Canonical domain used by metadata, sitemap and robots files |
 | `NEXT_PUBLIC_SCHEDULING_URL` | Optional | Client-owned scheduling link |
 | `NEXT_PUBLIC_ANALYTICS_ID` | Optional | Reserved for a replaceable analytics provider |
 
@@ -69,13 +68,7 @@ Never place passwords, API secrets or private tokens in variables prefixed with 
 
 ## Contact-form adapter
 
-`components/contact-form.tsx` performs browser-side validation and submits to the endpoint configured by `NEXT_PUBLIC_CONTACT_FORM_ACTION`. The current Formspree endpoint remains as a safe build fallback until the Cloudflare variable is configured.
-
-The adapter can later be replaced with:
-
-- a client-owned form endpoint;
-- a small same-origin API route that sends mail through a client-owned provider; or
-- a host-native form adapter.
+The browser submits to `/api/contact`. The Worker validates the selections in `lib/contact-inquiry.ts` and forwards valid live inquiries to Formspree. Inquiry delivery tests use a capture transport and fixture data.
 
 Keep the honeypot, consent language and warning against submitting sensitive information. Add Cloudflare Turnstile if automated spam becomes material.
 

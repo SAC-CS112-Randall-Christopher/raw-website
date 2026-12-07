@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { MobileNav } from "./mobile-nav";
 import { GoogleAnalyticsPreference } from "./google-analytics-preference";
-import { companyProfiles, publicServices } from "../lib/discovery";
+import { companyProfiles, coverageStatement, publicServices } from "../lib/discovery";
 
 const contactEmail = "chris@randallautomationworks.com";
 export const contactEmailLink = `mailto:${contactEmail}`;
@@ -50,7 +50,7 @@ export function Footer() {
           <Link className="brand brand-light" href="/" aria-label="Randall Automation Works home">
             <Mark />
           </Link>
-          <p>AI &amp; IT services for small businesses.<br />Montrose · Western Colorado.</p>
+          <p>IT, AI &amp; cybersecurity for small businesses.</p>
           <div className="footer-contact">
             <a href={contactEmailLink}>{contactEmail}</a>
             <a href={contactPhoneLink}>{contactPhone}</a>
@@ -89,7 +89,7 @@ export function Footer() {
         </div>
       </div>
       <div className="shell footer-bottom">
-        <span>Based in Montrose, serving Grand Junction and communities across Western Colorado.</span>
+        <span>{coverageStatement}</span>
         <span>© {new Date().getFullYear()} Randall Automation Works</span>
       </div>
       <div className="shell"><GoogleAnalyticsPreference /></div>

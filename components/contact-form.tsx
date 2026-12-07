@@ -1,13 +1,13 @@
 "use client";
 
 import { type FormEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { contactLocations, contactServiceOptions, engagementOptions, inquirySelection, needsQuantityQuote, quantityLabel } from "../lib/contact-services";
+import { contactLocations, contactServiceOptions, deliveryOptions, engagementOptions, inquirySelection, isOutsideOnSiteArea, needsQuantityQuote, quantityLabel, type InquirySelection } from "../lib/contact-services";
 import { monthlyMinimum, monthlyPrice, offerById, offers } from "../lib/service-catalog";
 import { recordGoogleEvent } from "../lib/google-analytics";
 import { marketingContext, recordMarketingEvent } from "../lib/marketing-client";
 import { marketingCampaign } from "../lib/marketing-events";
 
-const empty = { service: "", engagement: "", offer: "", quantity: "", custom: false, location: "Western Colorado" };
+const empty = inquirySelection(new URLSearchParams());
 const serverSearch = () => null;
 const browserSearch = () => window.location.search;
 function subscribeToLocation(notify: () => void) {
@@ -19,9 +19,9 @@ export function ContactForm() {
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "complete" | "error">("idle");
   const [errorText, setErrorText] = useState("");
   const search = useSyncExternalStore(subscribeToLocation, browserSearch, serverSearch);
-  const [draft, setDraft] = useState<{ search: string | null; choice: typeof empty }>();
+  const [draft, setDraft] = useState<{ search: string | null; choice: InquirySelection }>();
   const selection = draft && draft.search === search ? draft.choice : search === null ? empty : inquirySelection(new URLSearchParams(search));
-  function setSelection(choice: typeof empty) { setDraft({ search, choice }); }
+  function setSelection(choice: InquirySelection) { setDraft({ search, choice }); }
   const inFlight = useRef(false);
   const sent = useRef(false);
   const resultRef = useRef<HTMLParagraphElement>(null);
@@ -86,7 +86,7 @@ export function ContactForm() {
   }
 
   return (
-    <form className="contact-form" method="post" action="/api/contact" onSubmit={handleSubmit} aria-describedby="form-note" aria-busy={status === "submitting"}>
+    <form id="inquiry" className="contact-form" method="post" action="/api/contact" onSubmit={handleSubmit} aria-describedby="form-note" aria-busy={status === "submitting"}>
       <h2>Send a new inquiry</h2>
       <noscript><p>To send this form, turn on JavaScript, or <a href="mailto:chris@randallautomationworks.com">email Chris</a> or <a href="tel:+19707872161">call (970) 787-2161</a>.</p></noscript>
       <label className="form-honeypot" aria-hidden="true">
@@ -95,11 +95,11 @@ export function ContactForm() {
       </label>
       <div className="form-row">
         <label><span>Name <span aria-hidden="true">*</span></span><input name="name" autoComplete="name" maxLength={100} required /></label>
-        <label>Organization<input name="organization" autoComplete="organization" maxLength={150} /></label>
+        <label>Business or organization (optional)<input name="organization" autoComplete="organization" maxLength={150} /></label>
       </div>
       <div className="form-row">
         <label><span>Email <span aria-hidden="true">*</span></span><input name="email" type="email" autoComplete="email" maxLength={254} required /></label>
-        <label>Phone<input name="phone" type="tel" autoComplete="tel" maxLength={40} /></label>
+        <label>Phone (optional)<input name="phone" type="tel" autoComplete="tel" maxLength={40} /></label>
       </div>
       <div className="form-row">
         <label>
@@ -122,19 +122,31 @@ export function ContactForm() {
       </div>
       <div className="form-row">
         <label>
-          Package or add-on (optional)
-          <select name="offer" value={selection.offer} onChange={event => changeOffer(event.target.value)}>
-            <option value="">No package selected</option>
-            {offers.map(offer => <option key={offer.id} value={offer.id}>{offer.name}</option>)}
+          <span>Business location <span aria-hidden="true">*</span></span>
+          <select name="location" value={selection.location} required onChange={event => setSelection({ ...selection, location: event.target.value })}>
+            <option value="">Choose your location</option>
+            {contactLocations.map(location => <option key={location} value={location}>{location === "Outside Colorado" ? "Elsewhere in the U.S. (remote service)" : location}</option>)}
           </select>
         </label>
         <label>
-          Location
-          <select name="location" value={selection.location} onChange={event => setSelection({ ...selection, location: event.target.value })}>
-            {contactLocations.map(location => <option key={location}>{location}</option>)}
+          How would you prefer to get help?
+          <select name="delivery" value={selection.delivery} aria-describedby="delivery-note" onChange={event => setSelection({ ...selection, delivery: event.target.value })}>
+            {deliveryOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
         </label>
       </div>
+      <p id="delivery-note" className="form-note" aria-live="polite">
+        {selection.delivery === "on-site" && isOutsideOnSiteArea(selection.location)
+          ? "RAW schedules visits in Western Colorado. Chris can discuss next steps for hands-on work with you or your chosen local technician."
+          : "Remote help is available throughout the U.S. RAW schedules on-site visits in Western Colorado."}
+      </p>
+      <label>
+        Package or add-on (optional)
+        <select name="offer" value={selection.offer} onChange={event => changeOffer(event.target.value)}>
+          <option value="">No package selected</option>
+          {offers.map(offer => <option key={offer.id} value={offer.id}>{offer.name}</option>)}
+        </select>
+      </label>
       {selection.engagement === "ongoing" && <label className="consent">
         <input type="checkbox" name="custom" value="yes" checked={selection.custom} onChange={event => setSelection({ ...selection, custom: event.target.checked })} />
         <span>Request a custom package{selected ? ` based on ${selected.name}` : ""}</span>
@@ -155,10 +167,11 @@ export function ContactForm() {
           <small>Your selection is an inquiry. Service begins after we agree on scope and onboarding.</small>
         </div>
       )}
-      <label>
-        <span>Tell us what you need help with <span aria-hidden="true">*</span></span>
-        <textarea name="message" rows={5} maxLength={3500} required placeholder="Tell us what needs fixing, setting up or improving, and when you need help." />
-      </label>
+      <div className="contact-message">
+        <label htmlFor="inquiry-message"><span>Tell us what you need help with <span aria-hidden="true">*</span></span></label>
+        <p id="message-help" className="form-note">For example, “Our shared mailbox stopped working.” Include your city, state and any preferred times and time zone.</p>
+        <textarea id="inquiry-message" name="message" rows={5} maxLength={3500} required aria-describedby="message-help" />
+      </div>
       <label className="consent">
         <input name="consent" type="checkbox" required />
         <span>I agree that these details may be used to respond to this inquiry. Please leave out passwords, protected records and sensitive operational information.</span>

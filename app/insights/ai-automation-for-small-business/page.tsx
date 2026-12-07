@@ -45,7 +45,7 @@ const articleData = {
   headline: title,
   description,
   datePublished: "2026-08-16",
-  dateModified: "2026-11-12",
+  dateModified: "2026-12-07",
   mainEntityOfPage: `${siteUrl}${canonicalPath}`,
   image: `${siteUrl}/opengraph-image.png`,
   author: {
@@ -280,7 +280,7 @@ export default function SmallBusinessAutomationArticle() {
             <section>
               <h2>The best automation project should leave the business easier to run</h2>
               <p>A successful project is not the one with the most AI. It is the one that reduces friction without creating a new black box employees have to babysit.</p>
-              <p>For small businesses in Montrose, Grand Junction and across Western Colorado, that may mean one carefully designed workflow connecting the tools you already use. Randall Automation Works can assess the process, identify the highest-value constraint and build a pilot with measurable boundaries.</p>
+              <p>Start with one workflow that connects the tools you already use. Randall Automation Works can assess the process and help you test a defined change. RAW works remotely with small businesses across the United States and offers on-site support in Western Colorado.</p>
             </section>
           </div>
         </div>
