@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 
-const publishedRouteCount = 49;
+const publishedRouteCount = 50;
 const productionTitle = /<title>Small Business IT, AI &amp; Cybersecurity \| RAW<\/title>/i;
 const developmentPreviewMeta = /<meta(?=[^>]*\bname=["']codex-preview["'])[^>]*>/i;
 const productionCanonical = /<link(?=[^>]*\brel=["']canonical["'])(?=[^>]*\bhref=["']https:\/\/randallautomationworks\.com\/?["'])[^>]*>/i;
@@ -28,6 +28,44 @@ test("serves the current RAW favicon through explicit and default icon URLs", as
   }
   assert.doesNotMatch(html, /rel="icon"[^>]+raw-favicon-32\.png/);
 });
+
+test("shows trusted providers with their actual relationship, artwork and service links", async () => {
+  const [page, home, sitemap] = await Promise.all(
+    ["/partners", "/", "/sitemap.xml"].map(renderReviewPage),
+  );
+  const main = page.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
+  assert.ok(main);
+  assert.match(main, /<h1>Trusted partners<\/h1>/);
+  assert.match(main, /<ul class="partners-list" role="list"/);
+
+  const cards = main.match(/<li class="partner-profile">[\s\S]*?<\/li>/g);
+  assert.equal(cards?.length, 3);
+  const expected = [
+    ["DigitalOcean", "Registered Channel Partner", "digitalocean.png", "/cloud-backups"],
+    ["Veeam", "Member of the Veeam Value-Added Reseller and Veeam Cloud &amp; Service Provider programs", null, "/cloud-backups"],
+    ["Level.io", "Endpoint management platform", "level.png", "/it-services"],
+  ];
+  for (const [index, [name, relationship, image, href]] of expected.entries()) {
+    const card = cards[index];
+    const heading = card.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/)?.[1];
+    assert.ok(heading?.includes(name), name);
+    assert.ok(card.includes(relationship), relationship);
+    assert.ok(card.includes('href="' + href + '"'), href);
+    if (image) {
+      assert.ok(card.includes('src="/partners/' + image + '"'), image);
+      const bytes = await readFile(new URL("../dist/client/partners/" + image, import.meta.url));
+      assert.equal(bytes.subarray(1, 4).toString(), "PNG");
+    } else {
+      assert.doesNotMatch(card, /<img\b/);
+    }
+  }
+
+  assert.match(main, /<a\b[^>]*\bhref="\/contact"[^>]*>Talk to Chris<\/a>/);
+  assert.equal(canonicalUrl(page), "https://randallautomationworks.com/partners");
+  assert.match(home, /href="\/partners">Trusted partners<\/a>/);
+  assert.match(sitemap, /https:\/\/randallautomationworks\.com\/partners<\/loc>/);
+});
+
 
 test("renders production branding without staging metadata", async () => {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);

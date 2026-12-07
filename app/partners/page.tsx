@@ -1,0 +1,101 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { publicSearchRobots } from "../../lib/discovery";
+import "./partners.css";
+
+const title = "Trusted Partners";
+const description = "Meet the cloud, backup, and endpoint technology providers Randall Automation Works works with to support small businesses.";
+
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: "/partners" },
+  robots: publicSearchRobots,
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    siteName: "Randall Automation Works",
+    title,
+    description,
+    url: "/partners",
+    images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "Randall Automation Works" }],
+  },
+  twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image.png"] },
+};
+
+const providers = [
+  {
+    name: "DigitalOcean",
+    relationship: "Registered Channel Partner",
+    description: "We help small businesses plan and manage DigitalOcean cloud hosting for websites and business applications.",
+    href: "/cloud-backups",
+    linkLabel: "Explore cloud hosting",
+    // Standard horizontal RGB logo from DigitalOcean's official logo suite.
+    logo: { src: "/partners/digitalocean.png", width: 834, height: 146, includesName: true },
+  },
+  {
+    name: "Veeam",
+    relationship: "Member of the Veeam Value-Added Reseller and Veeam Cloud & Service Provider programs",
+    description: "We help you choose backup coverage for workstations and servers, plan retention, and test that you can restore what matters.",
+    href: "/cloud-backups",
+    linkLabel: "Explore backup and recovery",
+    // The ProPartner branding guide limits company-logo use for VCSP listings.
+    logo: null,
+  },
+  {
+    name: "Level.io",
+    relationship: "Endpoint management platform",
+    description: "We’ve selected Level for device monitoring, patch management, and remote support on computers we’re authorized to manage.",
+    href: "/it-services",
+    linkLabel: "Explore managed IT support",
+    // Product mark from Level's official site. This is not a partner badge.
+    logo: { src: "/partners/level.png", width: 180, height: 180, includesName: false },
+  },
+];
+
+export default function PartnersPage() {
+  return (
+    <main id="main-content">
+      <section className="page-hero">
+        <div className="shell page-hero-inner">
+          <h1>Trusted partners</h1>
+          <p className="lead">Meet our technology partners and the platforms we’ve chosen for cloud hosting, backup, and day-to-day IT support.</p>
+        </div>
+      </section>
+
+      <div className="shell partners-layout">
+        <ul className="partners-list" role="list" aria-label="Technology partners and providers">
+          {providers.map((provider) => (
+            <li className="partner-profile" key={provider.name}>
+              <h2 className="partner-identity">
+                {provider.logo && (
+                  <Image
+                    src={provider.logo.src}
+                    width={provider.logo.width}
+                    height={provider.logo.height}
+                    className={provider.logo.includesName ? "partner-wordmark" : "partner-mark"}
+                    alt={provider.logo.includesName ? provider.name : ""}
+                    unoptimized
+                  />
+                )}
+                {!provider.logo?.includesName && provider.name}
+              </h2>
+              <p className="partner-relationship">{provider.relationship}</p>
+              <p className="partner-description">{provider.description}</p>
+              <Link className="text-link" href={provider.href}>{provider.linkLabel}</Link>
+            </li>
+          ))}
+        </ul>
+
+        <section className="partner-project" aria-labelledby="partner-project-heading">
+          <div>
+            <h2 id="partner-project-heading">Planning an IT project?</h2>
+            <p>We’ll discuss who owns the accounts, what the service costs, and who handles ongoing support.</p>
+          </div>
+          <Link className="button button-primary" href="/contact">Talk to Chris</Link>
+        </section>
+      </div>
+    </main>
+  );
+}

@@ -40,6 +40,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: ["services", "it-services", "ai-services", "cloud-backups", "business-software", "cybersecurity", "utilities-and-special-districts", "small-businesses", "gis-and-field-operations", "responsible-ai-and-security", "local-ai-deployments", "hosted-ai-deployments", "workflow-automation-examples", "about"].includes(page.slug) ? .8 : .6,
     })),
     ...["/service-area", ...offers.map(packageHref)].map(path => ({ url: base + path, changeFrequency: "monthly" as const, priority: .8, lastModified: "2026-12-07" })),
+    { url: `${base}/partners`, changeFrequency: "monthly", priority: .6, lastModified: "2026-12-07" },
     { url: `${base}/gis-modernization`, changeFrequency: "monthly", priority: .9, lastModified: "2026-12-07" },
     { url: `${base}/insights`, changeFrequency: "weekly", priority: .7, lastModified: "2026-12-07" },
     ...Object.values(itCareGuides).map(guide => ({ url: base + "/insights/" + guide.slug, changeFrequency: "monthly" as const, priority: .8, lastModified: "dateModified" in guide ? guide.dateModified : guide.date })),

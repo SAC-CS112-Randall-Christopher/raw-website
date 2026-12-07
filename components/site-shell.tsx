@@ -77,6 +77,7 @@ export function Footer() {
           <h2>Working with RAW</h2>
           <TermLink href="/service-area">Areas We Serve</TermLink>
           <Link href="/about">About</Link>
+          <Link href="/partners">Trusted partners</Link>
           <Link href="/how-engagements-work">How it works</Link>
           <TermLink href="/pricing">Pricing</TermLink>
           <Link href="/frequently-asked-questions">Common questions</Link>
