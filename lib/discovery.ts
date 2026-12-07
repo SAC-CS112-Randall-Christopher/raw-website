@@ -13,13 +13,17 @@ export const publicSearchRobots: Metadata["robots"] = {
 };
 
 export const publicServices = [
-  { href: "/it-services", label: "IT Setup & Support", contact: "it" },
-  { href: "/ai-services", label: "AI Setup & Training", contact: "ai" },
-  { href: "/cloud-backups", label: "Cloud & Backups", contact: "cloud" },
-  { href: "/business-software", label: "Business Software", contact: "software" },
-  { href: "/website-design", label: "Website Design", contact: "website" },
-  { href: "/cybersecurity", label: "Cybersecurity", contact: "cybersecurity" },
+  { href: "/it-services", label: "IT Setup & Support", contact: "it", onSite: true },
+  { href: "/ai-services", label: "AI Setup & Training", contact: "ai", onSite: true },
+  { href: "/cloud-backups", label: "Cloud & Backups", contact: "cloud", onSite: true },
+  { href: "/business-software", label: "Business Software", contact: "software", onSite: false },
+  { href: "/website-design", label: "Website Design", contact: "website", onSite: false },
+  { href: "/cybersecurity", label: "Cybersecurity", contact: "cybersecurity", onSite: true },
 ] as const;
+
+export const smallBusinessTitle = "Small Business IT, AI & Cybersecurity | RAW";
+export const smallBusinessDescription = "Personal IT support, practical AI and cybersecurity for small businesses. Remote service across the United States and on-site support in Western Colorado.";
+export const coverageStatement = "Based in Montrose, Colorado. Serving small businesses remotely across the United States, with on-site support in Western Colorado.";
 
 // Company profiles supplied by Chris; personal profiles stay separate.
 export const companyProfiles = [
@@ -33,7 +37,9 @@ export const serviceTowns = [
   "Gunnison", "Hotchkiss", "Montrose", "Mountain Village", "Olathe", "Orchard City", "Orchard Mesa",
   "Ouray", "Palisade", "Paonia", "Redlands", "Ridgway", "Telluride",
 ] as const;
-export const serviceArea = [...serviceTowns.map(town => `${town}, Colorado`), "Western Colorado"];
+export const onSiteServiceArea = [...serviceTowns.map(town => `${town}, Colorado`), "Western Colorado"];
+export const remoteServiceArea = ["United States"];
+export const combinedServiceArea = [...remoteServiceArea, ...onSiteServiceArea];
 
 export function serializeStructuredData(value: unknown): string {
   return JSON.stringify(value).replace(/</g, "\\u003c");

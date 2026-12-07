@@ -1,8 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { MobileNav } from "./mobile-nav";
+import { TermLink } from "./term-link";
 import { GoogleAnalyticsPreference } from "./google-analytics-preference";
-import { companyProfiles, publicServices } from "../lib/discovery";
+import { companyProfiles, coverageStatement, publicServices } from "../lib/discovery";
 
 const contactEmail = "chris@randallautomationworks.com";
 export const contactEmailLink = `mailto:${contactEmail}`;
@@ -32,9 +33,9 @@ export function Header() {
         </Link>
         <nav className="desktop-nav" aria-label="Primary navigation">
           {primaryNav.map((item) => (
-            <Link key={item.href} href={item.href}>{item.label}</Link>
+            <TermLink key={item.href} href={item.href}>{item.label}</TermLink>
           ))}
-          <Link className="nav-contact" href="/contact">Contact Chris</Link>
+          <TermLink className="nav-contact" href="/contact">Contact Chris</TermLink>
         </nav>
         <MobileNav items={primaryNav} bookingLink={bookingLink} />
       </div>
@@ -50,7 +51,7 @@ export function Footer() {
           <Link className="brand brand-light" href="/" aria-label="Randall Automation Works home">
             <Mark />
           </Link>
-          <p>AI &amp; IT services for small businesses.<br />Montrose · Western Colorado.</p>
+          <p>IT, AI &amp; cybersecurity for small businesses.</p>
           <div className="footer-contact">
             <a href={contactEmailLink}>{contactEmail}</a>
             <a href={contactPhoneLink}>{contactPhone}</a>
@@ -60,8 +61,8 @@ export function Footer() {
         </div>
         <div>
           <h2>Services</h2>
-          {publicServices.map(({ href, label }) => <Link key={href} href={href}>{label}</Link>)}
-          <Link href="/services">All services</Link>
+          {publicServices.map(({ href, label }) => <TermLink key={href} href={href}>{label}</TermLink>)}
+          <TermLink href="/services">All services</TermLink>
         </div>
         <div>
           <h2>More ways to help</h2>
@@ -74,14 +75,14 @@ export function Footer() {
         </div>
         <div>
           <h2>Working with RAW</h2>
-          <Link href="/service-area">Areas We Serve</Link>
+          <TermLink href="/service-area">Areas We Serve</TermLink>
           <Link href="/about">About</Link>
           <Link href="/how-engagements-work">How it works</Link>
-          <Link href="/pricing">Pricing</Link>
+          <TermLink href="/pricing">Pricing</TermLink>
           <Link href="/frequently-asked-questions">Common questions</Link>
           <Link href="/workflow-automation-examples">Examples</Link>
           <Link href="/insights">Insights</Link>
-          <Link href="/contact">Contact</Link>
+          <TermLink href="/contact">Contact</TermLink>
           <Link href="/contact#existing-client-help">Existing-client help</Link>
           <Link href="/#reviews">Reviews &amp; feedback</Link>
           <Link href="/privacy">Privacy</Link>
@@ -89,7 +90,7 @@ export function Footer() {
         </div>
       </div>
       <div className="shell footer-bottom">
-        <span>Based in Montrose, serving Grand Junction and communities across Western Colorado.</span>
+        <span>{coverageStatement}</span>
         <span>© {new Date().getFullYear()} Randall Automation Works</span>
       </div>
       <div className="shell"><GoogleAnalyticsPreference /></div>

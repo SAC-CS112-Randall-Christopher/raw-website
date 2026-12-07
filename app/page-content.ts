@@ -1,3 +1,5 @@
+import { coverageStatement } from "../lib/discovery";
+import { launchOfferFaqs } from "../lib/launch-offer";
 import { careFaqs } from "../lib/service-catalog";
 
 export type InfoCard = { title: string; text: string; label?: string; details?: string[]; href?: string; linkLabel?: string };
@@ -16,11 +18,11 @@ export const pages: PageContent[] = [
   {
     slug: "website-design",
     navLabel: "Website Design",
-    metaTitle: "Small Business Website Design in Montrose, CO | RAW",
-    eyebrow: "Small-business website design · Montrose, Colorado",
+    metaTitle: "Small Business Website Design Nationwide | RAW",
+    eyebrow: "Small-business website design",
     title: "I built the website you’re on right now.",
-    lead: "When someone looks you up on their phone, make it easy for them to choose you. Show them your work, answer their first questions, and give them a clear way to call, book, or request a quote.",
-    metaDescription: "Small-business website design in Montrose and Western Colorado with WCAG 2.2 Level AA as the accessibility standard. See Chris Randall’s work and request a quote.",
+    lead: "Make it easy for customers to see your work and call, book or request a quote from their phones. I design and redesign websites for small businesses remotely across the United States.",
+    metaDescription: "Website design for small businesses across the United States, using WCAG 2.2 Level AA as the accessibility standard. See Chris Randall’s work and request a quote.",
     aside: "Have a site already? Send me the link and tell me what you’d like it to do better. Starting from scratch? Tell me what you do and how customers usually get in touch.",
     sections: [
       {
@@ -70,11 +72,11 @@ export const pages: PageContent[] = [
   {
     slug: "cybersecurity",
     navLabel: "Cybersecurity",
-    metaTitle: "Small Business Cybersecurity in Montrose, CO | RAW",
-    eyebrow: "Small-business cybersecurity · Montrose, Colorado",
+    metaTitle: "Small Business Cybersecurity & Remote Protection | RAW",
+    eyebrow: "Small-business cybersecurity",
     title: "Cybersecurity for businesses that have to keep running.",
-    lead: "I’ve been the sole person responsible for a water utility’s cybersecurity, IT infrastructure, and ongoing maintenance. That experience shapes how I protect the systems your team relies on, plan changes around your work, and prepare for recovery before you need it.",
-    metaDescription: "Small-business cybersecurity in Western Colorado. Explore Huntress endpoint threat detection, FortiGate firewall care and secure access for your office.",
+    lead: "I’ve been the sole person responsible for a water utility’s cybersecurity, IT infrastructure, and ongoing maintenance. I bring that experience to small businesses across the United States through remote account and device protection and supported firewall care. RAW schedules physical firewall installation in Western Colorado.",
+    metaDescription: "Remote small-business cybersecurity across the United States. Explore Huntress endpoint and identity protection, FortiGate firewall care and Western Colorado on-site service.",
     aside: "Tell me what would bring work to a standstill. We’ll start there. Keep passwords, access keys, and sensitive system details out of the contact form.",
     sections: [
       {
@@ -132,11 +134,11 @@ export const pages: PageContent[] = [
   {
     "slug": "pricing",
     "navLabel": "Pricing",
-    "metaTitle": "IT Support Plans & Service Pricing in Montrose, CO | RAW",
+    "metaTitle": "Small Business IT Plans & Remote Support Pricing | RAW",
     "eyebrow": "Transparent pricing · USD",
     "title": "IT care plans, service rates and project pricing.",
-    "lead": "Compare monthly IT care, backup and recovery, Microsoft 365 protection, website and application care, and office network management. See hourly rates and common one-time jobs.",
-    "metaDescription": "Compare RAW’s monthly IT care, security, backup, website and app plans, onboarding costs and hourly rates for Western Colorado small businesses.",
+    "lead": "Choose one-time help, ongoing care or a scoped project for your small business. Compare monthly IT plans, specialized care, hourly rates and common one-time jobs.",
+    "metaDescription": "Compare monthly and prepaid small-business IT care, hosting and specialized services. Remote support nationwide and on-site service in Western Colorado.",
     "aside": "Prices are in US dollars. We agree on onboarding, coverage and any additional costs before service begins.",
     "sections": [
       {
@@ -159,37 +161,9 @@ export const pages: PageContent[] = [
           {
             "title": "Workspace or standalone image backup",
             "text": "Ask about Google Workspace, a Microsoft 365 backup-only scope, server or NAS protection, or full-machine recovery outside a core plan.",
-            "href": "/contact?service=cloud&engagement=project",
+            "href": "/contact?service=cloud&engagement=ongoing&custom=yes",
             "linkLabel": "Request a workload quote"
           }
-        ],
-        priceRows: [
-              {"name":"Light Website Hosting","price":"From $79 / month","description":"Supported site hosting and agreed basic maintenance. Website design, form tests and recovery checks are separately scoped."},
-              {
-                  "name": "Business server protection",
-                  "price": "From $149 / server / month",
-                  "description": "Setup from $299. Server backups, supported immutable storage, monitoring and documented recovery procedures."
-                },
-              {
-                  "name": "Managed Linux VM — 2 GB RAM",
-                  "price": "From $149 / month",
-                  "description": "Routine monitoring, patching and agreed backups/support."
-                },
-              {
-                  "name": "Managed Linux VM — 4 GB RAM",
-                  "price": "From $179 / month",
-                  "description": "For a larger supported workload."
-                },
-              {
-                  "name": "Managed Linux VM — 8 GB RAM",
-                  "price": "From $249 / month",
-                  "description": "For a larger supported workload."
-                },
-              {
-                  "name": "Managed database, private AI or Windows hosting",
-                  "price": "Custom quote",
-                  "description": "Provider, licensing, workload and recovery requirements determine price."
-                }
         ]
       },
       {
@@ -204,7 +178,7 @@ export const pages: PageContent[] = [
           {
             "name": "On-site IT support",
             "price": "$115 / hour",
-            "description": "Scheduled help at your business; travel costs agreed before booking."
+            "description": "Scheduled help at your business in Western Colorado, with travel costs agreed before booking."
           },
           {
             "name": "AI consulting & training",
@@ -369,18 +343,19 @@ export const pages: PageContent[] = [
         "question": "Can I get a price before you start?",
         "answer": "Yes. The introductory 30-minute consultation is free. RAW confirms the scope, pricing basis, expected costs and timing before work begins. Hardware, licenses, provider usage, taxes and travel are identified where applicable."
       },
+      ...launchOfferFaqs,
       ...careFaqs
     ]
   },
   {
     "slug": "services",
     "navLabel": "Services",
-    "metaTitle": "AI & IT Services for Small Businesses | Montrose, CO | RAW",
+    "metaTitle": "IT, AI & Cybersecurity Services for Small Businesses | RAW",
     "eyebrow": "AI & IT Services for Small Businesses",
     "title": "Technology help for the work in front of you.",
-    "lead": "Get one-time help with technology, choose ongoing care or plan a defined project. RAW is accepting new clients in Montrose and across Western Colorado.",
-    "metaDescription": "AI and IT services in Montrose and Western Colorado: computers, Wi-Fi, business email, AI training, cloud backups and business software.",
-    "aside": "Tell Chris what you need help with. We will agree on the work, cost and timing before getting started.",
+    "lead": "Practical technology support for small-business owners and small teams. Work directly with Chris Randall for one-time IT help, ongoing care, cybersecurity and AI that fits the way your business works.",
+    "metaDescription": "IT, AI, cybersecurity, cloud backups, websites and business software for small businesses. Nationwide remote support and Western Colorado on-site service.",
+    "aside": coverageStatement,
     "sections": [
       {
         "heading": "Three ways to work with RAW",
@@ -479,11 +454,11 @@ export const pages: PageContent[] = [
   {
     "slug": "it-services",
     "navLabel": "IT Setup & Support",
-    "metaTitle": "Small-Business IT Support in Montrose, CO | RAW",
+    "metaTitle": "Remote IT Support & Care for Small Businesses | RAW",
     "eyebrow": "IT Setup & Support",
     "title": "IT support that keeps your team working.",
-    "lead": "Get a slow computer, unreliable Wi-Fi, or a stalled mailbox working again. RAW helps small businesses across Western Colorado with one-time fixes, new setups, and ongoing care for the devices your team depends on.",
-    "metaDescription": "Small-business IT support in Montrose and Western Colorado. Get help with computers, Wi-Fi and email, plus ongoing device monitoring and maintenance with Level.",
+    "lead": "Get help with a slow computer, unreliable Wi-Fi or a stalled mailbox. Chris works directly with small-business owners and teams on remote fixes, setup and supported IT care across the United States, with on-site appointments in Western Colorado.",
+    "metaDescription": "One-time remote IT help and ongoing care for small businesses across the United States. Get help with computers, business email and Wi-Fi, with Western Colorado on-site appointments.",
     "aside": "Tell us what is not working, which devices or applications are involved and when you need help. Appointment timing is confirmed before work begins.",
     "faqs": [
       {
@@ -491,8 +466,8 @@ export const pages: PageContent[] = [
         "answer": "Yes. RAW can configure business email, calendars, shared files and staff accounts in Microsoft 365 or Google Workspace. We review account ownership, permissions, subscription costs and any migration work before making changes."
       },
       {
-        "question": "Can you visit our business in Montrose or Grand Junction?",
-        "answer": "RAW is based in Montrose and serves businesses in Grand Junction and other Western Colorado communities. We review the problem and location to arrange remote or on-site help. Appointment availability, travel and costs are confirmed before work begins."
+        "question": "Can we get remote help or request a visit?",
+        "answer": "Yes. RAW offers remote support across the United States, including Western Colorado. Chris schedules on-site work around Montrose, Grand Junction and other Western Colorado communities and agrees on the route, appointment and travel costs with you."
       },
       {
         "question": "Can I book a single IT appointment?",
@@ -562,11 +537,11 @@ export const pages: PageContent[] = [
   {
     "slug": "ai-services",
     "navLabel": "AI Setup & Training",
-    "metaTitle": "AI Setup & Training for Small Businesses | Montrose, CO | RAW",
+    "metaTitle": "AI Setup & Online Training for Small Businesses | RAW",
     "eyebrow": "AI Setup & Training",
     "title": "Put AI to work on something useful.",
-    "lead": "Choose AI tools that fit your business, set them up and learn how to use them with confidence. RAW helps Western Colorado teams with everyday AI, document work and assistants using approved information.",
-    "metaDescription": "Practical AI setup and employee training in Montrose and Western Colorado. Business tools, document help and assistants with clear access and review steps.",
+    "lead": "Choose AI tools for the work your small team repeats, such as drafting or finding information. Chris helps you set up tools and train your team online across the United States. In-person training is available by appointment in Western Colorado.",
+    "metaDescription": "Practical AI setup and online training for small businesses across the United States. Get help with documents, assistants and workflows using approved information.",
     "aside": "Bring a task you would like help with: a draft, a document, a recurring report or questions your team answers repeatedly.",
     "faqs": [
       {
@@ -694,11 +669,11 @@ export const pages: PageContent[] = [
   {
     "slug": "cloud-backups",
     "navLabel": "Cloud & Backups",
-    "metaTitle": "Cloud Migration & Business Backups | Montrose, CO | RAW",
+    "metaTitle": "Cloud Migration & Small Business Backup Services | RAW",
     "eyebrow": "Cloud & Backups",
     "title": "Be ready to get your data back.",
-    "lead": "Know what you can recover after a drive fails or a change goes wrong. RAW helps Western Colorado businesses move files and applications, set up backups, and test how to restore what matters before it’s urgent.",
-    "metaDescription": "Cloud migrations, business backups and restore testing in Western Colorado. Plan Veeam backups and off-site copies in Backblaze B2 with RAW.",
+    "lead": "Move files and applications, set up backups and test what you can recover. RAW helps small businesses remotely across the United States. Any work that requires physical access to equipment is scoped separately, with visits available in Western Colorado.",
+    "metaDescription": "Remote cloud migrations, small-business backups and restore testing across the United States. Plan Veeam backups and off-site copies in Backblaze B2 with RAW.",
     "aside": "Start with where your files and applications live today, who needs access and which information would be hardest to replace.",
     "faqs": [
       {
@@ -835,11 +810,11 @@ export const pages: PageContent[] = [
   {
     "slug": "business-software",
     "navLabel": "Business Software",
-    "metaTitle": "Business Software Setup & Integration | Western Colorado | RAW",
+    "metaTitle": "Small Business Software Setup & Integration | RAW",
     "eyebrow": "Business Software",
     "title": "Make your software fit the way your business works.",
-    "lead": "Set up an application, improve a report, connect existing tools or build something specific. RAW helps Western Colorado businesses bring useful information to the people who need it.",
-    "metaDescription": "Business software setup, integrations, reporting, custom tools and GIS support in Montrose and Western Colorado. Practical help with existing or new systems.",
+    "lead": "Set up an application, improve a report, connect existing tools or build something for a particular job. RAW delivers software setup, integrations, reporting and custom development remotely for small businesses across the United States.",
+    "metaDescription": "Remote business software setup, integrations, reporting, custom tools and GIS support for small businesses across the United States.",
     "aside": "Bring the application or spreadsheet you use today and an example of what you need it to do. We will review the options and costs with you.",
     "faqs": [
       {
@@ -954,8 +929,8 @@ export const pages: PageContent[] = [
   {
     slug: "utilities-and-special-districts", navLabel: "Utilities", metaTitle: "Utility & Special District Automation | Randall Automation Works", eyebrow: "Utilities & special districts",
     title: "Operationally grounded automation for organizations that cannot afford careless technology.",
-    lead: "Support reporting, administration, GIS, maintenance information and institutional knowledge while qualified people retain operational authority.",
-    metaDescription: "Responsible AI consulting and workflow automation for Colorado utilities, special districts and municipal departments.",
+    lead: "Support reporting, administration, GIS, maintenance information and institutional knowledge while qualified people retain operational authority. RAW can work remotely across the United States with approved records and systems. Scheduled field work is available in Western Colorado.",
+    metaDescription: "Remote consulting for utilities, special districts and municipal departments. Plan responsible AI, reporting and GIS workflows, with field work in Western Colorado.",
     aside: "Utility work begins with clear system boundaries, approved information sources and defined human responsibility.",
     sections: [
       { heading: "Built for the realities of a small utility", intro: "Small districts often balance aging systems, limited internal IT capacity, regulatory workload and significant knowledge carried by a few experienced employees.", bullets: ["Recurring management and board reporting", "Customer-service and billing workflows", "SOP and institutional-knowledge organization", "Maintenance and work-order information", "GIS and asset reporting", "Employee onboarding and documentation", "Approved operational-log summaries", "Security and access practices"] },
@@ -992,12 +967,12 @@ export const pages: PageContent[] = [
   {
     "slug": "small-businesses",
     "navLabel": "Small Businesses",
-    "metaTitle": "AI & IT Help for Small Businesses | Montrose, CO | RAW",
-    "eyebrow": "AI & IT Services for Small Businesses",
+    "metaTitle": "IT, AI & Cybersecurity for Small Teams | RAW",
+    "eyebrow": "Owner-operated businesses and small teams",
     "title": "Practical technology help for your small business.",
-    "lead": "Get help with the computer, email account, software or recurring task holding up your day. Randall Automation Works serves small businesses in Montrose, Grand Junction and communities across Western Colorado.",
-    "metaDescription": "Small-business AI and IT help in Montrose and Western Colorado: computers, email, software setup, backups, training and easier reporting.",
-    "aside": "You do not need an IT department or a technical project brief. Tell Chris what is happening and what you need to get done.",
+    "lead": "When you’re running a small business without a dedicated IT person, work directly with Chris on the computer, email account, security concern or recurring task holding up your day. Remote appointments are available across the United States, with on-site visits in Western Colorado.",
+    "metaDescription": "Personal IT, practical AI and cybersecurity for owner-operated businesses and small teams. Remote support nationwide and on-site visits in Western Colorado.",
+    "aside": "Tell Chris what is happening and what you need to get done. You’ll agree on the right service, timing and price together.",
     "sections": [
       {
         "heading": "Three ways to work with RAW",
@@ -1043,6 +1018,12 @@ export const pages: PageContent[] = [
             "text": "Review staff access, backups and an agreed recovery check before the information is needed in a hurry.",
             "href": "/cloud-backups",
             "linkLabel": "Explore Cloud & Backups"
+          },
+          {
+            "title": "Protect your accounts and devices",
+            "text": "Review sign-ins, security updates and device protection. Agree on the changes and who will follow up.",
+            "href": "/cybersecurity",
+            "linkLabel": "Explore Cybersecurity"
           },
           {
             "title": "Make the business software easier to use",
@@ -1159,11 +1140,11 @@ export const pages: PageContent[] = [
   {
     "slug": "gis-and-field-operations",
     "navLabel": "GIS & Field Operations",
-    "metaTitle": "ArcGIS, Survey123, QGIS & GPS Field Work | Montrose, CO",
+    "metaTitle": "Remote GIS Services & Western Colorado Field Work | RAW",
     "eyebrow": "GIS, GPS & field operations",
     "title": "Bring field records, mapped assets and office work together.",
-    "lead": "Practical GIS services for utilities, special districts and field teams in Montrose and Western Colorado. Configure ArcGIS Field Maps and Survey123, work with QGIS, and connect Trimble GPS/GNSS collection to useful asset records, inspections and reports.",
-    "metaDescription": "ArcGIS Field Maps, Survey123, QGIS and Trimble GPS/GNSS field work in Montrose and Western Colorado. Asset mapping, inspections, data cleanup and GIS integration.",
+    "lead": "RAW provides remote GIS configuration, data cleanup and reporting for utilities, special districts and field teams across the United States. Get help with ArcGIS Field Maps, Survey123 and QGIS. Schedule hands-on work such as Trimble GPS/GNSS collection in Western Colorado.",
+    "metaDescription": "Remote ArcGIS Field Maps, Survey123, QGIS and GIS data support across the United States, with hands-on GPS/GNSS collection in Western Colorado.",
     "aside": "Start with the map, field form, GPS equipment or recurring report you use today. We’ll identify the missing connection and agree on a practical scope.",
     "sections": [
       {
@@ -1214,7 +1195,7 @@ export const pages: PageContent[] = [
         ]
       },
       {
-        "heading": "Useful for field teams across Western Colorado",
+        "heading": "GIS support for utilities, districts and field teams",
         "intro": "Projects can support water and wastewater utilities, special districts, public works, contractors, property-maintenance teams and organizations managing mapped assets. Common starting points include asset inventory, condition assessments, valve and hydrant inspections, maintenance records, mobile forms and field-to-office reporting.",
         "cards": [
           {
@@ -1296,8 +1277,8 @@ export const pages: PageContent[] = [
     "metaTitle": "Custom AI Assistants & Data Handling | Randall Automation Works",
     "eyebrow": "Custom AI Assistants",
     "title": "An AI assistant set up for your business.",
-    "lead": "Turn a useful idea into a working assistant. I help choose the model, connect approved information and tools, test the workflow and show your team how to use it.",
-    "metaDescription": "Custom AI assistant and LLM setup in Western Colorado. Model selection, document search, software integrations, local or hosted deployment, testing and training.",
+    "lead": "Start with a task your small team wants help with. Working remotely across the United States, Chris can help choose the model, connect approved information and tools, test the workflow and show your team how to use it.",
+    "metaDescription": "Remote custom AI assistant setup across the United States. Get help with model selection, document search, software integrations, local or hosted deployment and team training.",
     "aside": "You do not need to choose a model or hosting platform before we talk. Start with the work you want help with.",
     "sections": [
       {
@@ -1379,8 +1360,8 @@ export const pages: PageContent[] = [
     "metaTitle": "Local AI & LLM Setup | Randall Automation Works",
     "eyebrow": "AI setup · local",
     "title": "Run AI on your own hardware.",
-    "lead": "Set up a local language model and the workflow around it on a workstation or server your organization controls.",
-    "metaDescription": "Local AI and LLM setup for Western Colorado organizations. Hardware planning, document access, integrations, testing, training and optional support.",
+    "lead": "Set up a language model on a workstation or server your organization controls. Chris can plan and configure supported setups remotely across the United States, with any physical work scoped separately.",
+    "metaDescription": "Run AI on your own hardware. RAW offers remote planning, supported setup, integrations, testing, training and optional support across the United States.",
     "aside": "Local does not automatically mean secure, private or inexpensive. Connected tools may still send data elsewhere; the full design needs review.",
     "sections": [
       {
@@ -1448,8 +1429,8 @@ export const pages: PageContent[] = [
     "metaTitle": "Hosted & Managed AI Setup | Randall Automation Works",
     "eyebrow": "AI setup · hosted & managed",
     "title": "AI your team can use, with a clear support plan.",
-    "lead": "A hosted assistant can connect your team to cloud models and business tools without maintaining a local model server.",
-    "metaDescription": "Hosted and managed AI assistant setup for Western Colorado businesses. Cloud model integration, access controls, testing, employee training and defined support.",
+    "lead": "A hosted assistant can connect your team to cloud models and business tools without maintaining a local model server. Chris works remotely with teams across the United States on setup, training and agreed support.",
+    "metaDescription": "Remote hosted and managed AI setup for businesses across the United States. Plan cloud model integration, access controls, testing, team training and defined support.",
     "aside": "Hosting, model usage and support are separate costs to understand before you commit. The setup and service agreement define what is included.",
     "sections": [
       {
@@ -1633,11 +1614,11 @@ export const pages: PageContent[] = [
       action: { label: "Request help", href: "/contact" },
       alternative: { label: "Compare monthly IT care", href: "/pricing#monthly-it-care" },
     },
-    "metaTitle": "How AI & IT Services Work | Randall Automation Works",
+    "metaTitle": "How Small Business IT, AI & Cybersecurity Services Work | RAW",
     "eyebrow": "Working with RAW",
     "title": "Tell us what you need. Agree on the work. Get it done.",
-    "lead": "A clear starting point for an IT appointment, AI training or a larger software project. Work directly with Chris, with the cost and timing agreed before work begins.",
-    "metaDescription": "How to arrange AI and IT help from RAW: discuss the problem, agree on scope and cost, schedule the work, check the result and choose any ongoing support.",
+    "lead": "Work directly with Chris to arrange one-time help, ongoing care or a technology project for your small business. Agree on the scope, price and timing before work begins.",
+    "metaDescription": "See how RAW scopes and schedules small-business IT, AI and cybersecurity work. Remote across the United States and on-site in Western Colorado.",
     "aside": "Start with a free 30-minute introductory conversation or send a short description of the problem. A service appointment or project is arranged separately.",
     "sections": [
       {
@@ -1696,7 +1677,7 @@ export const pages: PageContent[] = [
       },
       {
         "heading": "3. Schedule and prepare",
-        "intro": "Agree on remote or on-site work, the people involved and the access needed. For changes to files or systems, review backup needs, likely disruption and how to return to the previous setup if needed."
+        "intro": "Choose remote service across the United States or an on-site appointment in Western Colorado. Confirm the appointment time and time zone, who needs to be involved and what access you’ll approve. Before changes, review backups, likely disruption and how to return to the previous setup if needed."
       },
       {
         "heading": "4. Check the result together",
@@ -1711,12 +1692,12 @@ export const pages: PageContent[] = [
   {
     "slug": "about",
     "navLabel": "About",
-    "metaTitle": "About Chris Randall | AI & IT Services in Montrose, CO",
+    "metaTitle": "About Chris Randall | Small Business IT, AI & Cybersecurity | RAW",
     "eyebrow": "The person behind RAW",
     "title": "Local IT experience. A practical approach.",
-    "lead": "I’m Chris Randall, founder of Randall Automation Works. My experience spans utility operations, network and computer support, business systems and GIS. I bring that hands-on experience to small businesses across Western Colorado.",
-    "metaDescription": "Meet Chris Randall, providing AI and IT services in Montrose and Western Colorado. Practical experience in IT, GIS, field work and business operations.",
-    "aside": "Based in Montrose. Building lasting relationships with businesses, utilities and field teams across Western Colorado.",
+    "lead": "I’m Chris Randall, founder of Randall Automation Works. My experience spans utility operations, network and computer support, business systems and GIS. I bring that hands-on experience to small-business owners and teams, and you work directly with me.",
+    "metaDescription": "Meet Chris Randall, founder of RAW in Montrose. Personal small-business IT, AI and cybersecurity across the United States, with Western Colorado on-site support.",
+    "aside": coverageStatement,
     "sections": [
       {
         "heading": "Technology that helps with everyday work.",
@@ -1742,7 +1723,7 @@ export const pages: PageContent[] = [
       },
       {
         "heading": "Putting down roots in Montrose.",
-        "intro": "My growing family and I are putting down roots in Montrose, Colorado. I want to build a business that supports our life here and does useful work for the people and organizations around us."
+        "intro": "My growing family and I are putting down roots in Montrose, Colorado. Through RAW, I help small-business owners and small teams with practical IT, AI and cybersecurity support. I work directly with clients across the United States remotely and provide on-site support in Western Colorado."
       },
       {
         "heading": "Experience on both sides of the counter.",
@@ -1771,7 +1752,7 @@ export const pages: PageContent[] = [
         "intro": "My tools include Python, C#, SQL, JSON, APIs and SDKs, plus Visual Basic and VBA for established office processes."
       },
       {
-        "heading": "What I’m building.",
+        "heading": "Software developed by RAW",
         "intro": "Connected Frontiers brings that same perspective into a business workspace for shared tasks, documents and reporting. It is one option within RAW’s software services. IT appointments, AI training, reporting and GIS projects begin with your own needs and the tools that fit them.",
         "cards": [
           {
@@ -1793,11 +1774,11 @@ export const pages: PageContent[] = [
   {
     "slug": "frequently-asked-questions",
     "navLabel": "Frequently Asked Questions",
-    "metaTitle": "AI & IT Services FAQ | Randall Automation Works",
+    "metaTitle": "Small Business IT, AI & Cybersecurity FAQ | RAW",
     "eyebrow": "Frequently asked questions",
     "title": "Straight answers before you get started.",
-    "lead": "What RAW can help with, how work is arranged and what to expect from AI, software and ongoing support.",
-    "metaDescription": "Answers about small-business IT help, AI setup and training, appointments, pricing, software ownership and ongoing support from RAW in Western Colorado.",
+    "lead": "Find out what RAW can do for your small business, how to arrange remote help or a local visit and what to expect from ongoing support.",
+    "metaDescription": "Answers about small-business IT, AI and cybersecurity, nationwide remote appointments, Western Colorado visits, pricing and ongoing support.",
     "aside": "Have a question about your own setup? Send Chris a short description and we will discuss the right next step.",
     "faqs": [
       {
@@ -1805,16 +1786,28 @@ export const pages: PageContent[] = [
         "answer": "Yes. IT Setup & Support includes computer and printer setup, connection troubleshooting, business email, Microsoft 365 and Google Workspace. Describe the issue and equipment so we can agree on the work and appointment timing."
       },
       {
-        "question": "Do you offer on-site and remote help?",
-        "answer": "We discuss the location, access and type of work to choose a remote or on-site appointment. RAW is based in Montrose and serves Grand Junction and other Western Colorado communities. Availability, travel and scheduling are confirmed before work begins."
+        "question": "Can RAW help if our business is outside Colorado?",
+        "answer": "Yes. RAW provides remote IT help, supported IT care and technology projects to small businesses across the United States. Tell Chris about the devices, accounts and work involved so you can agree on the right service."
+      },
+      {
+        "question": "How does a remote appointment work?",
+        "answer": "Chris confirms the scope, appointment time and time zone with you, then sends instructions for the session. You approve access before Chris connects. Afterward, Chris checks the result with you and explains any next steps."
+      },
+      {
+        "question": "Where can I request an on-site visit?",
+        "answer": "RAW schedules visits in Western Colorado, generally within about a two-hour drive of Montrose. Chris confirms the route, appointment and travel costs with you. You can also choose remote help from a Western Colorado location."
+      },
+      {
+        "question": "What if I need hands-on work outside Western Colorado?",
+        "answer": "Chris can help identify the on-site work that’s needed and agree on the next steps with you or your chosen local technician."
       },
       {
         "question": "Do we need to know which AI tool or service to choose?",
         "answer": "No. Bring a task you want help with and the tools you use today. We can review suitable options, costs and setup needs, then teach your team how to use and check the results."
       },
       {
-        "question": "Is our business too small?",
-        "answer": "RAW works with small businesses, including owner-operated businesses and small teams. The starting point is a useful problem to solve and a scope that fits your needs."
+        "question": "Can RAW help if we only have a small team?",
+        "answer": "Yes. RAW works with small-business owners and small teams on one-time help, ongoing IT care and technology projects. Tell Chris what you use today and what you need help with so you can agree on the right scope."
       },
       {
         "question": "Do we need to replace our software or use Connected Frontiers?",
@@ -1848,6 +1841,7 @@ export const pages: PageContent[] = [
         "question": "Who owns our data and the resulting work?",
         "answer": "Client data remains client-owned. The written agreement identifies ownership of deliverables, licenses, reusable components, provider accounts and third-party services, along with the handoff and ongoing responsibilities."
       },
+      ...launchOfferFaqs,
       ...careFaqs
     ],
     "sections": []
@@ -1855,11 +1849,11 @@ export const pages: PageContent[] = [
   {
     "slug": "contact",
     "navLabel": "Contact",
-    "metaTitle": "Contact Chris for AI & IT Help | Montrose, CO | RAW",
+    "metaTitle": "Contact Chris for Small Business IT, AI & Cybersecurity | RAW",
     "eyebrow": "Contact Chris",
     "title": "Tell us what you need help with.",
-    "lead": "Tell Chris about a one-time problem, an ongoing care package or a defined project. RAW is accepting new clients in Western Colorado. You can also book a free 30-minute introductory consultation.",
-    "metaDescription": "Contact Chris Randall for small-business AI and IT help in Montrose and Western Colorado. Discuss computer support, email, backups, AI tools or business software.",
+    "lead": "Tell Chris what your small business needs help with—an everyday IT problem, ongoing support, cybersecurity, AI or a technology project. RAW serves small businesses remotely across the United States and provides on-site support in Western Colorado. Include your city, state and preferred appointment times.",
+    "metaDescription": "Contact Chris Randall for small-business IT, AI and cybersecurity help. Request remote support across the United States or an on-site visit in Western Colorado.",
     "aside": "Please do not send passwords, protected records, confidential customer data or sensitive operational information through the contact form.",
     "sections": []
   },
@@ -1902,17 +1896,6 @@ export const pages: PageContent[] = [
       { heading: "Third-party services", intro: "References to third-party tools do not constitute a warranty or endorsement. Availability, features, pricing and terms are controlled by their providers." },
       { heading: "Intellectual property", intro: "Website text, design and original materials are protected by applicable law. Client deliverable ownership is governed by the written consulting agreement." },
       { heading: "Contact", intro: "For questions about this website or a proposed engagement, contact Chris Randall at chris@randallautomationworks.com or (970) 787-2161. Engagement-specific terms belong in the written consulting agreement." },
-    ],
-  },
-  {
-    slug: "insights", navLabel: "Insights", metaTitle: "Insights | Randall Automation Works", eyebrow: "Insights & resources", indexable: false,
-    title: "Practical guidance for organizations considering AI and automation.",
-    lead: "This section will publish only useful, experience-grounded material—not filler written to manufacture search traffic.",
-    metaDescription: "Practical AI automation, utility technology, GIS workflow and responsible adoption resources for Western Colorado organizations.",
-    aside: "Initial resources will be developed from recurring client questions and real operational decision points.",
-    sections: [
-      { heading: "Planned resource themes", intro: "The first resources will help managers make sound early decisions before choosing a tool or vendor.", cards: [{ title: "Workflow assessment guide", text: "How to identify a useful first automation project and avoid starting with the wrong problem." }, { title: "Responsible AI checklist", text: "Questions small organizations should answer about data, access, review and ownership." }, { title: "Read-only utility intelligence", text: "A plain-language guide to separating operational reporting from OT control." }, { title: "GIS field-to-office handoffs", text: "Common points where field data loses value—and practical ways to improve them." }] },
-      { heading: "No thin city pages", intro: "Regional search visibility will be built through useful topic coverage and accurate service-area language rather than duplicated location pages or claims of offices that do not exist." },
     ],
   },
 ];

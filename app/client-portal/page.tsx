@@ -5,8 +5,8 @@ import styles from "./page.module.css";
 
 export const metadata = demoMetadata(
   "/client-portal",
-  "Public Client Portal Demos",
-  "Explore fictional public demonstrations of managed workspaces for a small business, utility, and community organization.",
+  "Illustrative Workspace Examples",
+  "See fictional workspace layouts and sample responses for a small business, utility and community organization.",
 );
 
 export default function ClientPortalGallery() {
@@ -14,9 +14,9 @@ export default function ClientPortalGallery() {
     <main id="main-content" className={styles.page}>
       <section className={styles.hero}>
         <div className="shell">
-          <p className={styles.eyebrow}>Public product demonstrations</p>
-          <h1>See how a controlled workspace could adapt to different organizations.</h1>
-          <p className={styles.lead}>These are static, fictional examples. They contain no authentication, persistence, live AI, client connections, or real client data. Any future authenticated application would remain separate from this public marketing website.</p>
+          <p className={styles.eyebrow}>Fictional workspace demonstrations</p>
+          <h1>Workspace examples for different organizations.</h1>
+          <p className={styles.lead}>These illustrative workspaces use fictional information. They show example layouts and responses and do not accept or process requests. Contact Chris to discuss software and integrations for your business.</p>
         </div>
       </section>
       <section className={styles.section}>
@@ -28,7 +28,12 @@ export default function ClientPortalGallery() {
               return <article key={demo.slug} className={styles.card}><span>{demo.initials}</span><p>{demo.sector}</p><h2>{demo.name}</h2><p>{demo.summary}</p><ul><li>No login or data entry</li><li>Read-only and draft-first concepts</li><li>Fictional usage and activity examples</li></ul><Link href={href}>Open public demo</Link></article>;
             })}
           </div>
-          <div className={styles.architecture}><div><p className={styles.eyebrow}>Separation by design</p><h2>Public showcase here. Future client application elsewhere.</h2></div><p>The marketing website communicates the experience and safeguards. Real identity, tenant authorization, storage, secrets, API projects, metering, and agent execution would remain in a separately deployed private application.</p></div>
+          <div className={styles.architecture}>
+            <h2>About these examples</h2>
+            <div><p>These demonstrations are separate from customer systems. Talk with Chris about the software, access and integrations your team needs.</p>
+              <Link className="text-link" href="/contact?service=software&amp;engagement=project">Discuss your software project</Link>
+            </div>
+          </div>
         </div>
       </section>
     </main>

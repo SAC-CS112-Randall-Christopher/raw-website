@@ -15,9 +15,12 @@ function load(name, dependencies = {}) {
   return compiled.exports;
 }
 const discovery = load("discovery");
-const catalog = load("service-catalog");
-const { contactServiceOptions, inquirySelection, quantityLabel, needsQuantityQuote } = load("contact-services", {
-  "./discovery": discovery, "./service-catalog": catalog,
+const launch = load("launch-offer");
+const catalog = load("service-catalog", { "./launch-offer": launch });
+const quotePricing = load("quote-pricing", { "./launch-offer": launch, "./service-catalog": catalog });
+const { quantityLabel, needsQuantityQuote } = quotePricing;
+const { contactServiceOptions, inquirySelection } = load("contact-services", {
+  "./discovery": discovery, "./launch-offer": launch, "./quote-pricing": quotePricing, "./service-catalog": catalog,
 });
 const select = search => inquirySelection(new URLSearchParams(search));
 
@@ -51,6 +54,10 @@ test("package links override mismatched families and keep meaningful counts", ()
   }
   assert.equal(select("?offer=microsoft-365-identity-recovery&quantity=4").quantity, "");
   assert.equal(select("?offer=standalone-managed-file-backup&quantity=1").quantity, "");
+  assert.equal(select("?offer=business-care&term=7").term, "monthly");
+  assert.equal(select("?offer=business-care&term=12").term, "12");
+  assert.equal(select("?offer=office-and-website-care&quantity=7&term=6").quantity, "");
+  assert.equal(select("?offer=business-server-protection&quantity=2&term=6").quantity, "2");
   assert.ok(needsQuantityQuote(catalog.offerById("website-care"), 2));
   assert.ok(needsQuantityQuote(catalog.offerById("business-app-care"), 2));
 });

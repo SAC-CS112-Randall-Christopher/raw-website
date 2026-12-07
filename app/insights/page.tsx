@@ -3,7 +3,7 @@ import Link from "next/link";
 import { itCareGuides } from "./it-care-guides";
 import { PageHeroVisual } from "../../components/page-hero-visual";
 
-const description = "Practical guides on IT support, backup recovery, cybersecurity, AI and field workflows for Western Colorado small businesses and utilities.";
+const description = "Practical guides on IT support, backup recovery, cybersecurity, AI and field workflows for small businesses, utilities and field teams.";
 
 export const metadata: Metadata = {
   title: { absolute: "IT Support, Recovery & AI Insights | Randall Automation Works" },

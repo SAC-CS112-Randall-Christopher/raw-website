@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { TermLink } from "./term-link";
 
 export function MobileNav({ items, bookingLink }: {
   items: { href: string; label: string }[];
@@ -19,9 +19,9 @@ export function MobileNav({ items, bookingLink }: {
       }}>
       <summary>Menu</summary>
       <nav aria-label="Mobile navigation">
-        {items.map((item) => <Link key={item.href} href={item.href}>{item.label}</Link>)}
+        {items.map((item) => <TermLink key={item.href} href={item.href}>{item.label}</TermLink>)}
         <a href={bookingLink} target="_blank" rel="noreferrer">Book a free 30-minute consultation</a>
-        <Link href="/contact">Send a message</Link>
+        <TermLink href="/contact">Send a message</TermLink>
       </nav>
     </details>
   );

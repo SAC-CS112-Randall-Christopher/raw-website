@@ -3,7 +3,7 @@ import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 
 const publishedRouteCount = 49;
-const productionTitle = /<title>Small Business IT Support in Montrose, CO \| Randall Automation Works<\/title>/i;
+const productionTitle = /<title>Small Business IT, AI &amp; Cybersecurity \| RAW<\/title>/i;
 const developmentPreviewMeta = /<meta(?=[^>]*\bname=["']codex-preview["'])[^>]*>/i;
 const productionCanonical = /<link(?=[^>]*\brel=["']canonical["'])(?=[^>]*\bhref=["']https:\/\/randallautomationworks\.com\/?["'])[^>]*>/i;
 
@@ -57,8 +57,8 @@ test("renders production branding without staging metadata", async () => {
   const html = await response.text();
   assert.match(html, productionTitle);
   assert.match(html, productionCanonical);
-  assert.match(html, /Practical IT support/);
-  assert.match(html, /for your whole business/);
+  const headline = html.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1].replace(/<[^>]+>/g, "");
+  assert.equal(headline, "Small-town service. Big-business standards.");
   assert.doesNotMatch(html, /raw-copper-brand\.jpg|raw-brand-art/);
   assert.match(html, /Connected Frontiers/);
   assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1"/);
@@ -100,7 +100,7 @@ test("leads Services with everyday needs while preserving founder expertise", as
   assert.match(services, /Microsoft 365/);
   assert.match(services, /Google Workspace/);
   assert.match(services, /Three ways to work with RAW/);
-  assert.match(services, /Accepting new clients|accepting new clients/);
+  assert.match(services, /Serving small businesses remotely across the United States/);
   assert.match(about, /Python, C#, SQL/i);
   assert.match(about, /JSON, APIs and SDKs/i);
 });
@@ -375,7 +375,7 @@ test("preserves unique indexable metadata for every sitemap route", async () => 
     assert.doesNotMatch(metaContent(html, "robots") ?? "", /noindex/, path);
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1, path);
   }
-  for (const [path, date] of [["pricing", "2026-12-06"], ["workflow-automation-examples", "2026-12-06"], ["insights", "2026-12-06"], ["insights/business-email-domain-handoff-checklist", "2026-12-06"], ["small-businesses", "2026-12-05"], ["insights/quote-to-job-handoff-checklist", "2026-11-29"], ["gis-and-field-operations", "2026-12-05"], ["insights/offline-field-inspection-sync-checklist", "2026-11-22"], ["services", "2026-12-05"], ["cybersecurity", "2026-12-06"], ["it-services", "2026-12-06"], ["ai-services", "2026-12-05"], ["cloud-backups", "2026-12-05"], ["business-software", "2026-12-05"], ["insights/ai-assistant-pilot-acceptance-tests", "2026-11-15"], ["insights/ai-assistant-action-approval", "2026-12-01"], ["insights/ai-integration-readiness-checklist", "2026-10-18"], ["local-ai-deployments", "2026-12-06"], ["insights/local-vs-hosted-ai-assistants", "2026-10-11"], ["insights/prepare-sops-for-ai-assistant", "2026-10-04"], ["privacy", "2026-12-05"], ["terms", "2026-09-30"]]) {
+  for (const [path, date] of [["pricing", "2026-12-07"], ["workflow-automation-examples", "2026-12-06"], ["insights", "2026-12-07"], ["insights/business-email-domain-handoff-checklist", "2026-12-06"], ["small-businesses", "2026-12-07"], ["insights/quote-to-job-handoff-checklist", "2026-11-29"], ["gis-and-field-operations", "2026-12-07"], ["insights/offline-field-inspection-sync-checklist", "2026-11-22"], ["services", "2026-12-07"], ["cybersecurity", "2026-12-07"], ["it-services", "2026-12-07"], ["ai-services", "2026-12-07"], ["cloud-backups", "2026-12-07"], ["business-software", "2026-12-07"], ["insights/ai-assistant-pilot-acceptance-tests", "2026-11-15"], ["insights/ai-assistant-action-approval", "2026-12-01"], ["insights/ai-integration-readiness-checklist", "2026-10-18"], ["local-ai-deployments", "2026-12-07"], ["insights/local-vs-hosted-ai-assistants", "2026-10-11"], ["insights/prepare-sops-for-ai-assistant", "2026-10-04"], ["privacy", "2026-12-05"], ["terms", "2026-09-30"]]) {
     assert.match(sitemap, new RegExp(`<loc>https://randallautomationworks\\.com/${path}</loc>\\s*<lastmod>${date}</lastmod>`), path);
   }
 });
