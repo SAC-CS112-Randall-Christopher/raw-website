@@ -60,7 +60,7 @@ test("shows trusted providers with their actual relationship, artwork and servic
     }
   }
 
-  assert.match(main, /href="\/contact">Talk to Chris<\/a>/);
+  assert.match(main, /<a\b[^>]*\bhref="\/contact"[^>]*>Talk to Chris<\/a>/);
   assert.equal(canonicalUrl(page), "https://randallautomationworks.com/partners");
   assert.match(home, /href="\/partners">Trusted partners<\/a>/);
   assert.match(sitemap, /https:\/\/randallautomationworks\.com\/partners<\/loc>/);
