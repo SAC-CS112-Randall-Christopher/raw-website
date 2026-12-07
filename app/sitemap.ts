@@ -42,7 +42,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...["/service-area", ...offers.map(packageHref)].map(path => ({ url: base + path, changeFrequency: "monthly" as const, priority: .8, lastModified: "2026-12-07" })),
     { url: `${base}/gis-modernization`, changeFrequency: "monthly", priority: .9, lastModified: "2026-12-07" },
     { url: `${base}/insights`, changeFrequency: "weekly", priority: .7, lastModified: "2026-12-07" },
-    ...Object.values(itCareGuides).map(guide => ({ url: base + "/insights/" + guide.slug, changeFrequency: "monthly" as const, priority: .8, lastModified: guide.date })),
+    ...Object.values(itCareGuides).map(guide => ({ url: base + "/insights/" + guide.slug, changeFrequency: "monthly" as const, priority: .8, lastModified: "dateModified" in guide ? guide.dateModified : guide.date })),
     { url: `${base}/insights/quote-to-job-handoff-checklist`, changeFrequency: "monthly", priority: .9, lastModified: "2026-11-29" },
     { url: `${base}/insights/offline-field-inspection-sync-checklist`, changeFrequency: "monthly", priority: .9, lastModified: "2026-11-22" },
     { url: `${base}/insights/ai-assistant-pilot-acceptance-tests`, changeFrequency: "monthly", priority: .9, lastModified: "2026-11-15" },

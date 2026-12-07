@@ -3,7 +3,8 @@ import Link from "next/link";
 import { TerrainPreload } from "../../components/terrain-preload";
 import { contactServiceLabel, inquiryHref, inquiryQuery, inquirySelection, isOutsideOnSiteArea, type InquirySearchParams } from "../../lib/contact-services";
 import { coverageStatement, onSiteServiceArea, publicSearchRobots, remoteServiceArea, serializeStructuredData, serviceTowns, siteUrl } from "../../lib/discovery";
-import { offerById } from "../../lib/service-catalog";
+import { billingHref } from "../../lib/launch-offer";
+import { quoteOptionById } from "../../lib/service-catalog";
 
 const title = "Nationwide Remote IT & Western Colorado On-Site Services | RAW";
 const description = "Work directly with Chris Randall for remote small-business IT, AI and cybersecurity across the United States or schedule an on-site visit in Western Colorado.";
@@ -43,7 +44,7 @@ type Props = { searchParams: Promise<InquirySearchParams> };
 
 export default async function ServiceAreaPage({ searchParams }: Props) {
   const selection = inquirySelection(inquiryQuery(await searchParams));
-  const selectedService = offerById(selection.offer)?.name ?? (selection.service ? contactServiceLabel(selection.service) : "");
+  const selectedService = quoteOptionById(selection.offer)?.name ?? (selection.service ? contactServiceLabel(selection.service) : "");
   const remoteHref = inquiryHref("/contact", { ...selection, delivery: "remote" });
   const outsideOnSiteArea = isOutsideOnSiteArea(selection.location);
   const onSiteHref = inquiryHref("/contact", { ...selection, delivery: outsideOnSiteArea ? "discuss" : "on-site" });
@@ -74,7 +75,7 @@ export default async function ServiceAreaPage({ searchParams }: Props) {
         </ul>
         <div className="care-links">
           <Link className="button button-primary" href={remoteHref}>Request remote service</Link>
-          <Link className="text-link" href="/pricing#monthly-it-care">Compare small-business IT plans</Link>
+          <Link className="text-link" href={billingHref("/pricing#billing-term", selection.term)}>Compare small-business IT plans</Link>
         </div>
       </section>
       <section id="on-site" className="content-section">

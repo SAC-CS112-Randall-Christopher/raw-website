@@ -1,8 +1,11 @@
 "use client";
 
 import { type FormEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { contactLocations, contactServiceOptions, deliveryOptions, engagementOptions, inquirySelection, isOutsideOnSiteArea, needsQuantityQuote, quantityLabel, type InquirySelection } from "../lib/contact-services";
-import { monthlyMinimum, monthlyPrice, offerById, offers } from "../lib/service-catalog";
+import { contactLocations, contactServiceOptions, deliveryOptions, engagementOptions, inquirySelection, isOutsideOnSiteArea, type InquirySelection } from "../lib/contact-services";
+import { billingTerm, billingTermLabel, billingTerms, launchOffer, monthlyBilling, separateChargeNote } from "../lib/launch-offer";
+import { hostingOffers, offers, packageCombinations, quoteOptionById } from "../lib/service-catalog";
+import { quantityLabel, validQuantity } from "../lib/quote-pricing";
+import { RecurringPrice } from "./recurring-price";
 import { recordGoogleEvent } from "../lib/google-analytics";
 import { marketingContext, recordMarketingEvent } from "../lib/marketing-client";
 import { marketingCampaign } from "../lib/marketing-events";
@@ -25,15 +28,19 @@ export function ContactForm() {
   const inFlight = useRef(false);
   const sent = useRef(false);
   const resultRef = useRef<HTMLParagraphElement>(null);
-  const selected = offerById(selection.offer);
+  const selected = quoteOptionById(selection.offer);
   const quantityName = selected && quantityLabel(selected);
+  const minimum = selected && "price" in selected ? selected.price?.minimum ?? 1 : 1;
+  const validRequestedQuantity = !!selected && validQuantity(selection.quantity, selected, selection.custom);
+  const requestedQuantity = validRequestedQuantity ? Number(selection.quantity) : undefined;
+  const recurring = selection.engagement === "ongoing";
 
   useEffect(() => {
     if (status === "success" || status === "complete" || status === "error") resultRef.current?.focus();
   }, [status]);
 
   function changeOffer(id: string) {
-    const offer = offerById(id);
+    const offer = quoteOptionById(id);
     setSelection(offer
       ? { ...selection, service: offer.service, engagement: "ongoing", offer: offer.id, quantity: "" }
       : { ...selection, offer: "", quantity: "" });
@@ -113,7 +120,7 @@ export function ContactForm() {
           How would you like to work with RAW?
           <select name="engagement" value={selection.engagement} onChange={event => {
             const engagement = event.target.value;
-            setSelection({ ...selection, engagement, ...(engagement !== "ongoing" && { offer: "", quantity: "", custom: false }) });
+            setSelection({ ...selection, engagement, ...(engagement !== "ongoing" && { offer: "", quantity: "", custom: false, term: monthlyBilling.id }) });
           }}>
             <option value="">Let’s discuss</option>
             {engagementOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -144,27 +151,50 @@ export function ContactForm() {
         Package or add-on (optional)
         <select name="offer" value={selection.offer} onChange={event => changeOffer(event.target.value)}>
           <option value="">No package selected</option>
-          {offers.map(offer => <option key={offer.id} value={offer.id}>{offer.name}</option>)}
+          <optgroup label="IT care and specialized packages">
+            {offers.map(offer => <option key={offer.id} value={offer.id}>{offer.name}</option>)}
+          </optgroup>
+          <optgroup label="Hosting and server protection">
+            {hostingOffers.map(offer => <option key={offer.id} value={offer.id}>{offer.name}</option>)}
+          </optgroup>
+          <optgroup label="Example combinations">
+            {packageCombinations.map(offer => <option key={offer.id} value={offer.id}>{offer.name}</option>)}
+          </optgroup>
         </select>
       </label>
-      {selection.engagement === "ongoing" && <label className="consent">
+      {recurring && <label>
+        Billing term
+        <select name="term" value={selection.term} onChange={event => {
+          const term = billingTerm(event.target.value);
+          if (term) setSelection({ ...selection, term: term.id });
+        }}>
+          {billingTerms.map(term => <option key={term.id} value={term.id}>{billingTermLabel(term)}</option>)}
+        </select>
+      </label>}
+      {recurring && <label className="consent">
         <input type="checkbox" name="custom" value="yes" checked={selection.custom} onChange={event => setSelection({ ...selection, custom: event.target.checked })} />
         <span>Request a custom package{selected ? ` based on ${selected.name}` : ""}</span>
       </label>}
-      {selection.custom && <p className="inquiry-selection">Tell Chris what you’d like to change. We’ll confirm coverage and quote your custom package.</p>}
-      {selected && (
+      {recurring && (
         <div className="inquiry-selection">
-          <p id="package-details" aria-live="polite"><strong>{selection.custom ? "Starting package: " : ""}{selected.name}</strong> · {monthlyPrice(selected)}
-            {monthlyMinimum(selected) && <> · {monthlyMinimum(selected)}</>}
-            {selection.quantity && needsQuantityQuote(selected, Number(selection.quantity)) && <> · We’ll quote the larger scope.</>}
-          </p>
+          <h3>{launchOffer.label}</h3>
+          {selected && <p><strong>{selection.custom ? "Starting package: " : ""}{selected.name}</strong></p>}
+          {selected && "items" in selected && <ul className="card-details">
+            {selected.items.map(item => <li key={item.id}>{quoteOptionById(item.id)?.name} · Quantity {item.quantity}</li>)}
+          </ul>}
           {quantityName && (
             <label>{quantityName} (optional)
-              <input name="quantity" type="number" inputMode="numeric" min={selection.custom ? 1 : selected.price.minimum} max={999} step={1}
+              <input name="quantity" type="number" inputMode="numeric" min={selection.custom ? 1 : minimum} max={999} step={1}
                 value={selection.quantity} aria-describedby="package-details" onChange={event => setSelection({ ...selection, quantity: event.target.value })} />
             </label>
           )}
-          <small>Your selection is an inquiry. Service begins after we agree on scope and onboarding.</small>
+          <div id="package-details" aria-live="polite">
+            {selection.quantity && !validRequestedQuantity
+              ? <p>Enter a quantity from {selection.custom ? 1 : minimum} to 999, or leave it blank.</p>
+              : <RecurringPrice option={selected} term={selection.term} quantity={requestedQuantity} custom={selection.custom} />}
+          </div>
+          {selection.custom && <p>Describe the changes you’d like in your message.</p>}
+          <small>{separateChargeNote} Chris will confirm scope and pricing in writing before service starts.</small>
         </div>
       )}
       <div className="contact-message">
@@ -177,7 +207,7 @@ export function ContactForm() {
         <span>I agree that these details may be used to respond to this inquiry. Please leave out passwords, protected records and sensitive operational information.</span>
       </label>
       <button className="button button-primary" type="submit" disabled={search === null || status === "submitting" || status === "success" || status === "complete"}>
-        {status === "submitting" ? "Sending…" : status === "success" ? "Message sent" : "Send inquiry"}
+        {status === "submitting" ? "Sending…" : status === "success" ? "Message sent" : recurring ? launchOffer.quote : "Send inquiry"}
       </button>
       <p id="form-note" className="form-note">Chris will review your inquiry and follow up about the work and timing.</p>
       {status === "success" && <p ref={resultRef} tabIndex={-1} className="form-status" role="status">Thank you. Your inquiry was submitted successfully.</p>}

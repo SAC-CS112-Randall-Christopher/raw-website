@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { bookingLink, contactEmailLink } from "../components/site-shell";
+import { LaunchPromotion } from "../components/launch-promotion";
 import { TerrainPreload } from "../components/terrain-preload";
 import { inquiryHref } from "../lib/contact-services";
 import { publicSearchRobots, smallBusinessDescription, smallBusinessTitle } from "../lib/discovery";
@@ -87,6 +88,8 @@ export default function Home() {
           <p className="raw-hero-scope">Accepting small-business clients for one-time help, ongoing IT care and technology projects.</p>
         </div>
       </section>
+
+      <LaunchPromotion />
 
       <section className="section raw-services" id="services" aria-labelledby="services-heading">
         <div className="shell">

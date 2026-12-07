@@ -68,6 +68,8 @@ Never place passwords, API secrets or private tokens in variables prefixed with 
 
 ## Contact-form adapter
 
+Recurring-service quotes use the catalog prices and the integer-cent term calculation in `lib/launch-offer.ts`. The inquiry forwards the selected billing term, published pricing basis and calculated recurring-service totals and line allocations when scope is priced. Custom or quote-only requests forward the chosen term for a written quote. Separately quoted charges are listed outside the recurring-service calculation.
+
 The browser submits to `/api/contact`. The Worker validates the selections in `lib/contact-inquiry.ts` and forwards valid live inquiries to Formspree. Inquiry delivery tests use a capture transport and fixture data.
 
 Keep the honeypot, consent language and warning against submitting sensitive information. Add Cloudflare Turnstile if automated spam becomes material.

@@ -1,4 +1,5 @@
 import { coverageStatement } from "../lib/discovery";
+import { launchOfferFaqs } from "../lib/launch-offer";
 import { careFaqs } from "../lib/service-catalog";
 
 export type InfoCard = { title: string; text: string; label?: string; details?: string[]; href?: string; linkLabel?: string };
@@ -137,7 +138,7 @@ export const pages: PageContent[] = [
     "eyebrow": "Transparent pricing · USD",
     "title": "IT care plans, service rates and project pricing.",
     "lead": "Choose one-time help, ongoing care or a scoped project for your small business. Compare monthly IT plans, specialized care, hourly rates and common one-time jobs.",
-    "metaDescription": "Compare small-business IT care plans, specialized services, onboarding costs and one-time remote support rates. RAW schedules on-site service in Western Colorado.",
+    "metaDescription": "Compare monthly and prepaid small-business IT care, hosting and specialized services. Remote support nationwide and on-site service in Western Colorado.",
     "aside": "Prices are in US dollars. We agree on onboarding, coverage and any additional costs before service begins.",
     "sections": [
       {
@@ -160,37 +161,9 @@ export const pages: PageContent[] = [
           {
             "title": "Workspace or standalone image backup",
             "text": "Ask about Google Workspace, a Microsoft 365 backup-only scope, server or NAS protection, or full-machine recovery outside a core plan.",
-            "href": "/contact?service=cloud&engagement=project",
+            "href": "/contact?service=cloud&engagement=ongoing&custom=yes",
             "linkLabel": "Request a workload quote"
           }
-        ],
-        priceRows: [
-              {"name":"Light Website Hosting","price":"From $79 / month","description":"Supported site hosting and agreed basic maintenance. Website design, form tests and recovery checks are separately scoped."},
-              {
-                  "name": "Business server protection",
-                  "price": "From $149 / server / month",
-                  "description": "Setup from $299. Server backups, supported immutable storage, monitoring and documented recovery procedures."
-                },
-              {
-                  "name": "Managed Linux VM — 2 GB RAM",
-                  "price": "From $149 / month",
-                  "description": "Routine monitoring, patching and agreed backups/support."
-                },
-              {
-                  "name": "Managed Linux VM — 4 GB RAM",
-                  "price": "From $179 / month",
-                  "description": "For a larger supported workload."
-                },
-              {
-                  "name": "Managed Linux VM — 8 GB RAM",
-                  "price": "From $249 / month",
-                  "description": "For a larger supported workload."
-                },
-              {
-                  "name": "Managed database, private AI or Windows hosting",
-                  "price": "Custom quote",
-                  "description": "Provider, licensing, workload and recovery requirements determine price."
-                }
         ]
       },
       {
@@ -370,6 +343,7 @@ export const pages: PageContent[] = [
         "question": "Can I get a price before you start?",
         "answer": "Yes. The introductory 30-minute consultation is free. RAW confirms the scope, pricing basis, expected costs and timing before work begins. Hardware, licenses, provider usage, taxes and travel are identified where applicable."
       },
+      ...launchOfferFaqs,
       ...careFaqs
     ]
   },
@@ -1867,6 +1841,7 @@ export const pages: PageContent[] = [
         "question": "Who owns our data and the resulting work?",
         "answer": "Client data remains client-owned. The written agreement identifies ownership of deliverables, licenses, reusable components, provider accounts and third-party services, along with the handoff and ongoing responsibilities."
       },
+      ...launchOfferFaqs,
       ...careFaqs
     ],
     "sections": []

@@ -1,14 +1,20 @@
+import { formatCents } from "./launch-offer";
+
 export type MonthlyPrice = {
-  amount: number;
-  unit: "plan" | "computer" | "user" | "website" | "application" | "site";
+  amountCents: number;
+  unit: "plan" | "computer" | "user" | "website" | "application" | "site" | "server";
   minimum: number;
   from?: boolean;
 };
 
-export type Offer = {
+export type RecurringOffer = {
   id: string;
   name: string;
   service: string;
+  price: MonthlyPrice | null;
+};
+
+export type Offer = RecurringOffer & {
   price: MonthlyPrice;
   summary: string;
   approachTitle: string;
@@ -31,12 +37,11 @@ export type CorePlan = Offer & {
   onboarding: number;
 };
 
-export const currency = "USD";
-const monthly = (amount: number, unit: MonthlyPrice["unit"] = "plan", minimum = 1, from = false): MonthlyPrice => ({ amount, unit, minimum, from });
+const monthly = (amountCents: number, unit: MonthlyPrice["unit"] = "plan", minimum = 1, from = false): MonthlyPrice => ({ amountCents, unit, minimum, from });
 
 export const corePlans: readonly CorePlan[] = [
   {
-    id: "it-essentials", name: "IT Essentials", service: "it", price: monthly(199), computers: 2,
+    id: "it-essentials", name: "IT Essentials", service: "it", price: monthly(199_00), computers: 2,
     summary: "For an owner or small team that needs routine Windows maintenance and file backups. Requested remote support is billed separately.",
     approachTitle: "When a computer or a folder needs attention",
     approach: "Chris reviews device, patch and backup exceptions each week. A quarterly file restore checks whether a file in an agreed folder can be recovered. Your summary identifies any gaps and what to do next.",
@@ -49,7 +54,7 @@ export const corePlans: readonly CorePlan[] = [
     included: [], extra: "Requested support is billed separately.",
   },
   {
-    id: "business-care", name: "Business Care", service: "it", price: monthly(449), computers: 5,
+    id: "business-care", name: "Business Care", service: "it", price: monthly(449_00), computers: 5,
     summary: "For a small office or contractor that needs workstation protection and included time to ask for remote help.",
     approachTitle: "Know what came back from backup",
     approach: "Each month Chris checks a sample file from a different covered computer. The report records the result, repeated failures, growing storage use and the remote help your team requested.",
@@ -62,7 +67,7 @@ export const corePlans: readonly CorePlan[] = [
     included: ["Review recurring failures and backup capacity growth."], extra: "Additional support is quoted or billed at agreed rates.",
   },
   {
-    id: "business-plus", name: "Business Plus", service: "it", price: monthly(849), computers: 10,
+    id: "business-plus", name: "Business Plus", service: "it", price: monthly(849_00), computers: 10,
     summary: "For a small team that needs full-machine backups of two critical PCs, a quarterly recovery exercise that alternates between them and more time for remote support.",
     approachTitle: "Prove a critical PC can be recovered",
     approach: "Choose two Windows PCs that would interrupt your business if they failed. RAW backs up the whole machine on each. Each quarter we exercise one recovery in isolation, record the result and alternate to the other PC next quarter.",
@@ -81,7 +86,7 @@ export const corePlans: readonly CorePlan[] = [
 
 export const specializedOffers: readonly Offer[] = [
   {
-    id: "critical-workstation-recovery", name: "Critical Workstation Recovery", service: "cloud", price: monthly(129, "computer"),
+    id: "critical-workstation-recovery", name: "Critical Workstation Recovery", service: "cloud", price: monthly(129_00, "computer"),
     summary: "Add more frequent protection and a tested recovery procedure for a selected PC on a core plan.",
     approachTitle: "Two locations give you two ways back",
     approach: "A local copy can help restore a failed PC over your office network. If the office or its storage is lost, the off-site copy gives you a separate recovery path. During onboarding we document the hardware, recovery media and applications needed to bring that PC back.",
@@ -94,7 +99,7 @@ export const specializedOffers: readonly Offer[] = [
     extra: "Local storage hardware, replacement equipment, application licenses and setup are additional. Four hours is the backup schedule. Restore time depends on the recovery conditions. Standalone critical-system protection is quoted separately.",
   },
   {
-    id: "microsoft-365-identity-recovery", name: "Microsoft 365 Identity & Recovery", service: "cybersecurity", price: monthly(39, "user", 5),
+    id: "microsoft-365-identity-recovery", name: "Microsoft 365 Identity & Recovery", service: "cybersecurity", price: monthly(39_00, "user", 5),
     summary: "Look after account security, employee training and recovery of covered Microsoft 365 data together.",
     approachTitle: "Protect the sign-in and the work behind it",
     approach: "Identity monitoring helps identify suspicious account activity. Staff training addresses what to do when a message looks wrong. The quarterly restore checks that an agreed mailbox item or file can be retrieved.",
@@ -107,7 +112,7 @@ export const specializedOffers: readonly Offer[] = [
     extra: "Microsoft productivity subscriptions, migrations, significant cleanup and exceptional recovery are additional. Entra ID configuration backup is outside this scope. Google Workspace protection is quoted separately.",
   },
   {
-    id: "website-care", name: "Website Care", service: "website", price: monthly(149, "website"),
+    id: "website-care", name: "Website Care", service: "website", price: monthly(149_00, "website"),
     summary: "Keep your website working and customer inquiries reaching the right person.",
     approachTitle: "Check the path from visitor to inbox",
     approach: "An available homepage can still have a broken enquiry form. Chris tests the contact or quote form each month and records the result. The quarterly recovery or redeployment check covers the agreed site content and database.",
@@ -119,7 +124,7 @@ export const specializedOffers: readonly Offer[] = [
     extra: "Setup, migration, website design, content changes, commerce complexity, premium plugins, domain registration, email and paid platform upgrades are separate.",
   },
   {
-    id: "business-app-care", name: "Business App Care", service: "software", price: monthly(299, "application", 1, true),
+    id: "business-app-care", name: "Business App Care", service: "software", price: monthly(299_00, "application", 1, true),
     summary: "Keep one supported business application running and know how its data can be restored.",
     approachTitle: "Recover the application and its records together",
     approach: "A running server alone tells you little about the records inside an application. RAW uses application-aware exports, then tests the application and its data together in an isolated environment.",
@@ -131,7 +136,7 @@ export const specializedOffers: readonly Offer[] = [
     extra: "Additional applications, substantial databases or dependencies, migrations, custom development, licenses and extra capacity are quoted separately. Infrastructure snapshots alone do not cover application recovery.",
   },
   {
-    id: "office-network-care", name: "Office Network Care", service: "cybersecurity", price: monthly(149, "site", 1, true),
+    id: "office-network-care", name: "Office Network Care", service: "cybersecurity", price: monthly(149_00, "site", 1, true),
     summary: "Look after the supported firewall and agreed network scope at one office.",
     approachTitle: "Keep a record of how your office connects",
     approach: "For supported FortiGate equipment, RAW records approved changes and saves the firewall configuration. Chris reviews administrator and remote access quarterly so the business knows who can connect and what is needed to recover its network.",
@@ -143,7 +148,7 @@ export const specializedOffers: readonly Offer[] = [
     extra: "Management only. FortiGate equipment, FortiGuard and FortiCare, paid management or logging, installation, Wi-Fi and switch expansion, cabling and ISP charges are additional.",
   },
   {
-    id: "standalone-managed-file-backup", name: "Standalone Managed File Backup", service: "cloud", price: monthly(39, "computer", 2),
+    id: "standalone-managed-file-backup", name: "Standalone Managed File Backup", service: "cloud", price: monthly(39_00, "computer", 2),
     summary: "Managed file protection on computers that need backup without a core IT plan.",
     approachTitle: "Recover an earlier version of a work file",
     approach: "RAW uses Backblaze Computer Backup for eligible files on covered computers. We review protection and rotate a sample file recovery across devices each quarter. The service suits a business that already manages its PCs and wants help operating file backups.",
@@ -158,22 +163,76 @@ export const specializedOffers: readonly Offer[] = [
 
 export const offers: readonly Offer[] = [...corePlans, ...specializedOffers];
 
+export const hostingOffers: readonly (RecurringOffer & { description: string })[] = [
+  {
+    id: "light-website-hosting", name: "Light Website Hosting", service: "website", price: monthly(79_00, "plan", 1, true),
+    description: "Supported site hosting and agreed basic maintenance. Website design, form tests and recovery checks are separately scoped.",
+  },
+  {
+    id: "business-server-protection", name: "Business server protection", service: "cloud", price: monthly(149_00, "server", 1, true),
+    description: "Setup from $299. Server backups, supported immutable storage, monitoring and documented recovery procedures.",
+  },
+  {
+    id: "managed-linux-vm-2gb", name: "Managed Linux VM — 2 GB RAM", service: "cloud", price: monthly(149_00, "plan", 1, true),
+    description: "Routine monitoring, patching and agreed backups/support.",
+  },
+  {
+    id: "managed-linux-vm-4gb", name: "Managed Linux VM — 4 GB RAM", service: "cloud", price: monthly(179_00, "plan", 1, true),
+    description: "For a larger supported workload.",
+  },
+  {
+    id: "managed-linux-vm-8gb", name: "Managed Linux VM — 8 GB RAM", service: "cloud", price: monthly(249_00, "plan", 1, true),
+    description: "For a larger supported workload.",
+  },
+  {
+    id: "managed-custom-hosting", name: "Managed database, private AI or Windows hosting", service: "cloud", price: null,
+    description: "Provider, licensing, workload and recovery requirements determine price.",
+  },
+];
+
+export type PackageCombination = {
+  id: string;
+  name: string;
+  service: string;
+  items: readonly { id: string; quantity: number }[];
+};
+
+export const packageCombinations: readonly PackageCombination[] = [
+  { id: "contractor-office", name: "Contractor Office", service: "it", items: [{ id: "business-care", quantity: 1 }, { id: "critical-workstation-recovery", quantity: 1 }, { id: "microsoft-365-identity-recovery", quantity: 5 }] },
+  { id: "office-and-website-care", name: "Office and Website Care", service: "it", items: [{ id: "business-care", quantity: 1 }, { id: "website-care", quantity: 1 }] },
+  { id: "managed-operations", name: "Managed Operations", service: "it", items: [{ id: "business-plus", quantity: 1 }, { id: "business-app-care", quantity: 1 }] },
+];
+
+export type QuoteOption = RecurringOffer | PackageCombination;
+export const quoteOptions: readonly QuoteOption[] = [...offers, ...hostingOffers, ...packageCombinations];
+
+export function quoteOptionById(id: string | null | undefined) {
+  return quoteOptions.find(option => option.id === id);
+}
+
 export function offerById(id: string | null | undefined): Offer | undefined {
   return offers.find(offer => offer.id === id);
 }
 
 export function dollars(amount: number) {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
+  return formatCents(amount * 100);
 }
 
-export function monthlyPrice(offer: Offer): string {
-  const { amount, unit, from } = offer.price;
-  return `${from ? "From " : ""}${dollars(amount)}/${unit === "plan" ? "month" : `${unit}/month`}`;
+export function monthlyPrice(offer: RecurringOffer): string {
+  if (!offer.price) return "Custom quote";
+  const { amountCents, unit, from } = offer.price;
+  const suffix = unit === "plan" ? "/month" : "/" + unit + "/month";
+  return (from ? "From " : "") + formatCents(amountCents) + suffix;
 }
 
-export function monthlyMinimum(offer: Offer): string | null {
-  const { amount, unit, minimum } = offer.price;
-  return minimum > 1 ? `${minimum} ${unit}s minimum · ${dollars(amount * minimum)}/month minimum` : null;
+export function minimumUnits(offer: RecurringOffer) {
+  const price = offer.price;
+  return price && price.minimum > 1 ? price.minimum + " " + price.unit + "s minimum" : null;
+}
+
+export function monthlyMinimum(offer: RecurringOffer): string | null {
+  const units = minimumUnits(offer);
+  return units && offer.price ? units + " · " + formatCents(offer.price.amountCents * offer.price.minimum) + "/month minimum" : null;
 }
 
 export function storageLabel(gigabytes: number) {
@@ -183,7 +242,7 @@ export function storageLabel(gigabytes: number) {
 export const packageHref = (offer: Offer) => `/packages/${offer.id}`;
 export const customPackageHref = "/contact?engagement=ongoing&custom=yes";
 
-export function offerContactHref(offer: Offer, custom = false) {
+export function offerContactHref(offer: QuoteOption, custom = false) {
   const query = new URLSearchParams({ service: offer.service, engagement: "ongoing", offer: offer.id });
   if (custom) query.set("custom", "yes");
   return `/contact?${query}`;

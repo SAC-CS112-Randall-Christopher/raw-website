@@ -16,7 +16,7 @@ export function CareGuide({ guide }: { guide: ItCareGuide }) {
   const url = `${siteUrl}/insights/${guide.slug}`;
   const article = {
     "@context": "https://schema.org", "@type": "Article", "@id": `${url}#article`, mainEntityOfPage: url,
-    headline: guide.title, description: guide.description, datePublished: guide.date, dateModified: guide.date,
+    headline: guide.title, description: guide.description, datePublished: guide.date, dateModified: "dateModified" in guide ? guide.dateModified : guide.date,
     author: { "@id": `${siteUrl}/about#chris-randall` }, publisher: { "@id": `${siteUrl}/#business` },
   };
   return <main id="main-content">
