@@ -5,7 +5,7 @@ import { publicSearchRobots } from "../../lib/discovery";
 import "./partners.css";
 
 const title = "Trusted Partners";
-const description = "Meet the cloud, backup, and endpoint technology providers Randall Automation Works works with to support small businesses.";
+const description = "Meet Randall Automation Works’ technology partners and providers for cloud hosting, backup, cybersecurity, and IT support.";
 
 export const metadata: Metadata = {
   title,
@@ -52,6 +52,14 @@ const providers = [
     // Product mark from Level's official site. This is not a partner badge.
     logo: { src: "/partners/level.png", width: 180, height: 180, includesName: false },
   },
+  {
+    name: "Huntress",
+    relationship: "Managed endpoint security pilot in preparation",
+    description: "We’re preparing a pilot of Huntress Managed EDR. Huntress monitors enrolled computers around the clock and investigates potential threats.",
+    href: "/cybersecurity",
+    linkLabel: "Explore managed cybersecurity",
+    logo: null,
+  },
 ];
 
 export default function PartnersPage() {
@@ -60,7 +68,7 @@ export default function PartnersPage() {
       <section className="page-hero">
         <div className="shell page-hero-inner">
           <h1>Trusted partners</h1>
-          <p className="lead">Meet our technology partners and the platforms we’ve chosen for cloud hosting, backup, and day-to-day IT support.</p>
+          <p className="lead">Meet our technology partners and providers for cloud hosting, backup, cybersecurity, and day-to-day IT support.</p>
         </div>
       </section>
 
