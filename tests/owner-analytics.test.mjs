@@ -161,7 +161,7 @@ test("the authenticated owner route reads GA4 without recording events or exposi
       keys: [{ ...await exportJWK(publicKey), kid: "ga4-access-fixture", alg: "RS256" }],
     });
     assert.equal(options.method, "POST");
-    assert.equal(options.redirect, "error");
+    assert.equal(options.redirect, "manual");
     assert.ok(options.signal instanceof AbortSignal);
     if (url === stsUrl) {
       requests.push("federation");

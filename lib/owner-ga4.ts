@@ -68,7 +68,8 @@ class GoogleResponseError extends Error {
 }
 
 async function requestJson<T>(step: GoogleRequest, url: string, init: RequestInit, signal: AbortSignal): Promise<T> {
-  const response = await fetch(url, { ...init, signal, redirect: "error" });
+  // The deployed Worker compatibility date predates redirect: "error".
+  const response = await fetch(url, { ...init, signal, redirect: "manual" });
   if (!response.ok) throw new GoogleResponseError(step, response.status);
   return response.json() as Promise<T>;
 }
