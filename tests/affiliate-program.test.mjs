@@ -57,7 +57,7 @@ test("publishes matching affiliate terms and an application reachable from the R
   const application = main.match(/<section\b[^>]*id="apply"[^>]*>([\s\S]*?)<\/section>/)?.[1];
   assert.ok(application, "Existing directory signup links should still land on the application section");
   assert.match(application, /Sign in with Google to apply/);
-  assert.match(application, /If Google sign-in is unavailable, <a href="mailto:chris@randallautomationworks\.com">email Chris<\/a>/);
+  assert.doesNotMatch(application, /If Google sign-in is unavailable|mailto:/);
   assert.match(application, /<a\b[^>]*href="\/portal"[^>]*>Apply to join<\/a>/);
   assert.doesNotMatch(main, /action="\/api\/affiliate-applications"/);
   assert.match(home, /href="\/affiliate-program">Affiliate Program<\/a>/);

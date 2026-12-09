@@ -69,21 +69,31 @@ test("shows trusted providers with their actual relationship, artwork and servic
 });
 
 
-test("shows the founder's verified credential on About with the original badge and a verification link", async () => {
+test("shows the founder's verified credentials on About with their original badges and verification links", async () => {
   const [about, partners] = await Promise.all(["/about", "/partners"].map(renderReviewPage));
   const credentials = about.match(/<section\b[^>]*\bid="credentials"[^>]*>[\s\S]*?<\/section>/)?.[0];
   assert.ok(credentials);
   assert.match(about, /href="#credentials">Credentials<\/a>/);
   assert.match(credentials, />Credentials<\/h2>/);
   assert.match(credentials, /Professional credentials earned by Christopher Randall/);
-  assert.match(credentials, /<h3>OpenAI Consultative Solutions Practitioner<\/h3>/);
-  assert.match(credentials, /<p>OpenAI Partner Network<\/p>/);
-  assert.match(credentials, /<time dateTime="2026-12-09">Dec 9, 2026<\/time>/i);
-  assert.match(credentials, /<time dateTime="2027-12-09">Dec 9, 2027<\/time>/i);
-  assert.match(credentials, /href="https:\/\/oaipartnernetwork\.credential\.net\/c7951411-d846-429a-974a-1008d621bfcf"[^>]*>Verify credential<\/a>/);
-  assert.match(credentials, /src="\/credentials\/openai-consultative-solutions-practitioner\.png"/);
-  const artwork = await readFile(new URL("../dist/client/credentials/openai-consultative-solutions-practitioner.png", import.meta.url));
-  assert.equal(artwork.subarray(1, 4).toString(), "PNG");
+  const cards = credentials.match(/<li\b[^>]*\bclass="plain-card credential-card"[^>]*>[\s\S]*?<\/li>/g);
+  const expected = [
+    ["OpenAI Consultative Solutions Practitioner", "openai-consultative-solutions-practitioner", "c7951411-d846-429a-974a-1008d621bfcf"],
+    ["OpenAI Technical Practitioner", "openai-technical-practitioner", "8a22e1b8-76c7-4912-99e8-542c1b58628d"],
+  ];
+  assert.equal(cards?.length, expected.length);
+  for (const [index, [title, badge, verificationId]] of expected.entries()) {
+    const card = cards[index];
+    assert.ok(card.includes("<h3>" + title + "</h3>"), title);
+    assert.match(card, /<p>OpenAI Partner Network<\/p>/);
+    assert.match(card, /<time dateTime="2026-12-09">Dec 9, 2026<\/time>/i);
+    assert.match(card, /<time dateTime="2027-12-09">Dec 9, 2027<\/time>/i);
+    assert.ok(card.includes('href="https://oaipartnernetwork.credential.net/' + verificationId + '"'), title);
+    assert.ok(card.includes('aria-label="Verify credential for ' + title + '"'), title);
+    assert.ok(card.includes('src="/credentials/' + badge + '.png"'), badge);
+    const artwork = await readFile(new URL("../dist/client/credentials/" + badge + ".png", import.meta.url));
+    assert.equal(artwork.subarray(1, 4).toString(), "PNG");
+  }
   assert.doesNotMatch(partners, /OpenAI Consultative Solutions Practitioner|oaipartnernetwork\.credential\.net/);
 });
 
