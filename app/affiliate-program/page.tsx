@@ -27,6 +27,12 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image.png"] },
 };
 
+function ApplyToJoinLink() {
+  // The Worker serves the portal outside the website's Next router.
+  // eslint-disable-next-line @next/next/no-html-link-for-pages
+  return <a className="button button-primary" href="/portal">Apply to join</a>;
+}
+
 export default function AffiliateProgramPage() {
   return (
     <main id="main-content">
@@ -35,7 +41,7 @@ export default function AffiliateProgramPage() {
           <h1>Affiliate Program</h1>
           <div className="affiliate-hero-copy">
             <p className="lead">Introduce a small business to RAW. Earn a commission when it signs up and pays for an eligible recurring IT service plan.</p>
-            <a className="button button-primary" href="/portal">Apply to join</a>
+            <ApplyToJoinLink />
             <AffiliatePortalSignIn />
           </div>
         </div>
@@ -85,7 +91,7 @@ export default function AffiliateProgramPage() {
         <section id="apply" className="affiliate-apply" aria-labelledby="affiliate-apply-heading">
           <h2 id="affiliate-apply-heading">Apply to join</h2>
           <p>Sign in with Google to apply. You can check the status of your application in the portal.</p>
-          <a className="button button-primary" href="/portal">Apply to join</a>
+          <ApplyToJoinLink />
           <p>If Google sign-in is unavailable, <a href={"mailto:" + email}>email Chris</a> with your name and acceptance of the referral partner terms.</p>
         </section>
       </div>
