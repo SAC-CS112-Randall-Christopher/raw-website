@@ -1,13 +1,17 @@
 "use client";
 
 import { type FormEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { contactLocations, contactServiceOptions, engagementOptions, inquirySelection, needsQuantityQuote, quantityLabel } from "../lib/contact-services";
-import { monthlyMinimum, monthlyPrice, offerById, offers } from "../lib/service-catalog";
+import { contactLocations, contactServiceOptions, deliveryOptions, engagementOptions, inquirySelection, isOutsideOnSiteArea, type InquirySelection } from "../lib/contact-services";
+import { billingTerm, billingTermLabel, billingTerms, launchOffer, monthlyBilling, separateChargeNote } from "../lib/launch-offer";
+import { hostingOffers, offers, packageCombinations, quoteOptionById } from "../lib/service-catalog";
+import { quantityLabel, validQuantity } from "../lib/quote-pricing";
+import { RecurringPrice } from "./recurring-price";
+import { useAffiliatePortalEnabled } from "./affiliate-portal-sign-in";
 import { recordGoogleEvent } from "../lib/google-analytics";
 import { marketingContext, recordMarketingEvent } from "../lib/marketing-client";
 import { marketingCampaign } from "../lib/marketing-events";
 
-const empty = { service: "", engagement: "", offer: "", quantity: "", custom: false, location: "Western Colorado" };
+const empty = inquirySelection(new URLSearchParams());
 const serverSearch = () => null;
 const browserSearch = () => window.location.search;
 function subscribeToLocation(notify: () => void) {
@@ -19,21 +23,31 @@ export function ContactForm() {
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "complete" | "error">("idle");
   const [errorText, setErrorText] = useState("");
   const search = useSyncExternalStore(subscribeToLocation, browserSearch, serverSearch);
-  const [draft, setDraft] = useState<{ search: string | null; choice: typeof empty }>();
+  const [draft, setDraft] = useState<{ search: string | null; choice: InquirySelection }>();
   const selection = draft && draft.search === search ? draft.choice : search === null ? empty : inquirySelection(new URLSearchParams(search));
-  function setSelection(choice: typeof empty) { setDraft({ search, choice }); }
+  function setSelection(choice: InquirySelection) { setDraft({ search, choice }); }
+  const [referralDraft, setReferralDraft] = useState<{ search: string | null; code: string }>();
+  const [codeProvided, setCodeProvided] = useState(false);
+  const affiliateIntake = useAffiliatePortalEnabled();
+  const initialCode = search ? new URLSearchParams(search).get("ref")?.slice(0, 32) ?? "" : "";
+  const referral = referralDraft?.search === search ? referralDraft?.code ?? "" : initialCode;
+  const attempt = useRef<{ id?: string; fields: Record<string, FormDataEntryValue>; input: string } | null>(null);
   const inFlight = useRef(false);
   const sent = useRef(false);
   const resultRef = useRef<HTMLParagraphElement>(null);
-  const selected = offerById(selection.offer);
+  const selected = quoteOptionById(selection.offer);
   const quantityName = selected && quantityLabel(selected);
+  const minimum = selected && "price" in selected ? selected.price?.minimum ?? 1 : 1;
+  const validRequestedQuantity = !!selected && validQuantity(selection.quantity, selected, selection.custom);
+  const requestedQuantity = validRequestedQuantity ? Number(selection.quantity) : undefined;
+  const recurring = selection.engagement === "ongoing";
 
   useEffect(() => {
     if (status === "success" || status === "complete" || status === "error") resultRef.current?.focus();
   }, [status]);
 
   function changeOffer(id: string) {
-    const offer = offerById(id);
+    const offer = quoteOptionById(id);
     setSelection(offer
       ? { ...selection, service: offer.service, engagement: "ongoing", offer: offer.id, quantity: "" }
       : { ...selection, offer: "", quantity: "" });
@@ -48,15 +62,29 @@ export function ContactForm() {
 
     try {
       const data = Object.fromEntries(new FormData(form));
+      if (referral) data.referral_code = referral;
+      const source = new URLSearchParams(search).get("source");
+      if (source && ["google", "linkedin", "group", "alignable", "nextdoor", "local", "clutch", "other"].includes(source)) {
+        data.contact_source = source;
+      }
+      const input = JSON.stringify(data);
+      if (attempt.current && attempt.current.input !== input) {
+        setErrorText("An earlier submission may already have been received. Restore those details to retry or contact Chris to check.");
+        setStatus("error");
+        return;
+      }
+      const previous = attempt.current;
       const context = marketingContext();
       if (context) {
         data.website_landing_page = context.landing;
         data.website_source = context.channel;
         data.website_service_link = marketingCampaign(window.location.search);
       }
+      attempt.current ??= { id: globalThis.crypto?.randomUUID?.(), fields: data, input };
+      const current = previous ?? attempt.current;
       const response = await fetch("/api/contact", {
         method: "POST", headers: { Accept: "application/json", "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...current.fields, submission_id: current.id }),
       });
       if (response.status === 204) {
         sent.current = true;
@@ -67,6 +95,7 @@ export function ContactForm() {
       const result = await response.json().catch(() => null);
       const reply = result && typeof result === "object" ? result : {};
       if (!response.ok || !("ok" in reply) || reply.ok !== true) {
+        if (response.status === 400 || response.status === 403 || response.status === 415) attempt.current = null;
         setErrorText("error" in reply && typeof reply.error === "string" ? reply.error : "The message could not be sent. Try again.");
         setStatus("error");
         return;
@@ -74,9 +103,12 @@ export function ContactForm() {
 
       sent.current = true;
       form.reset();
+      setCodeProvided("codeProvided" in reply && reply.codeProvided === true);
       setStatus("success");
-      recordMarketingEvent("inquiry_success");
-      recordGoogleEvent("generate_lead");
+      if (!("providerAcknowledged" in reply) || reply.providerAcknowledged === true) {
+        recordMarketingEvent("inquiry_success");
+        recordGoogleEvent("generate_lead");
+      }
     } catch {
       setErrorText("The message could not be sent. Try again.");
       setStatus("error");
@@ -86,7 +118,7 @@ export function ContactForm() {
   }
 
   return (
-    <form className="contact-form" method="post" action="/api/contact" onSubmit={handleSubmit} aria-describedby="form-note" aria-busy={status === "submitting"}>
+    <form id="inquiry" className="contact-form" method="post" action="/api/contact" onSubmit={handleSubmit} aria-describedby="form-note" aria-busy={status === "submitting"}>
       <h2>Send a new inquiry</h2>
       <noscript><p>To send this form, turn on JavaScript, or <a href="mailto:chris@randallautomationworks.com">email Chris</a> or <a href="tel:+19707872161">call (970) 787-2161</a>.</p></noscript>
       <label className="form-honeypot" aria-hidden="true">
@@ -95,11 +127,11 @@ export function ContactForm() {
       </label>
       <div className="form-row">
         <label><span>Name <span aria-hidden="true">*</span></span><input name="name" autoComplete="name" maxLength={100} required /></label>
-        <label>Organization<input name="organization" autoComplete="organization" maxLength={150} /></label>
+        <label>Business or organization (optional)<input name="organization" autoComplete="organization" maxLength={150} /></label>
       </div>
       <div className="form-row">
         <label><span>Email <span aria-hidden="true">*</span></span><input name="email" type="email" autoComplete="email" maxLength={254} required /></label>
-        <label>Phone<input name="phone" type="tel" autoComplete="tel" maxLength={40} /></label>
+        <label>Phone (optional)<input name="phone" type="tel" autoComplete="tel" maxLength={40} /></label>
       </div>
       <div className="form-row">
         <label>
@@ -113,7 +145,7 @@ export function ContactForm() {
           How would you like to work with RAW?
           <select name="engagement" value={selection.engagement} onChange={event => {
             const engagement = event.target.value;
-            setSelection({ ...selection, engagement, ...(engagement !== "ongoing" && { offer: "", quantity: "", custom: false }) });
+            setSelection({ ...selection, engagement, ...(engagement !== "ongoing" && { offer: "", quantity: "", custom: false, term: monthlyBilling.id }) });
           }}>
             <option value="">Let’s discuss</option>
             {engagementOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -122,52 +154,96 @@ export function ContactForm() {
       </div>
       <div className="form-row">
         <label>
-          Package or add-on (optional)
-          <select name="offer" value={selection.offer} onChange={event => changeOffer(event.target.value)}>
-            <option value="">No package selected</option>
-            {offers.map(offer => <option key={offer.id} value={offer.id}>{offer.name}</option>)}
+          <span>Business location <span aria-hidden="true">*</span></span>
+          <select name="location" value={selection.location} required onChange={event => setSelection({ ...selection, location: event.target.value })}>
+            <option value="">Choose your location</option>
+            {contactLocations.map(location => <option key={location} value={location}>{location === "Outside Colorado" ? "Elsewhere in the U.S. (remote service)" : location}</option>)}
           </select>
         </label>
         <label>
-          Location
-          <select name="location" value={selection.location} onChange={event => setSelection({ ...selection, location: event.target.value })}>
-            {contactLocations.map(location => <option key={location}>{location}</option>)}
+          How would you prefer to get help?
+          <select name="delivery" value={selection.delivery} aria-describedby="delivery-note" onChange={event => setSelection({ ...selection, delivery: event.target.value })}>
+            {deliveryOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
         </label>
       </div>
-      {selection.engagement === "ongoing" && <label className="consent">
+      <p id="delivery-note" className="form-note" aria-live="polite">
+        {selection.delivery === "on-site" && isOutsideOnSiteArea(selection.location)
+          ? "RAW schedules visits in Western Colorado. Chris can discuss next steps for hands-on work with you or your chosen local technician."
+          : "Remote help is available throughout the U.S. RAW schedules on-site visits in Western Colorado."}
+      </p>
+      <label>
+        Package or add-on (optional)
+        <select name="offer" value={selection.offer} onChange={event => changeOffer(event.target.value)}>
+          <option value="">No package selected</option>
+          <optgroup label="IT care and specialized packages">
+            {offers.map(offer => <option key={offer.id} value={offer.id}>{offer.name}</option>)}
+          </optgroup>
+          <optgroup label="Hosting and server protection">
+            {hostingOffers.map(offer => <option key={offer.id} value={offer.id}>{offer.name}</option>)}
+          </optgroup>
+          <optgroup label="Example combinations">
+            {packageCombinations.map(offer => <option key={offer.id} value={offer.id}>{offer.name}</option>)}
+          </optgroup>
+        </select>
+      </label>
+      {recurring && <label>
+        Billing term
+        <select name="term" value={selection.term} onChange={event => {
+          const term = billingTerm(event.target.value);
+          if (term) setSelection({ ...selection, term: term.id });
+        }}>
+          {billingTerms.map(term => <option key={term.id} value={term.id}>{billingTermLabel(term)}</option>)}
+        </select>
+      </label>}
+      {recurring && <label className="consent">
         <input type="checkbox" name="custom" value="yes" checked={selection.custom} onChange={event => setSelection({ ...selection, custom: event.target.checked })} />
         <span>Request a custom package{selected ? ` based on ${selected.name}` : ""}</span>
       </label>}
-      {selection.custom && <p className="inquiry-selection">Tell Chris what you’d like to change. We’ll confirm coverage and quote your custom package.</p>}
-      {selected && (
+      {recurring && (
         <div className="inquiry-selection">
-          <p id="package-details" aria-live="polite"><strong>{selection.custom ? "Starting package: " : ""}{selected.name}</strong> · {monthlyPrice(selected)}
-            {monthlyMinimum(selected) && <> · {monthlyMinimum(selected)}</>}
-            {selection.quantity && needsQuantityQuote(selected, Number(selection.quantity)) && <> · We’ll quote the larger scope.</>}
-          </p>
+          <h3>{launchOffer.label}</h3>
+          {selected && <p><strong>{selection.custom ? "Starting package: " : ""}{selected.name}</strong></p>}
+          {selected && "items" in selected && <ul className="card-details">
+            {selected.items.map(item => <li key={item.id}>{quoteOptionById(item.id)?.name} · Quantity {item.quantity}</li>)}
+          </ul>}
           {quantityName && (
             <label>{quantityName} (optional)
-              <input name="quantity" type="number" inputMode="numeric" min={selection.custom ? 1 : selected.price.minimum} max={999} step={1}
+              <input name="quantity" type="number" inputMode="numeric" min={selection.custom ? 1 : minimum} max={999} step={1}
                 value={selection.quantity} aria-describedby="package-details" onChange={event => setSelection({ ...selection, quantity: event.target.value })} />
             </label>
           )}
-          <small>Your selection is an inquiry. Service begins after we agree on scope and onboarding.</small>
+          <div id="package-details" aria-live="polite">
+            {selection.quantity && !validRequestedQuantity
+              ? <p>Enter a quantity from {selection.custom ? 1 : minimum} to 999, or leave it blank.</p>
+              : <RecurringPrice option={selected} term={selection.term} quantity={requestedQuantity} custom={selection.custom} />}
+          </div>
+          {selection.custom && <p>Describe the changes you’d like in your message.</p>}
+          <small>{separateChargeNote} Chris will confirm scope and pricing in writing before service starts.</small>
         </div>
       )}
-      <label>
-        <span>Tell us what you need help with <span aria-hidden="true">*</span></span>
-        <textarea name="message" rows={5} maxLength={3500} required placeholder="Tell us what needs fixing, setting up or improving, and when you need help." />
-      </label>
+      {affiliateIntake && <>
+        <label>
+          Affiliate referral code (optional)
+          <input name="referral_code" value={referral} maxLength={32} autoComplete="off" spellCheck={false}
+            aria-describedby="referral-code-help" onChange={event => setReferralDraft({ search, code: event.target.value })} />
+        </label>
+        <p className="form-note" id="referral-code-help">Enter the code your introducer shared. If you already booked a conversation, include the appointment date in your message so Chris can connect it to your inquiry.</p>
+      </>}
+      <div className="contact-message">
+        <label htmlFor="inquiry-message"><span>Tell us what you need help with <span aria-hidden="true">*</span></span></label>
+        <p id="message-help" className="form-note">For example, “Our shared mailbox stopped working.” Include your city, state and any preferred times and time zone.</p>
+        <textarea id="inquiry-message" name="message" rows={5} maxLength={3500} required aria-describedby="message-help" />
+      </div>
       <label className="consent">
         <input name="consent" type="checkbox" required />
         <span>I agree that these details may be used to respond to this inquiry. Please leave out passwords, protected records and sensitive operational information.</span>
       </label>
       <button className="button button-primary" type="submit" disabled={search === null || status === "submitting" || status === "success" || status === "complete"}>
-        {status === "submitting" ? "Sending…" : status === "success" ? "Message sent" : "Send inquiry"}
+        {status === "submitting" ? "Sending…" : status === "success" ? "Message sent" : recurring ? launchOffer.quote : "Send inquiry"}
       </button>
       <p id="form-note" className="form-note">Chris will review your inquiry and follow up about the work and timing.</p>
-      {status === "success" && <p ref={resultRef} tabIndex={-1} className="form-status" role="status">Thank you. Your inquiry was submitted successfully.</p>}
+      {status === "success" && <p ref={resultRef} tabIndex={-1} className="form-status" role="status">Thank you. Your inquiry was submitted successfully.{codeProvided && " Chris will review the referral code."}</p>}
       {status === "complete" && <p ref={resultRef} tabIndex={-1} className="form-status" role="status">Thank you. For follow-up, use the business contacts on this page.</p>}
       {status === "error" && (
         <p ref={resultRef} tabIndex={-1} className="form-status form-status-error" role="alert">

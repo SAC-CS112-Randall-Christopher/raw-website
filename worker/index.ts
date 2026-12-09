@@ -2,14 +2,19 @@
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
 import { handleContactInquiry } from "../lib/contact-inquiry";
+import { affiliateApplicationPath } from "../lib/affiliate-program";
+import { handleAffiliateApplication } from "../lib/affiliate-application";
 import { collectMarketingEvent } from "../lib/marketing-collector";
 import { canonicalRedirect } from "../lib/canonical-redirect";
 import { legacyProductRedirect } from "../lib/legacy-product-redirect";
 import { studioGateway } from "../lib/dmph-gateway.mjs";
 import { publicDemoVideo } from "../lib/public-demo-video.mjs";
-import { ownerAnalytics, type OwnerAnalyticsEnv } from "../lib/owner-analytics";
+import { ownerAnalytics } from "../lib/owner-analytics";
+import { deliverPortalMail, type PortalMailEnv } from "../lib/portal-mail";
+import { handlePortal, portalOwnerSetup, publicPortalEnabled, type PortalEnv } from "../lib/portal";
+import { durableWebsiteIntake } from "../lib/portal-public-intake";
 
-interface Env extends OwnerAnalyticsEnv {
+interface Env extends PortalEnv, PortalMailEnv {
   DMPH_STUDIO_ORIGIN?: string;
   DMPH_GATEWAY_TOKEN?: string;
   ASSETS: Fetcher;
@@ -35,6 +40,9 @@ interface ExecutionContext {
 // const imageConfig: ImageConfig = { dangerouslyAllowSVG: true };
 
 const worker = {
+  async scheduled(_event: unknown, env: Env) {
+    await deliverPortalMail(env);
+  },
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const redirect = canonicalRedirect(request);
     if (redirect) return redirect;
@@ -44,9 +52,33 @@ const worker = {
 
     const url = new URL(request.url);
     if (url.pathname === "/owner/analytics" || url.pathname === "/owner/analytics/") {
+      if (url.searchParams.get("portal_setup") === "1") return portalOwnerSetup(request, env);
       return ownerAnalytics(request, env);
     }
-    if (url.pathname === "/api/contact") return handleContactInquiry(request);
+    const portal = await handlePortal(request, env);
+    if (portal) {
+      if (portal.status === 303 && request.method === "POST" &&
+        ["/portal/action/apply", "/portal/action/participation", "/portal/action/question", "/portal/action/reply"].includes(url.pathname)) {
+        ctx.waitUntil(deliverPortalMail(env));
+      }
+      return portal;
+    }
+    const portalPublic = publicPortalEnabled(env, url);
+    if (url.pathname === "/api/affiliate-portal/status") {
+      if (request.method !== "GET") return new Response(null, { status: 405, headers: { Allow: "GET" } });
+      return Response.json({ enabled: portalPublic }, { headers: { "Cache-Control": "no-store" } });
+    }
+    if (url.pathname === "/api/contact") {
+      return handleContactInquiry(request, portalPublic && env.RAW_AFFILIATE_PORTAL ? durableWebsiteIntake(env.RAW_AFFILIATE_PORTAL) : undefined);
+    }
+    if (url.pathname === affiliateApplicationPath) {
+      if (portalPublic && request.method === "POST") {
+        return Response.json({
+          error: "Applications now use Google sign-in. Reload the Affiliate Program page and choose Apply to join.",
+        }, { status: 409, headers: { "Cache-Control": "no-store" } });
+      }
+      return handleAffiliateApplication(request);
+    }
     if (url.pathname === "/api/marketing-events") return collectMarketingEvent(request, env.MARKETING_METRICS);
 
     const studio = await studioGateway(request, env);

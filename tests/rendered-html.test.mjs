@@ -2,10 +2,101 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 
-const publishedRouteCount = 49;
-const productionTitle = /<title>Small Business IT Support in Montrose, CO \| Randall Automation Works<\/title>/i;
+const publishedRouteCount = 53;
+const productionTitle = /<title>Small Business IT, AI &amp; Cybersecurity \| RAW<\/title>/i;
 const developmentPreviewMeta = /<meta(?=[^>]*\bname=["']codex-preview["'])[^>]*>/i;
 const productionCanonical = /<link(?=[^>]*\brel=["']canonical["'])(?=[^>]*\bhref=["']https:\/\/randallautomationworks\.com\/?["'])[^>]*>/i;
+
+test("serves the current RAW favicon through explicit and default icon URLs", async () => {
+  const html = await renderReviewPage("/");
+  for (const [rel, asset] of [
+    ["icon", "favicon-192.png"],
+    ["shortcut icon", "favicon.ico"],
+    ["apple-touch-icon", "apple-touch-icon.png"],
+  ]) {
+    const link = html.match(new RegExp('<link\\b(?=[^>]*\\brel="' + rel + '")(?=[^>]*\\bhref="https://randallautomationworks\\.com/' + asset.replace(".", "\\.") + '")[^>]*>'));
+    assert.ok(link, rel);
+    const bytes = await readFile(new URL("../dist/client/" + asset, import.meta.url));
+    if (asset.endsWith(".png")) {
+      const size = asset === "favicon-192.png" ? 192 : 180;
+      assert.equal(bytes.readUInt32BE(16), size);
+      assert.equal(bytes.readUInt32BE(20), size);
+    } else {
+      assert.equal(bytes.readUInt16LE(2), 1);
+      assert.equal(bytes.readUInt16LE(4), 4);
+    }
+  }
+  assert.doesNotMatch(html, /rel="icon"[^>]+raw-favicon-32\.png/);
+});
+
+test("shows trusted providers with their actual relationship, artwork and service links", async () => {
+  const [page, home, sitemap] = await Promise.all(
+    ["/partners", "/", "/sitemap.xml"].map(renderReviewPage),
+  );
+  const main = page.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
+  assert.ok(main);
+  assert.match(main, /<h1>Trusted partners<\/h1>/);
+  assert.match(main, /<ul class="partners-list" role="list"/);
+
+  const cards = main.match(/<li class="partner-profile">[\s\S]*?<\/li>/g);
+  assert.equal(cards?.length, 5);
+  const expected = [
+    ["DigitalOcean", "Registered Channel Partner", "digitalocean.png", "/cloud-backups"],
+    ["Veeam", "Member of the Veeam Value-Added Reseller and Veeam Cloud &amp; Service Provider programs", null, "/cloud-backups"],
+    ["Backblaze", "Backblaze B2 Cloud Storage MSP", "backblaze.png", "/cloud-backups"],
+    ["Level.io", "Endpoint management platform", "level.png", "/it-services"],
+    ["Huntress", "Managed endpoint security pilot in preparation", null, "/cybersecurity"],
+  ];
+  for (const [index, [name, relationship, image, href]] of expected.entries()) {
+    const card = cards[index];
+    const heading = card.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/)?.[1];
+    assert.ok(heading?.includes(name), name);
+    assert.ok(card.includes(relationship), relationship);
+    assert.ok(card.includes('href="' + href + '"'), href);
+    if (image) {
+      assert.ok(card.includes('src="/partners/' + image + '"'), image);
+      const bytes = await readFile(new URL("../dist/client/partners/" + image, import.meta.url));
+      assert.equal(bytes.subarray(1, 4).toString(), "PNG");
+    } else {
+      assert.doesNotMatch(card, /<img\b/);
+    }
+  }
+
+  assert.match(main, /<a\b[^>]*\bhref="\/contact"[^>]*>Talk to Chris<\/a>/);
+  assert.equal(canonicalUrl(page), "https://randallautomationworks.com/partners");
+  assert.match(home, /href="\/partners">Trusted partners<\/a>/);
+  assert.match(sitemap, /https:\/\/randallautomationworks\.com\/partners<\/loc>/);
+});
+
+
+test("shows the founder's verified credentials on About with their original badges and verification links", async () => {
+  const [about, partners] = await Promise.all(["/about", "/partners"].map(renderReviewPage));
+  const credentials = about.match(/<section\b[^>]*\bid="credentials"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert.ok(credentials);
+  assert.match(about, /href="#credentials">Credentials<\/a>/);
+  assert.match(credentials, />Credentials<\/h2>/);
+  assert.match(credentials, /Professional credentials earned by Christopher Randall/);
+  const cards = credentials.match(/<li\b[^>]*\bclass="plain-card credential-card"[^>]*>[\s\S]*?<\/li>/g);
+  const expected = [
+    ["OpenAI Consultative Solutions Practitioner", "openai-consultative-solutions-practitioner", "c7951411-d846-429a-974a-1008d621bfcf"],
+    ["OpenAI Technical Practitioner", "openai-technical-practitioner", "8a22e1b8-76c7-4912-99e8-542c1b58628d"],
+    ["ChatGPT Solutions Practitioner", "chatgpt-solutions-practitioner", "a855d53b-023f-48ac-bfc8-c776272706cd"],
+  ];
+  assert.equal(cards?.length, expected.length);
+  for (const [index, [title, badge, verificationId]] of expected.entries()) {
+    const card = cards[index];
+    assert.ok(card.includes("<h3>" + title + "</h3>"), title);
+    assert.match(card, /<p>OpenAI Partner Network<\/p>/);
+    assert.match(card, /<time dateTime="2026-12-09">Dec 9, 2026<\/time>/i);
+    assert.match(card, /<time dateTime="2027-12-09">Dec 9, 2027<\/time>/i);
+    assert.ok(card.includes('href="https://oaipartnernetwork.credential.net/' + verificationId + '"'), title);
+    assert.ok(card.includes('aria-label="Verify credential for ' + title + '"'), title);
+    assert.ok(card.includes('src="/credentials/' + badge + '.png"'), badge);
+    const artwork = await readFile(new URL("../dist/client/credentials/" + badge + ".png", import.meta.url));
+    assert.equal(artwork.subarray(1, 4).toString(), "PNG");
+  }
+  assert.doesNotMatch(partners, /OpenAI Consultative Solutions Practitioner|oaipartnernetwork\.credential\.net/);
+});
 
 test("renders production branding without staging metadata", async () => {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
@@ -35,8 +126,8 @@ test("renders production branding without staging metadata", async () => {
   const html = await response.text();
   assert.match(html, productionTitle);
   assert.match(html, productionCanonical);
-  assert.match(html, /Practical IT support/);
-  assert.match(html, /for your whole business/);
+  const headline = html.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1].replace(/<[^>]+>/g, "");
+  assert.equal(headline, "Small-town service. Big-business standards.");
   assert.doesNotMatch(html, /raw-copper-brand\.jpg|raw-brand-art/);
   assert.match(html, /Connected Frontiers/);
   assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1"/);
@@ -78,7 +169,7 @@ test("leads Services with everyday needs while preserving founder expertise", as
   assert.match(services, /Microsoft 365/);
   assert.match(services, /Google Workspace/);
   assert.match(services, /Three ways to work with RAW/);
-  assert.match(services, /Accepting new clients|accepting new clients/);
+  assert.match(services, /Serving small businesses remotely across the United States/);
   assert.match(about, /Python, C#, SQL/i);
   assert.match(about, /JSON, APIs and SDKs/i);
 });
@@ -353,7 +444,7 @@ test("preserves unique indexable metadata for every sitemap route", async () => 
     assert.doesNotMatch(metaContent(html, "robots") ?? "", /noindex/, path);
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1, path);
   }
-  for (const [path, date] of [["pricing", "2026-12-06"], ["workflow-automation-examples", "2026-12-06"], ["insights", "2026-12-06"], ["insights/business-email-domain-handoff-checklist", "2026-12-06"], ["small-businesses", "2026-12-05"], ["insights/quote-to-job-handoff-checklist", "2026-11-29"], ["gis-and-field-operations", "2026-12-05"], ["insights/offline-field-inspection-sync-checklist", "2026-11-22"], ["services", "2026-12-05"], ["cybersecurity", "2026-12-06"], ["it-services", "2026-12-06"], ["ai-services", "2026-12-05"], ["cloud-backups", "2026-12-05"], ["business-software", "2026-12-05"], ["insights/ai-assistant-pilot-acceptance-tests", "2026-11-15"], ["insights/ai-assistant-action-approval", "2026-12-01"], ["insights/ai-integration-readiness-checklist", "2026-10-18"], ["local-ai-deployments", "2026-12-06"], ["insights/local-vs-hosted-ai-assistants", "2026-10-11"], ["insights/prepare-sops-for-ai-assistant", "2026-10-04"], ["privacy", "2026-12-05"], ["terms", "2026-09-30"]]) {
+  for (const [path, date] of [["pricing", "2026-12-07"], ["workflow-automation-examples", "2026-12-06"], ["insights", "2026-12-07"], ["insights/business-email-domain-handoff-checklist", "2026-12-06"], ["small-businesses", "2026-12-07"], ["insights/quote-to-job-handoff-checklist", "2026-11-29"], ["gis-and-field-operations", "2026-12-07"], ["insights/offline-field-inspection-sync-checklist", "2026-11-22"], ["services", "2026-12-07"], ["cybersecurity", "2026-12-07"], ["it-services", "2026-12-07"], ["ai-services", "2026-12-07"], ["cloud-backups", "2026-12-07"], ["business-software", "2026-12-07"], ["insights/ai-assistant-pilot-acceptance-tests", "2026-11-15"], ["insights/ai-assistant-action-approval", "2026-12-01"], ["insights/ai-integration-readiness-checklist", "2026-10-18"], ["local-ai-deployments", "2026-12-07"], ["insights/local-vs-hosted-ai-assistants", "2026-10-11"], ["insights/prepare-sops-for-ai-assistant", "2026-10-04"], ["privacy", "2026-12-09"], ["terms", "2026-09-30"]]) {
     assert.match(sitemap, new RegExp(`<loc>https://randallautomationworks\\.com/${path}</loc>\\s*<lastmod>${date}</lastmod>`), path);
   }
 });
@@ -392,6 +483,26 @@ test("describes the Montrose organization and distinguishes product proof from o
   assert.match(examples, /Published client work and RAW product sites are labeled/);
   assert.doesNotMatch(examples, /RAW Business Workspace|RAW Workspace|RAW Harness/);
   assert.match(examples, /href="https:\/\/connectedfrontiers\.com\/platform\/"/);
+});
+
+test("privacy notices are reachable from the public and portal footers, with working policy anchors", async () => {
+  const home = await renderReviewPage("/");
+  const { default: worker } = await import("../dist/server/index.js");
+  const portal = await worker.fetch(new Request("https://randallautomationworks.com/portal"), reviewEnv, reviewCtx);
+  const footers = [home, await portal.text()].map(html => html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1]);
+  for (const footer of footers) {
+    assert.ok(footer);
+    for (const path of ["/privacy", "/privacy/california", "/privacy/eu"]) assert.ok(footer.includes(`href="${path}"`), path);
+  }
+  const main = await renderReviewPage("/privacy");
+  for (const path of ["/privacy/california", "/privacy/eu"]) {
+    const html = await renderReviewPage(path);
+    const anchors = [...html.matchAll(/href="\/privacy#([a-z-]+)"/g)];
+    assert.ok(anchors.length);
+    for (const [, anchor] of anchors) assert.ok(main.includes(`id="${anchor}"`), anchor);
+  }
+  const unknown = await worker.fetch(new Request("https://randallautomationworks.com/privacy/unknown"), reviewEnv, reviewCtx);
+  assert.equal(unknown.status, 404);
 });
 
 test("discloses the currently observed website providers without launch placeholders", async () => {

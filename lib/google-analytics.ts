@@ -2,7 +2,7 @@ import { publicServices } from "./discovery";
 import { marketingContext, marketingTestSession, measurementAllowed } from "./marketing-client";
 import { marketingCampaign, publicMarketingPath } from "./marketing-events";
 
-const containerId = "GTM-PHRRBJR8";
+const containerId = "GTM-KGVBPGTB";
 const measurementId = "G-SDD366LEYM";
 const legacyDisableKey = "ga-disable-G-RM5TK39Z4D";
 const enabled = process.env.NEXT_PUBLIC_RAW_GOOGLE_ANALYTICS_ENABLED === "true";

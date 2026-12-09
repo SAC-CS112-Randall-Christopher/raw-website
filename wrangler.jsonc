@@ -20,14 +20,22 @@
     "binding": "CONNECTED_FRONTIERS_METRICS",
     "database_name": "cf-marketing-metrics",
     "database_id": "779abe88-89bb-4b3a-8c45-14dbfbb2babc"
+  }, {
+    "binding": "RAW_AFFILIATE_PORTAL",
+    "database_name": "raw-affiliate-portal",
+    "database_id": "cac2c4dc-2783-4802-b163-8357d6672046",
+    "migrations_dir": "db/raw-portal"
   }],
   "observability": {
-    "enabled": true
+    "enabled": true,
+    "logs": { "invocation_logs": false }
   },
   "vars": {
     "ANALYTICS_ACCESS_ISSUER": "https://nameless-water-539f.cloudflareaccess.com",
     "ANALYTICS_ACCESS_AUDIENCE": "2816ebd560914ab77eb45d67e6812bb6b9a9319e4da76eaf07e4f516b3f44105",
-    "ANALYTICS_OWNER_EMAIL": "chris@randallautomationworks.com"
+    "ANALYTICS_OWNER_EMAIL": "chris@randallautomationworks.com",
+    "RAW_PORTAL_ORIGIN": "https://randallautomationworks.com"
   },
+  "triggers": { "crons": ["*/5 * * * *"] },
   "keep_vars": true
 }

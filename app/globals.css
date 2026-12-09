@@ -312,6 +312,12 @@ h1, h2 { font-family: var(--font-sans), sans-serif; font-weight: 600; letter-spa
 .plain-card h3 { margin: 0; color: var(--blue); }
 .plain-card p { margin-bottom: 0; color: var(--muted); }
 .plain-card .card-label { margin: 0 0 12px; color: var(--clay); font-size: 11px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
+.credential-list { display: grid; gap: 16px; margin: 28px 0 0; padding: 0; list-style: none; }
+.credential-card { display: flex; align-items: flex-start; flex-wrap: wrap; gap: clamp(16px, 3vw, 28px); }
+.credential-card > div { flex: 1 1 250px; min-width: 0; }
+.credential-badge { display: block; width: min(100%, 120px); height: auto; }
+.credential-card .text-link { display: inline-block; margin-top: 16px; }
+
 .card-details { margin: 20px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); list-style: none; }
 .card-details li { position: relative; margin: 8px 0; padding-left: 18px; color: #536165; font-size: 14px; }
 .card-details li::before { content: ""; position: absolute; left: 0; top: .72em; width: 6px; height: 6px; border-radius: 50%; background: var(--sage); }

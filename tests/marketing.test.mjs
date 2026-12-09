@@ -17,7 +17,9 @@ function loadTs(file, context, dependencies = {}) {
 }
 const globals = { URL, URLSearchParams, Request, Response, TextDecoder, FormData, console, process: { env: {} } };
 const discovery = loadTs("lib/discovery.ts", globals);
-const definitions = loadTs("lib/marketing-events.ts", globals, { "./discovery": discovery, "./service-catalog": loadTs("lib/service-catalog.ts", globals) });
+const launch = loadTs("lib/launch-offer.ts", globals);
+const catalog = loadTs("lib/service-catalog.ts", globals, { "./launch-offer": launch });
+const definitions = loadTs("lib/marketing-events.ts", globals, { "./discovery": discovery, "./service-catalog": catalog });
 const { collectMarketingEvent } = loadTs("lib/marketing-collector.ts", globals, { "./marketing-events": definitions });
 const payload = { event: "booking_click", page: "/gis-and-field-operations", landing: "/gis-and-field-operations", channel: "google", campaign: "none", test: true };
 const request = (data = payload, extra = {}) => new Request("https://randallautomationworks.com/api/marketing-events", {
@@ -76,11 +78,15 @@ function formHarness(providerOk, { googleEnabled = true } = {}) {
   const client = loadTs("lib/marketing-client.ts", context, { "./marketing-events": definitions });
   const discovery = loadTs("lib/discovery.ts", context);
   const google = loadTs("lib/google-analytics.ts", context, { "./discovery": discovery, "./marketing-client": client, "./marketing-events": definitions });
-  const catalog = loadTs("lib/service-catalog.ts", context);
-  const contactServices = loadTs("lib/contact-services.ts", context, { "./discovery": discovery, "./service-catalog": catalog });
+  const quotePricing = loadTs("lib/quote-pricing.ts", context, { "./launch-offer": launch, "./service-catalog": catalog });
+  const contactServices = loadTs("lib/contact-services.ts", context, {
+    "./discovery": discovery, "./launch-offer": launch, "./quote-pricing": quotePricing, "./service-catalog": catalog,
+  });
   const component = loadTs("components/contact-form.tsx", context, {
     react: { useState: value => [value, next => statuses.push(next)], useRef: value => ({ current: value }), useEffect() {}, useSyncExternalStore: (_subscribe, read) => read() },
     "../lib/marketing-client": client, "../lib/marketing-events": definitions, "../lib/contact-services": contactServices, "../lib/google-analytics": google, "../lib/service-catalog": catalog,
+    "../lib/launch-offer": launch, "../lib/quote-pricing": quotePricing, "./recurring-price": { RecurringPrice() { return null; } },
+    "./affiliate-portal-sign-in": { useAffiliatePortalEnabled: () => false },
   });
   const form = { fields: { name: "Test only", email: "test@example.invalid", message: "Private message", consent: "on" }, reportValidity: () => true, resets: 0, reset() { this.resets++; } };
   return { context, client, google, scripts, reloads: () => reloads, form, calls, statuses, submit: component.ContactForm().props.onSubmit };
@@ -113,6 +119,37 @@ test("inquiries count only after provider success and measurement never receives
   assert.doesNotMatch(event.options.body, /example.invalid|Private message|never-measure|Test only/);
   assert.deepEqual(googleEvents(success).map(event => event.raw_event_name), ["page_view", "generate_lead"]);
   assert.doesNotMatch(JSON.stringify(googleEvents(success)), /example.invalid|Private message|never-measure|Test only/);
+});
+
+test("retry resubmits the same inquiry selections and records a single success", async () => {
+  const h = formHarness(true);
+  Object.assign(h.form.fields, {
+    service: "it", engagement: "ongoing", offer: "business-care", quantity: "5",
+    custom: "yes", location: "Outside Colorado", delivery: "remote", term: "6",
+  });
+  let providerAvailable = false;
+  h.context.fetch = async (url, options) => {
+    h.calls.push({ url, options });
+    if (url !== "/api/contact" || providerAvailable) return Response.json({ ok: true });
+    return Response.json({ error: "The message service is unavailable." }, { status: 502 });
+  };
+  const submit = () => h.submit({ preventDefault() {}, currentTarget: h.form });
+  await submit();
+  assert.equal(h.statuses.at(-1), "error");
+  assert.equal(h.form.resets, 0);
+  assert.equal(h.calls.length, 1);
+
+  providerAvailable = true;
+  await submit();
+  assert.equal(h.statuses.at(-1), "success");
+  assert.equal(h.form.resets, 1);
+  const contacts = h.calls.filter(call => call.url === "/api/contact").map(call => JSON.parse(call.options.body));
+  assert.equal(contacts.length, 2);
+  for (const field of Object.keys(h.form.fields)) {
+    assert.equal(contacts[0][field], h.form.fields[field]);
+    assert.equal(contacts[1][field], h.form.fields[field]);
+  }
+  assert.equal(h.calls.filter(call => call.url === "/api/marketing-events").length, 1);
 });
 
 test("a discarded honeypot response completes without recording a lead", async () => {
@@ -148,7 +185,7 @@ test("Google tag is opt-in, uses one container and sends one clean page view per
   h.google.updateGoogleAnalytics();
   h.google.updateGoogleAnalytics();
   assert.equal(h.scripts.length, 1);
-  assert.equal(h.scripts[0].src, "https://www.googletagmanager.com/gtm.js?id=GTM-PHRRBJR8");
+  assert.equal(h.scripts[0].src, "https://www.googletagmanager.com/gtm.js?id=GTM-KGVBPGTB");
   assert.equal(h.scripts[0].referrerPolicy, "no-referrer");
   assert.equal(h.context.window["ga-disable-G-RM5TK39Z4D"], true);
   assert.notEqual(h.context.window["ga-disable-G-SDD366LEYM"], true);
