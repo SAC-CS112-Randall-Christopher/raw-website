@@ -80,6 +80,7 @@ test("shows the founder's verified credentials on About with their original badg
   const expected = [
     ["OpenAI Consultative Solutions Practitioner", "openai-consultative-solutions-practitioner", "c7951411-d846-429a-974a-1008d621bfcf"],
     ["OpenAI Technical Practitioner", "openai-technical-practitioner", "8a22e1b8-76c7-4912-99e8-542c1b58628d"],
+    ["ChatGPT Solutions Practitioner", "chatgpt-solutions-practitioner", "a855d53b-023f-48ac-bfc8-c776272706cd"],
   ];
   assert.equal(cards?.length, expected.length);
   for (const [index, [title, badge, verificationId]] of expected.entries()) {
