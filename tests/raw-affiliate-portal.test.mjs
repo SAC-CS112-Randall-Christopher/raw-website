@@ -93,6 +93,8 @@ async function environment(t) {
       assert.equal(input.get("client_id"), audience);
       assert.equal(input.get("redirect_uri"), origin + callback);
       assert.equal(createHash("sha256").update(input.get("code_verifier")).digest("base64url"), issued.challenge);
+      assert.equal(init.redirect, "manual");
+      if (issued.redirect) return new Response(null, { status: 307, headers: { Location: "https://unexpected.example.invalid/" } });
       return Response.json({ id_token: issued.token });
     }
     if (url.origin === "https://formspree.io") {
@@ -140,7 +142,7 @@ async function environment(t) {
     }).setProtectedHeader({ alg: "RS256", kid: jwk.kid }).setSubject(subject)
       .setIssuer(claims.issuer ?? "https://accounts.google.com").setAudience(claims.aud ?? audience)
       .setIssuedAt().setExpirationTime(claims.exp ?? "5m").sign(key);
-    exchanges.set(code, { token, challenge: params.get("code_challenge") });
+    exchanges.set(code, { token, challenge: params.get("code_challenge"), redirect: claims.redirect });
     const url = callback + "?code=" + code + "&state=" + params.get("state");
     const flow = cooked(started, "__Host-raw-portal-flow");
     const response = await visit(url, flow);
@@ -180,6 +182,9 @@ test("Google authorization and portal sessions enforce owner identity and callba
     assert.equal((await f.signup("wrong-subject", "other@example.invalid", claims)).cookie, undefined);
   }
   assert.equal((await f.signup("wrong-subject", "other@example.invalid", {}, f.otherKey)).cookie, undefined);
+  const redirected = await f.signup("owner-google-subject", ownerEmail, { redirect: true });
+  assert.equal(await f.success(redirected.response), "/portal?signin=retry");
+  assert.equal(redirected.cookie, undefined);
   assert.equal((await f.form("/portal/auth/signout", owner.cookie, {})).status, 303);
   assert.equal((await f.visit("/portal/questions", owner.cookie)).status, 401);
   assert.equal((await f.visit("/portal", "", {}, { ...f.env, RAW_PORTAL_GOOGLE_CLIENT_SECRET: undefined })).status, 503);

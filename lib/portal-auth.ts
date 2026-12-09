@@ -160,8 +160,9 @@ export async function finishLogin(request: Request, db: D1Database, config: Port
 
   let identity: Identity;
   try {
+    // Keep credentials on Google's endpoint. The Worker rejects non-success responses below.
     const tokenResult = await fetch("https://oauth2.googleapis.com/token", {
-      method: "POST", redirect: "error", signal: AbortSignal.timeout(10_000),
+      method: "POST", redirect: "manual", signal: AbortSignal.timeout(10_000),
       body: new URLSearchParams({
         code, client_id: config.clientId, client_secret: config.clientSecret,
         code_verifier: flow.verifier, grant_type: "authorization_code", redirect_uri: config.origin + googleCallback,
