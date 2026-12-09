@@ -48,6 +48,7 @@ table{border-collapse:collapse;width:100%}
 td,th{text-align:left;vertical-align:top;padding:.6rem .65rem;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 thead th{font-size:.85rem;color:var(--muted)}
 tbody th{font-weight:650}
+.faq-answer summary{min-height:44px;align-content:center}
 details+details{margin-top:.65rem}
 details summary{cursor:pointer;font-weight:750;padding:.35rem 0;color:var(--blue)}
 pre,.message{white-space:pre-wrap;overflow-wrap:anywhere}

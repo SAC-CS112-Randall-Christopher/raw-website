@@ -10,10 +10,11 @@ import { legacyProductRedirect } from "../lib/legacy-product-redirect";
 import { studioGateway } from "../lib/dmph-gateway.mjs";
 import { publicDemoVideo } from "../lib/public-demo-video.mjs";
 import { ownerAnalytics } from "../lib/owner-analytics";
+import { deliverPortalMail, type PortalMailEnv } from "../lib/portal-mail";
 import { handlePortal, portalOwnerSetup, publicPortalEnabled, type PortalEnv } from "../lib/portal";
 import { durableWebsiteIntake } from "../lib/portal-public-intake";
 
-interface Env extends PortalEnv {
+interface Env extends PortalEnv, PortalMailEnv {
   DMPH_STUDIO_ORIGIN?: string;
   DMPH_GATEWAY_TOKEN?: string;
   ASSETS: Fetcher;
@@ -39,6 +40,9 @@ interface ExecutionContext {
 // const imageConfig: ImageConfig = { dangerouslyAllowSVG: true };
 
 const worker = {
+  async scheduled(_event: unknown, env: Env) {
+    await deliverPortalMail(env);
+  },
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const redirect = canonicalRedirect(request);
     if (redirect) return redirect;
@@ -52,7 +56,13 @@ const worker = {
       return ownerAnalytics(request, env);
     }
     const portal = await handlePortal(request, env);
-    if (portal) return portal;
+    if (portal) {
+      if (portal.status === 303 && request.method === "POST" &&
+        ["/portal/action/apply", "/portal/action/participation", "/portal/action/question", "/portal/action/reply"].includes(url.pathname)) {
+        ctx.waitUntil(deliverPortalMail(env));
+      }
+      return portal;
+    }
     const portalPublic = publicPortalEnabled(env, url);
     if (url.pathname === "/api/affiliate-portal/status") {
       if (request.method !== "GET") return new Response(null, { status: 405, headers: { Allow: "GET" } });

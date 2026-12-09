@@ -38,11 +38,13 @@ function canSignIn(email: string, config: PortalConfig) {
   return config.publicEnabled || email === config.ownerEmail || email === config.testEmail;
 }
 
+export const idPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+
 function safeReturn(raw: string | null) {
-  if (!raw || !/^\/portal(?:\/(?:overview|analytics|affiliates|referrals|commissions|questions|measurement|resources))?$/.test(raw)) {
-    return portalRoot;
-  }
-  return raw;
+  if (!raw) return portalRoot;
+  if (/^\/portal(?:\/(?:overview|analytics|affiliates|referrals|commissions|questions|measurement|resources|faq))?$/.test(raw)) return raw;
+  const detail = /^\/portal\/(?:affiliates|questions|referrals)\/([^/]+)$/.exec(raw);
+  return detail && idPattern.test(detail[1]) ? raw : portalRoot;
 }
 
 export function randomToken() {
@@ -187,6 +189,8 @@ export async function finishLogin(request: Request, db: D1Database, config: Port
   await db.batch([
     db.prepare("DELETE FROM portal_sessions WHERE token_hash IN (SELECT token_hash FROM portal_sessions WHERE expires <= ? LIMIT 100)").bind(timestamp),
     db.prepare("DELETE FROM portal_sessions WHERE token_hash = ?").bind(prior ? await digest(prior) : ""),
+    db.prepare("UPDATE portal_affiliates SET email = ? WHERE issuer = ? AND subject = ? AND access_revoked = 0 AND email <> ?")
+      .bind(identity.email, identity.issuer, identity.subject, identity.email),
     db.prepare("INSERT INTO portal_sessions VALUES (?, ?, ?, ?, ?)").bind(
       await digest(session), identity.issuer, identity.subject, identity.email, timestamp + sessionLifetime,
     ),

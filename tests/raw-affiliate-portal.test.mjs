@@ -10,8 +10,11 @@ const origin = "https://randallautomationworks.com";
 const callback = "/portal/auth/google/callback";
 const ownerEmail = "raw-owner@example.invalid";
 const audience = "raw-website-fixture";
-const schemas = ["../db/raw-portal/0001_portal.sql", "../db/marketing-metrics.sql"]
-  .map(path => readFileSync(new URL(path, import.meta.url), "utf8"));
+const sqlFile = path => readFileSync(new URL(path, import.meta.url), "utf8");
+const schemas = [
+  ["../db/raw-portal/0001_portal.sql", "../db/raw-portal/0002_affiliate_mail.sql"].map(sqlFile).join("\n"),
+  sqlFile("../db/marketing-metrics.sql"),
+];
 const context = { waitUntil() {}, passThroughOnException() {} };
 const googleFixtureKeys = await generateKeyPair("RS256");
 
@@ -219,6 +222,70 @@ test("private rollout allows only the owner and designated affiliate test accoun
   assert.ok((await f.signup("other-subject", "other@example.invalid")).cookie);
 });
 
+
+test("portal mail follows saved events to the correct inbox once, including an interrupted delivery", async t => {
+  const f = await environment(t);
+  const owner = (await f.signup("owner-google-subject", ownerEmail)).cookie;
+  const email = "notification-pilot@example.invalid";
+  const partner = (await f.signup("notification-pilot", email)).cookie;
+  const id = randomUUID(), question = randomUUID(), reply = randomUUID();
+  const draft = { name: "Notification pilot", terms: "1.0", to: "unused@example.invalid" };
+  for (let i = 0; i < 2; i++) await f.success(await f.action("apply", partner, draft, id));
+  assert.equal((await f.visit("/portal/faq", partner)).status, 404);
+  const approval = { id, version: "1", status: "approved", written: "yes", note: "Private enrollment reference" };
+  const approvalId = randomUUID();
+  for (let i = 0; i < 2; i++) await f.success(await f.action("participation", owner, approval, approvalId));
+  const next = "/portal/questions/" + question;
+  const renamedEmail = "renamed-pilot@example.invalid";
+  const renamed = await f.signup("notification-pilot", renamedEmail, {}, undefined, next);
+  assert.equal(renamed.response.headers.get("Location"), next);
+  const signedOut = await (await f.visit(next)).text();
+  assert.ok(signedOut.includes(encodeURIComponent(next)));
+  const questionFields = { title: "Private topic", body: "Private question content" };
+  for (let i = 0; i < 2; i++) await f.success(await f.action("question", partner, questionFields, question));
+  for (let i = 0; i < 2; i++) await f.success(await f.action("reply", owner, { id: question, body: "Private reply content" }, reply));
+  assert.equal(f.portal.raw.prepare("SELECT COUNT(*) AS n FROM portal_mail WHERE state='pending'").get().n, 4);
+
+  const calls = new Map();
+  const previousFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    assert.equal(url, "https://api.resend.com/emails");
+    assert.equal(init.redirect, "manual");
+    const key = init.headers["Idempotency-Key"];
+    const message = JSON.parse(init.body);
+    const previous = calls.get(key);
+    if (previous) assert.deepEqual(previous, message);
+    calls.set(key, message);
+    if (key.endsWith("application/" + id) && !previous) throw new Error("Uncertain delivery");
+    return Response.json({ id: "captured-" + key });
+  };
+  t.after(() => { globalThis.fetch = previousFetch; });
+  const mailEnv = { ...f.env, RAW_PORTAL_MAIL_FROM: "RAW <portal@example.invalid>", RAW_PORTAL_RESEND_KEY: "controlled-fixture" };
+  await Promise.all([worker.scheduled({}, mailEnv), worker.scheduled({}, mailEnv)]);
+  f.portal.raw.exec("UPDATE portal_mail SET available_at=0 WHERE state='pending'");
+  await worker.scheduled({}, mailEnv);
+  await worker.scheduled({}, mailEnv);
+  assert.equal(calls.size, 4);
+  const notices = [...calls.values()];
+  assert.deepEqual(notices.map(row => [row.subject, row.to[0]]).sort(), [
+    ["RAW · New affiliate application", ownerEmail], ["RAW · An affiliate sent you a message", ownerEmail],
+    ["RAW · Your RAW affiliate application was approved", renamedEmail], ["RAW · Chris replied to your question", renamedEmail],
+  ].sort());
+  for (const message of notices) {
+    assert.doesNotMatch(JSON.stringify(message), /Private (topic|question|reply|enrollment)|unused@example/);
+    assert.match(message.text, /https:\/\/randallautomationworks\.com\/portal/);
+  }
+  assert.equal(f.portal.raw.prepare("SELECT COUNT(*) AS n FROM portal_mail WHERE state='accepted'").get().n, 4);
+  assert.equal(f.portal.raw.prepare("SELECT attempts FROM portal_mail WHERE kind='application'").get().attempts, 2);
+  const faq = await f.visit("/portal/faq?q=prepaid", partner);
+  assert.equal(faq.status, 200);
+  const content = await faq.text();
+  assert.match(content, /What about six or twelve months prepaid/);
+  assert.doesNotMatch(content, /Who is a good fit/);
+  assert.match(await (await f.visit("/portal/faq?q=nothing-matches", partner)).text(), /No matching questions/);
+  assert.equal((await f.visit("/portal/analytics", partner)).status, 404);
+});
+
 test("ordinary partner and owner actions isolate referrals and return accurate cash and commission evidence", async t => {
   const f = await environment(t);
   const owner = (await f.signup("owner-google-subject", ownerEmail)).cookie;
@@ -293,6 +360,21 @@ test("ordinary partner and owner actions isolate referrals and return accurate c
   await f.success(await payment(care, "Business Care", "monthly", month(-4), day(-3), "0.00", "care-refund-review", undefined, "review"));
   const snapshot = f.portal.raw.prepare("SELECT SUM(award_cents) AS earned, SUM(cents) AS cash FROM portal_payments WHERE classification = 'earned'").get();
   assert.equal(snapshot.earned, 27500);
+  const report = await (await f.visit("/portal/analytics?days=28", owner)).text();
+  assert.match(report, /Which inquiries turn into paid work/);
+  assert.match(report, /Inquiries with a payment<\/dt><dd>0<\/dd>/); // All these receipts predate their inquiries.
+  f.portal.raw.exec("SAVEPOINT conversion_fixture");
+  const today = f.portal.raw.prepare("SELECT received_day FROM portal_intake WHERE id=?").get(care).received_day;
+  f.portal.raw.prepare("UPDATE portal_payments SET cleared_day=? WHERE reference IN ('care-one','care-two')").run(today);
+  const converted = await (await f.visit("/portal/analytics?days=28", owner)).text();
+  assert.match(converted, /Inquiries with a payment<\/dt><dd>1<\/dd>/);
+  assert.match(converted, /Cleared service cash<\/dt><dd>\$898\.00<\/dd>/);
+  assert.match(converted, /With an accepted referral<\/dt><dd>2<\/dd>/);
+  assert.match(converted, /With a paying referral<\/dt><dd>1<\/dd>/);
+  assert.match(converted, /Average time to first payment<\/dt><dd>0\.0 days<\/dd>/);
+  f.portal.raw.exec("ROLLBACK TO conversion_fixture");
+  f.portal.raw.exec("RELEASE conversion_fixture");
+
   assert.equal(snapshot.cash, 573730);
   const payout = { affiliate: a.id, payment: month1, amount: "37.50", reference: "payout-fixture-1", paid: day(-3) };
   await f.success(await f.action("due-date", owner, { id: month1, referral: care, due: day(-4), note: "Agreed payout date in written program confirmation." }));

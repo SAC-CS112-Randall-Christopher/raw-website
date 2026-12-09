@@ -6,7 +6,7 @@ import { beginLogin, canShowReceipt, clearReceipt, endSession, finishLogin, goog
 import { addQuestion, applyForAffiliate, correctCredit, idPattern, PortalProblem, recordEffort, recordPayment, recordPayout,
   reconcileInquiryDelivery, resolvePayment, reviewAffiliate, reviewIntake, setAffiliateAccess, submitReferral, updateDueDate } from "./portal-store";
 import { affiliateView, commissionsView, h, layout, measurementView, overview, questionsView, referralView,
-  resourcesView, signInPage } from "./portal-views";
+  partnerFaqView, referralConversionView, resourcesView, signInPage } from "./portal-views";
 import { readSubmissionText } from "./website-submission";
 import { partnerResources } from "./portal-resources";
 
@@ -76,6 +76,7 @@ const receipts: Record<string, string> = {
 
 function spaces(actor: Actor, tab: string) {
   if (actor.role === "owner") return true;
+  if (tab === "faq") return actor.role === "affiliate" && actor.affiliate.status === "approved";
   if (actor.role === "affiliate" && actor.affiliate.status !== "pending") {
     return ["overview", "referrals", "commissions", "questions", "resources"].includes(tab);
   }
@@ -83,8 +84,8 @@ function spaces(actor: Actor, tab: string) {
 }
 
 const title: Record<string, string> = {
-  overview: "Overview", analytics: "Website analytics", affiliates: "Affiliates", referrals: "Inquiries and referrals",
-  commissions: "Commissions", questions: "Questions", resources: "Partner resources", measurement: "Campaign results",
+  overview: "Overview", analytics: "Analytics", affiliates: "Affiliates", referrals: "Inquiries and referrals",
+  commissions: "Commissions", questions: "Questions", resources: "Partner resources", faq: "Partner FAQ", measurement: "Campaign results",
 };
 
 function viewTitle(tab: string, actor: Actor) {
@@ -218,7 +219,7 @@ export async function handlePortal(request: Request, env: PortalEnv) {
     }
     if (!bits || !Object.hasOwn(title, tab) || (id && (!idPattern.test(id) || !["affiliates", "referrals", "questions"].includes(tab)))) return denied();
     const actor = await portalActor(request, db, config);
-    if (!actor) return privateResponse(request.method === "HEAD" ? null : signInPage(true, portalRoot + "/" + tab, url.searchParams.has("signin")), path === portalRoot ? 200 : 401);
+    if (!actor) return privateResponse(request.method === "HEAD" ? null : signInPage(true, path, url.searchParams.has("signin")), path === portalRoot ? 200 : 401);
     if (!spaces(actor, tab)) return denied(actor);
 
     let body: string | null;
@@ -227,8 +228,15 @@ export async function handlePortal(request: Request, env: PortalEnv) {
     switch (tab) {
       case "analytics": {
         const { period, raw, cf } = await loadOwnerAnalyticsPair(url, env);
-        body = ownerAnalyticsReport(period, raw, cf);
-        if (!raw && !cf) status = 503;
+        let conversions: string | null = null;
+        try {
+          conversions = await referralConversionView(db, period.days);
+        } catch {
+          // Aggregate website data remains readable if the operational store is unavailable.
+        }
+        body = ownerAnalyticsReport(period, raw, cf) + (conversions ??
+          '<section class="panel"><h2>Inquiry outcomes</h2><p>Referral reporting is temporarily unavailable.</p></section>');
+        if (!raw && !cf && conversions === null) status = 503;
         break;
       }
       case "affiliates": body = await affiliateView(db, url, id); break;
@@ -236,6 +244,7 @@ export async function handlePortal(request: Request, env: PortalEnv) {
       case "commissions": body = await commissionsView(db, actor, url); break;
       case "questions": body = await questionsView(db, actor, url, id); break;
       case "measurement": body = await measurementView(db, url); break;
+      case "faq": body = partnerFaqView(url); break;
       case "resources": body = resourcesView(actor); break;
       default: body = await overview(db, actor, config.origin);
     }
