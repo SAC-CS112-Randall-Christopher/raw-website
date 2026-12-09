@@ -7,6 +7,23 @@ const productionTitle = /<title>Small Business IT, AI &amp; Cybersecurity \| RAW
 const developmentPreviewMeta = /<meta(?=[^>]*\bname=["']codex-preview["'])[^>]*>/i;
 const productionCanonical = /<link(?=[^>]*\brel=["']canonical["'])(?=[^>]*\bhref=["']https:\/\/randallautomationworks\.com\/?["'])[^>]*>/i;
 
+test("public analytics permits GA4 and Cloudflare while excluding advertising hosts", async () => {
+  const { default: worker } = await import("../dist/server/index.js");
+  const origin = "https://randallautomationworks.com";
+  const context = { waitUntil() {} };
+  const response = await worker.fetch(new Request(origin + "/contact"), {}, context);
+  const policy = response.headers.get("Content-Security-Policy");
+  assert.equal(response.status, 200);
+  assert.match(policy, /connect-src[^;]+https:\/\/\*\.google-analytics\.com/);
+  assert.match(policy, /connect-src[^;]+https:\/\/cloudflareinsights\.com/);
+  assert.match(policy, /img-src[^;]+https:\/\/\*\.google-analytics\.com/);
+  assert.doesNotMatch(policy, /doubleclick|googlesyndication|googleadservices/);
+  await response.body?.cancel();
+  const privatePage = await worker.fetch(new Request(origin + "/owner/analytics"), {}, context);
+  assert.match(privatePage.headers.get("Content-Security-Policy"), /default-src 'none'/);
+  await privatePage.body?.cancel();
+});
+
 test("serves the current RAW favicon through explicit and default icon URLs", async () => {
   const html = await renderReviewPage("/");
   for (const [rel, asset] of [

@@ -69,7 +69,7 @@ function formHarness(providerOk, { googleEnabled = true } = {}) {
     ...globals,
     process: { env: { NEXT_PUBLIC_RAW_GOOGLE_ANALYTICS_ENABLED: googleEnabled ? "true" : "false" } },
     window: { dispatchEvent() {}, location: { origin: "https://randallautomationworks.com", hostname: "randallautomationworks.com", pathname: "/contact", search: "?service=gis&from=gis-field&email=never-measure", reload() { reloads++; } } },
-    document: { referrer: "https://www.google.com/search?q=never-measure", cookie: "_ga=123", createElement: tag => ({ tag }), head: { append: script => scripts.push(script) } }, navigator: {}, Event,
+    document: { referrer: "https://www.google.com/search?q=never-measure", cookie: "_ga=123", createElement: tag => ({ tag }), head: { appendChild: script => scripts.push(script) } }, navigator: {}, Event,
     localStorage: { getItem: key => preferences.get(key), setItem: (key, value) => preferences.set(key, value) },
     sessionStorage: { getItem: key => stored.get(key), setItem: (key, value) => stored.set(key, value) },
     fetch: async (url, options) => { calls.push({ url, options }); return { ok: url === "/api/contact" ? providerOk : true, json: async () => ({ ok: providerOk }) }; },
@@ -185,8 +185,10 @@ test("Google tag is opt-in, uses one container and sends one clean page view per
   h.google.updateGoogleAnalytics();
   h.google.updateGoogleAnalytics();
   assert.equal(h.scripts.length, 1);
-  assert.equal(h.scripts[0].src, "https://www.googletagmanager.com/gtm.js?id=GTM-PHRRBJR8");
+  assert.equal(h.scripts[0].src, "https://www.googletagmanager.com/gtm.js?id=GTM-KGVBPGTB");
   assert.equal(h.scripts[0].referrerPolicy, "no-referrer");
+  assert.equal(h.context.window["ga-disable-G-RM5TK39Z4D"], true);
+  assert.notEqual(h.context.window["ga-disable-G-SDD366LEYM"], true);
   const [permission] = h.context.window.dataLayer;
   assert.equal(permission.raw_analytics_allowed, true);
   assert.equal(googleEvents(h)[0].raw_page_location, "https://randallautomationworks.com/contact");
@@ -200,7 +202,7 @@ test("Google tag is opt-in, uses one container and sends one clean page view per
   assert.doesNotMatch(JSON.stringify(googleEvents(h)), /never-measure|\?service=|mailto:|tel:/);
   h.google.chooseGoogleAnalytics("declined");
   h.google.recordGoogleEvent("phone_click");
-  assert.equal(h.context.window["ga-disable-G-RM5TK39Z4D"], true);
+  assert.equal(h.context.window["ga-disable-G-SDD366LEYM"], true);
   assert.equal(googleEvents(h).length, 7);
   h.google.chooseGoogleAnalytics("allowed");
   h.google.updateGoogleAnalytics();
@@ -248,7 +250,7 @@ test("Google measurement requires a fresh document across the review boundary", 
   assert.equal(publicPage.google.crossesGoogleAnalyticsBoundary(new URL(`${location.origin}/demo-portal`)), true);
   publicPage.context.window.location.pathname = "/demo-portal";
   publicPage.google.updateGoogleAnalytics();
-  assert.equal(publicPage.context.window["ga-disable-G-RM5TK39Z4D"], true);
+  assert.equal(publicPage.context.window["ga-disable-G-SDD366LEYM"], true);
   assert.equal(publicPage.reloads(), 1);
 });
 

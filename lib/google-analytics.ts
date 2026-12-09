@@ -2,13 +2,14 @@ import { publicServices } from "./discovery";
 import { marketingContext, marketingTestSession, measurementAllowed } from "./marketing-client";
 import { marketingCampaign, publicMarketingPath } from "./marketing-events";
 
-const containerId = "GTM-PHRRBJR8";
-const measurementId = "G-RM5TK39Z4D";
+const containerId = "GTM-KGVBPGTB";
+const measurementId = "G-SDD366LEYM";
+const legacyDisableKey = "ga-disable-G-RM5TK39Z4D";
 const enabled = process.env.NEXT_PUBLIC_RAW_GOOGLE_ANALYTICS_ENABLED === "true";
 const preferenceKey = "raw-google-analytics-v1";
 const preferenceEvent = "raw-google-analytics-preference";
 const disableKey = `ga-disable-${measurementId}` as const;
-const googleWindow = () => window as Window & { dataLayer?: unknown[]; [disableKey]?: boolean };
+const googleWindow = () => window as Window & { dataLayer?: unknown[]; [disableKey]?: boolean; [legacyDisableKey]?: boolean };
 
 const referralOrigins = [
   "https://www.google.com", "https://google.com", "https://www.bing.com", "https://bing.com",
@@ -122,6 +123,8 @@ export function updateGoogleAnalytics() {
   pageReferrer = lastPage ? `${window.location.origin}${lastPage}` : initialReferrer();
   if (firstPage) {
     started = true;
+    // Keep the former destination disabled even if a cached container still references it.
+    target[legacyDisableKey] = true;
     target.dataLayer ??= [];
     // The container's Consent Initialization template reads this before any tag fires.
     target.dataLayer.push({ raw_analytics_allowed: true });
@@ -144,7 +147,7 @@ export function updateGoogleAnalytics() {
     script.async = true;
     script.src = `https://www.googletagmanager.com/gtm.js?id=${containerId}`;
     script.referrerPolicy = "no-referrer";
-    document.head.append(script);
+    document.head.appendChild(script);
   }
   lastPage = path;
   recordGoogleEvent("page_view");

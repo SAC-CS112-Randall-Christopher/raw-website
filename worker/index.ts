@@ -5,6 +5,7 @@ import { handleContactInquiry } from "../lib/contact-inquiry";
 import { affiliateApplicationPath } from "../lib/affiliate-program";
 import { handleAffiliateApplication } from "../lib/affiliate-application";
 import { collectMarketingEvent } from "../lib/marketing-collector";
+import { publicMarketingPath } from "../lib/marketing-events";
 import { canonicalRedirect } from "../lib/canonical-redirect";
 import { legacyProductRedirect } from "../lib/legacy-product-redirect";
 import { studioGateway } from "../lib/dmph-gateway.mjs";
@@ -32,6 +33,13 @@ interface ExecutionContext {
   waitUntil(promise: Promise<unknown>): void;
   passThroughOnException(): void;
 }
+
+// Keep Google Analytics and Cloudflare Web Analytics reachable without
+// allowing advertising beacons from the Google tag.
+const publicMeasurementPolicy = [
+  "connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://cloudflareinsights.com",
+  "img-src 'self' data: blob: https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com",
+].join("; ");
 
 // Image security config. SVG sources with .svg extension auto-skip the
 // optimization endpoint on the client side (served directly, no proxy).
@@ -97,7 +105,13 @@ const worker = {
       }, allowedWidths);
     }
 
-    return handler.fetch(request, env, ctx);
+    const response = await handler.fetch(request, env, ctx);
+    if (!publicMarketingPath(url.pathname) || !response.headers.get("Content-Type")?.startsWith("text/html")) {
+      return response;
+    }
+    const headers = new Headers(response.headers);
+    headers.append("Content-Security-Policy", publicMeasurementPolicy);
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
   },
 };
 
