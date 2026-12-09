@@ -39,10 +39,11 @@ test("shows trusted providers with their actual relationship, artwork and servic
   assert.match(main, /<ul class="partners-list" role="list"/);
 
   const cards = main.match(/<li class="partner-profile">[\s\S]*?<\/li>/g);
-  assert.equal(cards?.length, 4);
+  assert.equal(cards?.length, 5);
   const expected = [
     ["DigitalOcean", "Registered Channel Partner", "digitalocean.png", "/cloud-backups"],
     ["Veeam", "Member of the Veeam Value-Added Reseller and Veeam Cloud &amp; Service Provider programs", null, "/cloud-backups"],
+    ["Backblaze", "Backblaze B2 Cloud Storage MSP", "backblaze.png", "/cloud-backups"],
     ["Level.io", "Endpoint management platform", "level.png", "/it-services"],
     ["Huntress", "Managed endpoint security pilot in preparation", null, "/cybersecurity"],
   ];

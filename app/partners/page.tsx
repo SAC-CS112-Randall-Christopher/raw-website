@@ -44,6 +44,15 @@ const providers = [
     logo: null,
   },
   {
+    name: "Backblaze",
+    relationship: "Backblaze B2 Cloud Storage MSP",
+    description: "We help small businesses use Backblaze B2 Cloud Storage for off-site copies of their backups and plan how to recover them.",
+    href: "/cloud-backups",
+    linkLabel: "Explore cloud backup",
+    // Official horizontal red-and-navy wordmark from Backblaze Partner Resources.
+    logo: { src: "/partners/backblaze.png", width: 3000, height: 715, includesName: true },
+  },
+  {
     name: "Level.io",
     relationship: "Endpoint management platform",
     description: "We’ve selected Level for device monitoring, patch management, and remote support on computers we’re authorized to manage.",
