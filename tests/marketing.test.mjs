@@ -69,7 +69,7 @@ function formHarness(providerOk, { googleEnabled = true } = {}) {
     ...globals,
     process: { env: { NEXT_PUBLIC_RAW_GOOGLE_ANALYTICS_ENABLED: googleEnabled ? "true" : "false" } },
     window: { dispatchEvent() {}, location: { origin: "https://randallautomationworks.com", hostname: "randallautomationworks.com", pathname: "/contact", search: "?service=gis&from=gis-field&email=never-measure", reload() { reloads++; } } },
-    document: { referrer: "https://www.google.com/search?q=never-measure", cookie: "_ga=123", createElement: tag => ({ tag }), head: { append: script => scripts.push(script) } }, navigator: {}, Event,
+    document: { referrer: "https://www.google.com/search?q=never-measure", cookie: "_ga=123", createElement: tag => ({ tag }), head: { appendChild: script => scripts.push(script) } }, navigator: {}, Event,
     localStorage: { getItem: key => preferences.get(key), setItem: (key, value) => preferences.set(key, value) },
     sessionStorage: { getItem: key => stored.get(key), setItem: (key, value) => stored.set(key, value) },
     fetch: async (url, options) => { calls.push({ url, options }); return { ok: url === "/api/contact" ? providerOk : true, json: async () => ({ ok: providerOk }) }; },

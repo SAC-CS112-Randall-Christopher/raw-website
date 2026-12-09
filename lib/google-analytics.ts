@@ -147,7 +147,7 @@ export function updateGoogleAnalytics() {
     script.async = true;
     script.src = `https://www.googletagmanager.com/gtm.js?id=${containerId}`;
     script.referrerPolicy = "no-referrer";
-    document.head.append(script);
+    document.head.appendChild(script);
   }
   lastPage = path;
   recordGoogleEvent("page_view");
