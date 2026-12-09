@@ -1,3 +1,4 @@
+import { privacyLinks } from "./privacy-links";
 import { affiliateCommissions, affiliateTermsVersion } from "./affiliate-program";
 import type { Actor } from "./portal-auth";
 import { partnerResources } from "./portal-resources";
@@ -28,7 +29,8 @@ export function layout(title: string, body: string, actor: Actor | null, tab = "
     <header class="top"><a href="/" aria-label="Randall Automation Works home"><img src="/brand/raw-logo-horizontal-dark.svg" alt="Randall Automation Works"></a>
     ${actor ? `<div class="identity"><span>${h(actor.identity.email)}</span><form method="post" action="/portal/auth/signout"><button class="quiet">Sign out</button></form></div>` : '<a href="/affiliate-program">Affiliate program</a>'}</header>
     <div class="shell${actor ? " with-nav" : ""}">${nav}<main id="main" tabindex="-1"><h1>${h(title)}</h1>
-    ${note ? `<p class="notice" role="status">${h(note)}</p>` : ""}${body}</main></div></body></html>`;
+    ${note ? `<p class="notice" role="status">${h(note)}</p>` : ""}${body}</main></div>
+    <footer class="shell portal-privacy"><nav aria-label="Privacy">${privacyLinks.map(({ href, label }) => `<a href="${href}">${label}</a>`).join(" ")}</nav></footer></body></html>`;
 }
 
 function input(name: string, label: string, options: { value?: string | null; max?: number; type?: string; required?: boolean; placeholder?: string } = {}) {
