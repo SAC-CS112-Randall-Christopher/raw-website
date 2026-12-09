@@ -69,6 +69,24 @@ test("shows trusted providers with their actual relationship, artwork and servic
 });
 
 
+test("shows the founder's verified credential on About with the original badge and a verification link", async () => {
+  const [about, partners] = await Promise.all(["/about", "/partners"].map(renderReviewPage));
+  const credentials = about.match(/<section\b[^>]*\bid="credentials"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert.ok(credentials);
+  assert.match(about, /href="#credentials">Credentials<\/a>/);
+  assert.match(credentials, />Credentials<\/h2>/);
+  assert.match(credentials, /Professional credentials earned by Christopher Randall/);
+  assert.match(credentials, /<h3>OpenAI Consultative Solutions Practitioner<\/h3>/);
+  assert.match(credentials, /<p>OpenAI Partner Network<\/p>/);
+  assert.match(credentials, /<time dateTime="2026-12-09">Dec 9, 2026<\/time>/i);
+  assert.match(credentials, /<time dateTime="2027-12-09">Dec 9, 2027<\/time>/i);
+  assert.match(credentials, /href="https:\/\/oaipartnernetwork\.credential\.net\/c7951411-d846-429a-974a-1008d621bfcf"[^>]*>Verify credential<\/a>/);
+  assert.match(credentials, /src="\/credentials\/openai-consultative-solutions-practitioner\.png"/);
+  const artwork = await readFile(new URL("../dist/client/credentials/openai-consultative-solutions-practitioner.png", import.meta.url));
+  assert.equal(artwork.subarray(1, 4).toString(), "PNG");
+  assert.doesNotMatch(partners, /OpenAI Consultative Solutions Practitioner|oaipartnernetwork\.credential\.net/);
+});
+
 test("renders production branding without staging metadata", async () => {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
