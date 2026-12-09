@@ -36,5 +36,6 @@
     "ANALYTICS_OWNER_EMAIL": "chris@randallautomationworks.com",
     "RAW_PORTAL_ORIGIN": "https://randallautomationworks.com"
   },
+  "triggers": { "crons": ["*/5 * * * *"] },
   "keep_vars": true
 }

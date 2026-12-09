@@ -13,13 +13,14 @@ const creditLabels = { received: "Received", review: "Under review", accepted: "
 const termLabels = { monthly: "Monthly service payments", six: "Six months prepaid", twelve: "Twelve months prepaid" } as const;
 const affiliateLabels = { pending: "Application pending", approved: "Active", suspended: "Suspended", ended: "Ended" } as const;
 const deliveryLabels = { portal: "Saved in portal", sending: "Email delivery unconfirmed", delivered: "Email provider acknowledged", uncertain: "Email delivery unconfirmed", failed: "Email provider declined", reconciled: "Owner reviewed delivery" } as const;
-const ownerNav = { overview: "Overview", analytics: "Analytics", affiliates: "Affiliates", referrals: "Referrals", commissions: "Commissions", questions: "Questions", measurement: "Campaign results", resources: "Resources" };
+const ownerNav = { overview: "Overview", analytics: "Analytics", affiliates: "Affiliates", referrals: "Referrals", commissions: "Commissions", questions: "Questions", measurement: "Campaign results", resources: "Resources", faq: "Partner FAQ" };
 const partnerNav = { overview: "Overview", referrals: "My referrals", commissions: "Earnings", questions: "Ask Chris", resources: "Resources" };
 
 export function layout(title: string, body: string, actor: Actor | null, tab = "overview", note = "") {
   const tabs = actor?.role === "owner" ? ownerNav : actor?.role === "affiliate" && actor.affiliate.status !== "pending" ? partnerNav : { overview: "Overview", resources: "Resources" };
+  const visibleTabs = actor?.role === "affiliate" && actor.affiliate.status === "approved" ? { ...tabs, faq: "Partner FAQ" } : tabs;
   const nav = actor ? `<aside><p class="workspace-name">${actor.role === "owner" ? "Owner workspace" : "Referral partner portal"}</p><nav aria-label="Portal">
-    ${Object.entries(tabs).map(([id, label]) => `<a href="/portal/${id}"${id === tab ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav></aside>` : "";
+    ${Object.entries(visibleTabs).map(([id, label]) => `<a href="/portal/${id}"${id === tab ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav></aside>` : "";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow, noarchive"><title>${h(title)} | RAW</title>
     <link rel="stylesheet" href="/portal-assets/portal.css"><script src="/portal-assets/portal.js" defer></script>
@@ -171,10 +172,12 @@ export async function overview(db: D1Database, actor: Actor, origin: string) {
   }
   if (actor.role === "owner") {
     const [queues, moneySummary, ranks, waiting] = await Promise.all([
-      record<{ applicants: number; referrals: number; questions: number }>(db, `SELECT
+      record<{ applicants: number; referrals: number; questions: number; queued: number; mail_needs_review: number }>(db, `SELECT
         (SELECT COUNT(*) FROM portal_affiliates WHERE status = 'pending') AS applicants,
         (SELECT COUNT(*) FROM portal_intake WHERE credit IN ('received','review') AND stage != 'closed') AS referrals,
-        (SELECT COUNT(*) FROM portal_threads WHERE last_sender = 'affiliate') AS questions`),
+        (SELECT COUNT(*) FROM portal_threads WHERE last_sender = 'affiliate') AS questions,
+        (SELECT COUNT(*) FROM portal_mail WHERE state IN ('pending','sending')) AS queued,
+        (SELECT COUNT(*) FROM portal_mail WHERE state = 'review') AS mail_needs_review`),
       totals(db, null), affiliates(db, "", 0), threads(db, null, 0, null, true, 5),
     ]);
     return `<dl class="metrics">${metric("Applications pending", queues!.applicants, "/portal/affiliates?q=pending")}
@@ -184,7 +187,9 @@ export async function overview(db: D1Database, actor: Actor, origin: string) {
       ${panel("Top affiliates by paying businesses", "<p class=\"muted\">Ties use cleared service cash, then accepted referrals. Prepaid service counts as one paying business.</p>" +
         rankTable(ranks.filter(row => row.customers > 0).slice(0, 5)) + '<p><a href="/portal/affiliates">View all affiliates</a></p>')}
       ${panel("Questions awaiting reply", threadTable(waiting, true))}
-      ${panel("Website and campaign performance", '<p><a href="/portal/analytics">Website analytics</a> · <a href="/portal/measurement">Campaign results</a></p>')}`;
+      ${queues!.queued || queues!.mail_needs_review ? panel("Notification delivery",
+        `<p>${h(queues!.queued)} queued or sending · ${h(queues!.mail_needs_review)} need a delivery check.</p>`) : ""}
+      ${panel("Website and campaign performance", '<p><a href="/portal/analytics">Website and inquiry analytics</a> · <a href="/portal/measurement">Campaign results</a></p>')}`;
   }
 
   if (actor.role !== "affiliate") return applicantPage(actor);
@@ -479,6 +484,69 @@ export function resourcesView(actor: Actor) {
     <li><a href="/service-area">Areas we serve</a><p>U.S. remote service and scheduled Western Colorado visits.</p></li>
     <li><a href="/contact">Contact Chris</a><p>Send an inquiry or book an introductory conversation.</p></li>
     </ul>`);
+}
+
+
+export function partnerFaqView(url: URL) {
+  const query = queryText(url);
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const lines = partnerResources.faq.content.split(/\r?\n/);
+  const entries = lines.flatMap(line => {
+    const match = /^\d+\. \*\*(.+?)\*\* (.+)$/.exec(line);
+    return match ? [{ question: match[1], answer: match[2] }] : [];
+  });
+  const matches = entries.filter(({ question, answer }) =>
+    words.every(word => (question + " " + answer).toLowerCase().includes(word)));
+  const answers = matches.map(({ question, answer }) =>
+    `<details class="faq-answer"><summary>${h(question)}</summary><p>${h(answer).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")}</p></details>`).join("");
+  return search(url, "Search partner questions and answers") +
+    (query ? `<p role="status">${matches.length} of ${entries.length} questions · <a href="/portal/faq">Clear search</a></p>` : "") +
+    panel("Partner questions", answers || empty("No matching questions. Try a plan name, payout, referral or sign-in.")) +
+    `<p>For an individual payment, plan change or refund, check the <a href="${contractHref}">program terms</a> or <a href="/portal/questions">open Questions</a>.</p>`;
+}
+
+type ConversionRow = { channel: string; inquiries: number; paying: number; cash: number; days_total: number; timed: number };
+
+export async function referralConversionView(db: D1Database, days: number) {
+  const end = businessDay();
+  const startDate = new Date(end + "T00:00:00Z");
+  startDate.setUTCDate(startDate.getUTCDate() - days + 1);
+  const start = startDate.toISOString().slice(0, 10);
+  const rows = await list<ConversionRow>(db, `WITH inquiry AS (
+      SELECT i.id, i.channel, i.received_day, MIN(p.cleared_day) AS first_paid, COALESCE(SUM(p.cents), 0) AS cash
+      FROM portal_intake i LEFT JOIN portal_payments p ON p.intake_id = i.id
+        AND p.classification IN ('earned','service-only') AND p.cleared_day BETWEEN i.received_day AND ?
+      WHERE i.received_day BETWEEN ? AND ? GROUP BY i.id
+    ) SELECT channel, COUNT(*) AS inquiries, COUNT(first_paid) AS paying, SUM(cash) AS cash,
+        SUM(CASE WHEN first_paid >= received_day THEN julianday(first_paid) - julianday(received_day) ELSE 0 END) AS days_total,
+        COUNT(CASE WHEN first_paid >= received_day THEN 1 END) AS timed
+      FROM inquiry GROUP BY channel ORDER BY paying DESC, inquiries DESC, channel`, end, start, end);
+  const totals = rows.reduce((acc, row) => ({
+    inquiries: acc.inquiries + row.inquiries, paying: acc.paying + row.paying, cash: acc.cash + row.cash,
+    days_total: acc.days_total + row.days_total, timed: acc.timed + row.timed
+  }), { inquiries: 0, paying: 0, cash: 0, days_total: 0, timed: 0 });
+  const rate = (paying: number, inquiries: number) => inquiries ? (100 * paying / inquiries).toFixed(1) + "%" : "—";
+  const timing = (total: number, n: number) => n ? (total / n).toFixed(1) + " days" : "—";
+  const partners = await record<{ active: number; introducing: number; paying: number }>(db, `WITH partner AS (
+      SELECT a.id, COUNT(i.id) > 0 AS introduced, MAX(EXISTS (
+        SELECT 1 FROM portal_payments p WHERE p.intake_id = i.id AND p.classification IN ('earned','service-only')
+          AND p.cleared_day BETWEEN i.received_day AND ?
+      )) AS paying FROM portal_affiliates a LEFT JOIN portal_intake i ON i.affiliate_id = a.id AND i.credit = 'accepted'
+      WHERE a.status = 'approved' AND a.access_revoked = 0 GROUP BY a.id
+    ) SELECT COUNT(*) AS active, COALESCE(SUM(introduced), 0) AS introducing, COALESCE(SUM(paying), 0) AS paying FROM partner`, end);
+  return panel("Which inquiries turn into paid work?",
+    `<p>RAW inquiries received ${h(start)} through ${h(end)} (Mountain Time). Each inquiry counts once, even when it produces several payments.</p>
+    <dl class="metrics">${metric("Inquiries received", totals.inquiries)}${metric("Inquiries with a payment", totals.paying)}
+    ${metric("Inquiry-to-payment rate", rate(totals.paying, totals.inquiries))}${metric("Cleared service cash", money(totals.cash))}
+    ${metric("Average time to first payment", timing(totals.days_total, totals.timed))}</dl>` +
+    table(["Inquiry source", "Inquiries", "With payment", "Paid share", "Cleared service cash", "Time to first payment"],
+      rows.map(row => [h(portalChannels[channelValue(row.channel)]), h(row.inquiries), h(row.paying), rate(row.paying, row.inquiries),
+        money(row.cash), timing(row.days_total, row.timed)]), "No inquiries were recorded in this period.") +
+    '<p class="muted">Cleared service cash includes recorded eligible service payments through today. New inquiries may still convert. Time to first payment uses paid inquiries with a payment dated on or after receipt.</p>') +
+    panel("Are active partners bringing in business?", `<p>Current approved partners with sign-in access, using their full referral history through today.</p>
+      <dl class="metrics">${metric("Active partners", partners!.active)}${metric("With an accepted referral", partners!.introducing)}
+      ${metric("Share with an accepted referral", rate(partners!.introducing, partners!.active))}
+      ${metric("With a paying referral", partners!.paying)}</dl>`);
 }
 
 type ChannelRow = { channel: Channel; inquiries: number; qualified: number; held: number; proposals: number; customers: number; collected: number; minutes: number; costs: number; commissions: number };
