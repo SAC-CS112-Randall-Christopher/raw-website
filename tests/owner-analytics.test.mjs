@@ -104,6 +104,7 @@ test("the real Worker verifies Access and reads both D1 reports only after autho
     assert.doesNotMatch(seven.headers.get("Content-Security-Policy"), /script-src/);
     const html = await seven.text();
     assert.match(html, /7 days<\/a>/);
+    assert.match(html, /Google reporting is waiting for read-only access/);
     assert.match(html, /aria-current="page">7 days/);
     assert.match(html, /<dt>Page views<\/dt><dd>12<\/dd>/);
     assert.match(html, /<dt>Page views<\/dt><dd>8<\/dd>/);
@@ -132,4 +133,129 @@ test("the real Worker verifies Access and reads both D1 reports only after autho
     raw.close();
     cf.close();
   }
+});
+
+test("the authenticated owner route reads GA4 without recording events or exposing credentials", async t => {
+  const ga4Issuer = "https://ga4-owner-fixture.cloudflareaccess.com";
+  const { publicKey, privateKey } = await generateKeyPair("RS256");
+  const authorization = await new SignJWT({ email: "owner@example.invalid", type: "app" })
+    .setProtectedHeader({ alg: "RS256", kid: "ga4-access-fixture" })
+    .setIssuer(ga4Issuer).setAudience(audience).setIssuedAt().setSubject("ga4-owner").setExpirationTime("5m").sign(privateKey);
+  const provider = "//iam.googleapis.com/projects/12345/locations/global/workloadIdentityPools/raw/providers/fixture";
+  const stsUrl = "https://sts.googleapis.com/v1/token";
+  const impersonationUrl = "https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/raw-ga4-reader@raw-affiliate-portal.iam.gserviceaccount.com:generateAccessToken";
+  const reportUrl = "https://analyticsdata.googleapis.com/v1beta/properties/567636124:";
+  const env = {
+    ANALYTICS_ACCESS_ISSUER: ga4Issuer, ANALYTICS_ACCESS_AUDIENCE: audience, ANALYTICS_OWNER_EMAIL: "owner@example.invalid",
+    GA4_REPORTING_WIF_PROVIDER: provider,
+  };
+  const requests = [];
+  let rejectHistory = false;
+  let rejectExchange = false;
+  const row = (label, ...values) => ({
+    dimensionValues: label === null ? [] : [{ value: label }], metricValues: values.map(value => ({ value: String(value) })),
+  });
+  t.mock.method(globalThis, "fetch", async (input, options) => {
+    const url = String(input);
+    if (url === ga4Issuer + "/cdn-cgi/access/certs") return Response.json({
+      keys: [{ ...await exportJWK(publicKey), kid: "ga4-access-fixture", alg: "RS256" }],
+    });
+    assert.equal(options.method, "POST");
+    assert.equal(options.redirect, "error");
+    assert.ok(options.signal instanceof AbortSignal);
+    if (url === stsUrl) {
+      requests.push("federation");
+      assert.equal(options.body.get("subject_token"), authorization);
+      const expectedProvider = rejectExchange ? "/bad-exchange" : rejectHistory ? "/fallback" : "/fixture";
+      assert.equal(options.body.get("audience"), provider.replace("/fixture", expectedProvider));
+      assert.equal(options.body.get("grant_type"), "urn:ietf:params:oauth:grant-type:token-exchange");
+      if (rejectExchange) return Response.json({ error: "private exchange detail" }, { status: 400 });
+      return Response.json({ access_token: "federated-fixture-token" });
+    }
+    if (url === impersonationUrl) {
+      requests.push("token");
+      assert.equal(options.headers.Authorization, "Bearer federated-fixture-token");
+      assert.deepEqual(JSON.parse(options.body), { scope: ["https://www.googleapis.com/auth/analytics.readonly"], lifetime: "600s" });
+      return Response.json({ accessToken: "fixture-token-never-exposed", expireTime: new Date(Date.now() + 600_000).toISOString() });
+    }
+    assert.equal(options.headers.Authorization, "Bearer fixture-token-never-exposed");
+    const body = JSON.parse(options.body);
+    if (url === reportUrl + "runRealtimeReport") {
+      requests.push("live");
+      const stream = body.dimensionFilter.andGroup?.expressions?.[0] ?? body.dimensionFilter;
+      assert.deepEqual(stream.filter.stringFilter, { matchType: "EXACT", value: "16491927591" });
+      switch (body.dimensions?.[0]?.name) {
+        case "unifiedScreenName": return Response.json({ rows: [row("<img src=x onerror=alert(1)>", 7)] });
+        case "eventName": return Response.json({ rows: [row("generate_lead", 2), row("booking_click", 1), row("purchase", 9999)] });
+        default: return Response.json({ rows: [row(null, 5, 8)] });
+      }
+    }
+    assert.equal(url, reportUrl + "batchRunReports");
+    requests.push("history");
+    assert.equal(body.requests.length, 5);
+    for (const report of body.requests) {
+      assert.deepEqual(report.dateRanges, [{ startDate: "27daysAgo", endDate: "today" }]);
+      const stream = report.dimensionFilter.andGroup?.expressions?.[0] ?? report.dimensionFilter;
+      assert.deepEqual(stream.filter.stringFilter, { matchType: "EXACT", value: "16491927591" });
+    }
+    assert.equal(body.requests[2].dimensions[0].name, "landingPage");
+    assert.deepEqual(body.requests[3].dimensionFilter.andGroup.expressions[1].filter.stringFilter,
+      { matchType: "EXACT", value: "generate_lead", caseSensitive: true });
+    if (rejectHistory) return Response.json({ error: "upstream private detail" }, { status: 403 });
+    return Response.json({ reports: [
+      { rows: [row(null, 25)], metadata: { timeZone: "America/Denver", subjectToThresholding: true } },
+      { rows: [row("Organic Search", 16)] },
+      { rows: [row("/website-design", 10), row("/owner/analytics", 8888)] },
+      { rows: [row("/website-design", 4), row("/contact?private=hidden", 7777)] },
+      { rows: [row("generate_lead", 4), row("phone_click", 7)] },
+    ] });
+  });
+  const request = (auth, method = "GET", configuredEnv = env) => worker.fetch(new Request(
+    root + "/owner/analytics?days=28",
+    { method, headers: auth ? { "Cf-Access-Jwt-Assertion": auth } : {} },
+  ), configuredEnv, ctx);
+  assert.equal((await request(null)).status, 404);
+  assert.equal((await request(authorization, "HEAD")).status, 200);
+  assert.equal((await request(authorization, "POST")).status, 405);
+  assert.deepEqual(requests, []);
+
+  const page = await request(authorization);
+  assert.equal(page.status, 200);
+  const html = await page.text();
+  assert.match(html, /Google Analytics · RAW/);
+  assert.match(html, /Live now · last 30 minutes/);
+  assert.match(html, /<dt>Active users<\/dt><dd>5<\/dd>/);
+  assert.match(html, /<dt>Sessions<\/dt><dd>25<\/dd>/);
+  assert.match(html, /<dt>Form success events<\/dt><dd>4<\/dd>/);
+  assert.match(html, /Organic Search/);
+  assert.match(html, /Landing pages before forms/);
+  assert.match(html, /America\/Denver/);
+  assert.match(html, /Google may withhold or group/);
+  assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
+  assert.doesNotMatch(html, /<img src=x|<script|fixture-token|raw-ga4-reader|hidden|9999|8888|7777/);
+  assert.ok(!html.includes(authorization));
+  assert.match(page.headers.get("Cache-Control"), /private, no-store/);
+  assert.equal(requests.length, 6);
+  assert.equal((await request(authorization)).status, 200);
+  assert.equal(requests.length, 6, "reuses settled reports on a repeat visit");
+
+  rejectHistory = true;
+  const differentProvider = { ...env, GA4_REPORTING_WIF_PROVIDER: provider.replace("/fixture", "/fallback") };
+  const partial = await request(authorization, "GET", differentProvider);
+  assert.equal(partial.status, 200);
+  const partialHtml = await partial.text();
+  assert.match(partialHtml, /<dt>Active users<\/dt><dd>5<\/dd>/);
+  assert.match(partialHtml, /Historical reporting is temporarily unavailable/);
+  assert.match(partialHtml, /Check that the reporting account has Viewer access to the RAW property/);
+  assert.doesNotMatch(partialHtml, /upstream private detail/);
+
+  rejectExchange = true;
+  const failingProvider = { ...env, GA4_REPORTING_WIF_PROVIDER: provider.replace("/fixture", "/bad-exchange") };
+  const attempts = requests.length;
+  const denied = await request(authorization, "GET", failingProvider);
+  assert.equal(denied.status, 503);
+  const deniedHtml = await denied.text();
+  assert.match(deniedHtml, /Google’s token exchange rejected the owner session\. \(HTTP 400\)/);
+  assert.doesNotMatch(deniedHtml, /private exchange detail/);
+  assert.equal(requests.length, attempts + 1, "does not impersonate or request reports after a failed exchange");
 });
