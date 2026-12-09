@@ -1,4 +1,5 @@
-import type { AnalyticsPeriod, OwnerAnalyticsSite, ReportRow } from "./owner-analytics-data";
+import type { AnalyticsPeriod, OwnerAnalyticsSite } from "./owner-analytics-data";
+import { ga4ContactEvents, type Ga4HistoryReport, type Ga4LiveReport, type OwnerGa4Report } from "./owner-ga4";
 
 const formatter = new Intl.NumberFormat("en-US");
 const escape = (text: string) => text.replace(/[&<>"']/g, character => ({
@@ -26,14 +27,70 @@ function pageName(path: string) {
       ? word.toUpperCase() : word.charAt(0).toUpperCase() + word.slice(1)).join(" ")).join(" / ");
 }
 
-type Metric = Exclude<keyof ReportRow, "label">;
-function table(
-  rows: ReportRow[], label: string, columns: ReadonlyArray<readonly [Metric, string]>,
+function table<Metric extends string>(
+  rows: Array<{ label: string } & Record<Metric, number>>, label: string, columns: ReadonlyArray<readonly [Metric, string]>,
   name: (value: string) => string,
 ) {
   return `<table><thead><tr><th scope="col">${label}</th>${columns.map(([, title]) => `<th scope="col">${title}</th>`).join("")}</tr></thead>
   <tbody>${rows.map(row => `<tr><th scope="row">${escape(name(row.label))}</th>${columns
     .map(([key]) => `<td>${formatter.format(row[key])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+
+const dashboardTime = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/Denver", hour: "numeric", minute: "2-digit", timeZoneName: "short",
+});
+
+function updatedAt(timestamp: number) {
+  return `<time datetime="${new Date(timestamp).toISOString()}">${dashboardTime.format(timestamp)}</time>`;
+}
+
+function countTable(heading: string, label: string, metric: string, rows: Array<{ label: string; count: number }>, empty: string) {
+  return `<div><h4>${heading}</h4>${rows.length
+    ? table(rows, label, [["count", metric]], value => value === "/" ? "Home" : value === "(not set)" ? "Unknown" : value)
+    : `<p class="message">${empty}</p>`}</div>`;
+}
+
+function ga4Metric(label: string, count: number) {
+  return `<div><dt>${label}</dt><dd>${formatter.format(count)}</dd></div>`;
+}
+
+function ga4Contacts(data: Ga4LiveReport | Ga4HistoryReport) {
+  return Object.entries(ga4ContactEvents).map(([key, label]) => ga4Metric(label, data.events[key as keyof typeof ga4ContactEvents])).join("");
+}
+
+function ga4Live(data: Ga4LiveReport | null, days: number) {
+  return `<section class="site ga4-panel" aria-labelledby="ga4-live">
+    <div class="panel-heading"><h3 id="ga4-live">Live now · last 30 minutes</h3>
+      <a class="refresh" href="?days=${days}#ga4-live">Refresh</a></div>
+    ${data ? `<p class="dates">Updated ${updatedAt(data.fetchedAt)}</p>
+      <dl class="metrics ga4-stats">${ga4Metric("Active users", data.activeUsers)}${ga4Metric("Page views", data.views)}${ga4Contacts(data)}</dl>
+      ${countTable("Pages people are viewing", "Page title", "Views", data.pages, "No page views in the last 30 minutes.")}`
+      : '<p class="message">Live reporting is temporarily unavailable. Refresh to try again.</p>'}
+    </section>`;
+}
+
+function ga4History(data: Ga4HistoryReport | null, days: number) {
+  return `<section class="site ga4-panel" aria-labelledby="ga4-history">
+    <h3 id="ga4-history">Last ${days} days</h3>
+    ${data ? `<p class="dates">Updated ${updatedAt(data.fetchedAt)} · GA4 property dates${data.timeZone ? ` (${escape(data.timeZone)})` : ""}</p>
+      <dl class="metrics ga4-stats">${ga4Metric("Sessions", data.sessions)}${ga4Contacts(data)}</dl>
+      <div class="ga4-breakdown">
+        ${countTable("Traffic sources", "Channel", "Sessions", data.channels, "No sessions in this period.")}
+        ${countTable("Top landing pages", "Landing path", "Sessions", data.landingPages, "No measured landing pages in this period.")}
+        ${countTable("Landing pages before forms", "Landing path", "Form events", data.leadLandings, "No form success events with a reported landing page in this period.")}
+      </div>
+      ${data.limited ? '<p class="message">Google may withhold or group some reporting rows for this period.</p>' : ""}`
+      : '<p class="message">Historical reporting is temporarily unavailable. Refresh to try again.</p>'}
+    </section>`;
+}
+
+function ga4Report(report: OwnerGa4Report, days: number) {
+  return `<section class="ga4" aria-labelledby="ga4-heading">
+    <h2 id="ga4-heading">Google Analytics · RAW</h2>
+    <p class="notes source-note">GA4 counts opt-in activity. Form events may include setup tests. Booking-link clicks measure interest in scheduling.</p>
+    ${report.configured ? `${ga4Live(report.live, days)}${ga4History(report.history, days)}`
+      : '<p class="message">Google reporting is waiting for read-only access. Your website totals are available below.</p>'}
+  </section>`;
 }
 
 const actionColumns = [["actions", "Actions"], ["inquiries", "Inquiries"]] as const;
@@ -74,7 +131,7 @@ const styles = `
 body{margin:0}
 main{max-width:1200px;margin:auto;padding:clamp(1rem,4vw,3rem)}
 header{display:flex;justify-content:space-between;gap:1rem;align-items:baseline}
-h1,h2,h3,p,dl{margin:0}
+h1,h2,h3,h4,p,dl{margin:0}
 h1{font-size:clamp(1.65rem,4vw,2.5rem);line-height:1.12;letter-spacing:-.035em}
 h2{font-size:1.3rem;line-height:1.2}
 h3{font-size:1rem;margin-top:1.45rem}
@@ -100,12 +157,23 @@ thead th{color:var(--muted);font-weight:600;white-space:nowrap}
 tbody th{font-weight:550}
 .message{margin-top:.55rem}
 .notes{margin-top:1.25rem;max-width:78ch}
+.source-note{margin-top:.4rem}
+.ga4{margin-bottom:1.5rem}
+.ga4-panel{margin-top:.85rem}
+.ga4-panel h3{margin:0;font-size:1.1rem}
+.ga4-panel h4{margin-top:.8rem}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.refresh{display:grid;place-items:center;min-height:44px;padding:0 .5rem;font-size:.9rem}
+.ga4-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr))}
+.ga4-breakdown{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.55rem 1rem}
+.ga4-breakdown>div{min-width:0}
+.site-totals-title{margin-bottom:.55rem}
 @media(max-width:850px){.sites{grid-template-columns:1fr}}
 @media(max-width:390px){th,td{padding-left:.16rem;padding-right:.16rem}.metrics dt{font-size:.72rem}}
 `;
 
 export function ownerAnalyticsPage(
-  period: AnalyticsPeriod, raw: OwnerAnalyticsSite | null, cf: OwnerAnalyticsSite | null,
+  period: AnalyticsPeriod, raw: OwnerAnalyticsSite | null, cf: OwnerAnalyticsSite | null, ga4: OwnerGa4Report,
 ) {
 
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -113,17 +181,18 @@ export function ownerAnalyticsPage(
     <meta name="robots" content="noindex, nofollow, noarchive"><title>Website analytics | Randall Automation Works</title>
     <style>${styles}</style></head><body><main>
     <header><h1>Website analytics</h1><a class="signout" href="/cdn-cgi/access/logout">Sign out</a></header>
-    ${ownerAnalyticsReport(period, raw, cf)}
+    ${ownerAnalyticsReport(period, raw, cf, ga4)}
     </main></body></html>`;
 }
 
 export function ownerAnalyticsReport(
-  period: AnalyticsPeriod, raw: OwnerAnalyticsSite | null, cf: OwnerAnalyticsSite | null,
+  period: AnalyticsPeriod, raw: OwnerAnalyticsSite | null, cf: OwnerAnalyticsSite | null, ga4?: OwnerGa4Report,
 ) {
   const range = (days: 7 | 28) => `<a href="?days=${days}"${days === period.days ? ' aria-current="page"' : ""}>${days} days</a>`;
   return `<nav class="filters" aria-label="Reporting period">${range(7)}${range(28)}
       <p class="dates"><time datetime="${period.start}">${period.start}</time> to <time datetime="${period.end}">${period.end}</time> · UTC</p>
     </nav>
+    ${ga4 ? `${ga4Report(ga4, period.days)}<h2 class="site-totals-title">Website activity totals</h2>` : ""}
     <div class="sites">${siteCard("Randall Automation Works", "raw", raw)}${siteCard("Connected Frontiers", "connected-frontiers", cf)}</div>
     <p class="notes">Contact actions count clicks to reach out or schedule. Form inquiries count provider acknowledgments. A person can take several actions. Services, topics, and recordings reflect the most recent tracked item in the same browsing session. Direct / unknown includes visits without an identifiable source. Test activity is excluded.</p>`;
 }

@@ -1,6 +1,7 @@
 import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from "jose";
 import { analyticsPeriod, loadOwnerAnalytics, ownerSites } from "./owner-analytics-data";
 import { ownerAnalyticsPage } from "./owner-analytics-page";
+import { loadOwnerGa4 } from "./owner-ga4";
 
 export type OwnerAnalyticsEnv = {
   MARKETING_METRICS?: D1Database;
@@ -8,6 +9,7 @@ export type OwnerAnalyticsEnv = {
   ANALYTICS_ACCESS_ISSUER?: string;
   ANALYTICS_ACCESS_AUDIENCE?: string;
   ANALYTICS_OWNER_EMAIL?: string;
+  GA4_REPORTING_WIF_PROVIDER?: string;
 };
 
 const productionOrigin = "https://randallautomationworks.com";
@@ -57,12 +59,15 @@ export async function ownerAnalytics(
   if (request.method !== "GET" && request.method !== "HEAD") return reply("Method not allowed", 405, { Allow: "GET, HEAD" });
   const html = { "Content-Type": "text/html; charset=utf-8" };
   if (request.method === "HEAD") return reply(null, 200, html);
-  const { period, raw, cf } = await loadOwnerAnalyticsPair(url, env);
-  return reply(ownerAnalyticsPage(period, raw, cf), raw || cf ? 200 : 503, html);
+  const period = analyticsPeriod(url);
+  const [{ raw, cf }, ga4] = await Promise.all([
+    loadOwnerAnalyticsPair(url, env, period),
+    loadOwnerGa4(env.GA4_REPORTING_WIF_PROVIDER, request.headers.get("Cf-Access-Jwt-Assertion"), period.days),
+  ]);
+  return reply(ownerAnalyticsPage(period, raw, cf, ga4), raw || cf || ga4.live || ga4.history ? 200 : 503, html);
 }
 
-export async function loadOwnerAnalyticsPair(url: URL, env: OwnerAnalyticsEnv) {
-  const period = analyticsPeriod(url);
+export async function loadOwnerAnalyticsPair(url: URL, env: OwnerAnalyticsEnv, period = analyticsPeriod(url)) {
   const [raw, cf] = await Promise.allSettled([
     env.MARKETING_METRICS ? loadOwnerAnalytics(env.MARKETING_METRICS, ownerSites.raw, period) : null,
     env.CONNECTED_FRONTIERS_METRICS ? loadOwnerAnalytics(env.CONNECTED_FRONTIERS_METRICS, ownerSites.cf, period) : null,
