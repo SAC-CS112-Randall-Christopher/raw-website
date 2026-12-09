@@ -19,6 +19,15 @@ const credentials = [
     expires: "2027-12-09",
     verificationUrl: "https://oaipartnernetwork.credential.net/8a22e1b8-76c7-4912-99e8-542c1b58628d",
   },
+  {
+    title: "ChatGPT Solutions Practitioner",
+    issuer: "OpenAI Partner Network",
+    description: "Recognizes skills in assessing ChatGPT opportunities, prioritizing customer workflows and recommending a practical next step.",
+    image: "/credentials/chatgpt-solutions-practitioner.png",
+    issued: "2026-12-09",
+    expires: "2027-12-09",
+    verificationUrl: "https://oaipartnernetwork.credential.net/a855d53b-023f-48ac-bfc8-c776272706cd",
+  },
 ];
 
 const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
