@@ -13,7 +13,7 @@
 }
 
 .affiliate-terms > h2,
-.affiliate-form > h2 {
+.affiliate-apply > h2 {
   font-size: clamp(28px, 3.2vw, 40px);
   line-height: 1.14;
   margin: 0;
@@ -29,7 +29,7 @@
 }
 
 .affiliate-terms a,
-.affiliate-form a {
+.affiliate-apply p a {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -74,7 +74,7 @@
   margin-top: 8px;
 }
 
-.affiliate-form {
+.affiliate-apply {
   min-width: 0;
   padding: clamp(22px, 3vw, 34px);
   border: 1px solid var(--line);
@@ -83,10 +83,8 @@
   background: white;
 }
 
-.affiliate-form-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
+.affiliate-apply > p {
+  margin-block: 12px 20px;
 }
 
 .affiliate-layout > [id] {

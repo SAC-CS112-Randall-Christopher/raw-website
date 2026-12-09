@@ -81,7 +81,7 @@ export function signInPage(enabled: boolean, next: string, tried = false) {
   const signin = enabled ? `<form method="post" action="/portal/auth/google?next=${h(encodeURIComponent(next))}">
     <button type="submit">Sign in with Google</button></form>` : "";
   return layout("Referral partner portal", `<section class="panel signin">
-    <p>Use the Google account you applied with to see your introductions, earnings and conversations with Chris.</p>${signin}
+    <p>Sign in with Google to apply or open your affiliate workspace. If you already applied, use the same Google account.</p>${signin}
     <p><a href="/affiliate-program">Read the program terms</a> or <a href="mailto:chris@randallautomationworks.com">email Chris about access</a>.</p>
     </section>`, null, "overview", !enabled ? "Online sign-in is currently unavailable." : tried ? "Sign-in didn’t finish or this account can’t open the requested page. Choose your enrolled Google account and try again." : "");
 }
@@ -94,7 +94,8 @@ export function applicantPage(actor: Actor) {
   return panel("Apply to join", form("apply",
     '<p>Signing in links your application to this Google account. Chris reviews and confirms each enrollment separately.</p>' +
     input("name", "Your name", { required: true, max: 100 }) + textArea("note", "What kinds of businesses would you like to introduce?", 800) +
-    checkbox("terms", affiliateTermsVersion, `I accept the <a href="${contractHref}">Referral Partner Terms, version ${affiliateTermsVersion}</a> and allow RAW to review and respond to my application.`, false, true),
+    checkbox("terms", affiliateTermsVersion, `I accept the <a href="${contractHref}">Referral Partner Terms, version ${affiliateTermsVersion}</a> and allow RAW to review and respond to my application.`, false, true) +
+    '<p class="muted"><a href="/privacy">RAW privacy policy</a></p>',
   "Submit application"));
 }
 

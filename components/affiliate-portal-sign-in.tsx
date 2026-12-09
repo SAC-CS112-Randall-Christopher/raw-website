@@ -10,7 +10,7 @@ export function useAffiliatePortalEnabled() {
     fetch("/api/affiliate-portal/status", { credentials: "omit", signal: pending.signal })
       .then(response => response.ok ? response.json() : null)
       .then(result => { if (result?.enabled === true) setEnabled(true); })
-      .catch(() => { /* The application and contact forms remain available. */ });
+      .catch(() => { /* The contact form can still load without portal status. */ });
     return () => pending.abort();
   }, []);
   return enabled;

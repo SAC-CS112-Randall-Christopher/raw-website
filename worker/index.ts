@@ -71,7 +71,14 @@ const worker = {
     if (url.pathname === "/api/contact") {
       return handleContactInquiry(request, portalPublic && env.RAW_AFFILIATE_PORTAL ? durableWebsiteIntake(env.RAW_AFFILIATE_PORTAL) : undefined);
     }
-    if (url.pathname === affiliateApplicationPath) return handleAffiliateApplication(request);
+    if (url.pathname === affiliateApplicationPath) {
+      if (portalPublic && request.method === "POST") {
+        return Response.json({
+          error: "Applications now use Google sign-in. Reload the Affiliate Program page and choose Apply to join.",
+        }, { status: 409, headers: { "Cache-Control": "no-store" } });
+      }
+      return handleAffiliateApplication(request);
+    }
     if (url.pathname === "/api/marketing-events") return collectMarketingEvent(request, env.MARKETING_METRICS);
 
     const studio = await studioGateway(request, env);

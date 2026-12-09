@@ -228,6 +228,8 @@ test("portal mail follows saved events to the correct inbox once, including an i
   const owner = (await f.signup("owner-google-subject", ownerEmail)).cookie;
   const email = "notification-pilot@example.invalid";
   const partner = (await f.signup("notification-pilot", email)).cookie;
+  const application = await f.visit("/portal", partner);
+  assert.match(await application.text(), /<a href="\/privacy">RAW privacy policy<\/a>/);
   const id = randomUUID(), question = randomUUID(), reply = randomUUID();
   const draft = { name: "Notification pilot", terms: "1.0", to: "unused@example.invalid" };
   for (let i = 0; i < 2; i++) await f.success(await f.action("apply", partner, draft, id));
