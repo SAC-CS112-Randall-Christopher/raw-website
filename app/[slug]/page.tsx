@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ContactForm } from "../../components/contact-form";
+import { FounderCredentials } from "../../components/founder-credentials";
 import { PageHeroVisual } from "../../components/page-hero-visual";
 import { BillingTermSelector } from "../../components/launch-promotion";
 import { CorePlanComparison, HostingPackagePrices, PackageExamples, SpecializedCare, packageOfferCatalog } from "../../components/service-packages";
@@ -232,6 +233,7 @@ export default async function InteriorPage({ params, searchParams }: InteriorPro
                     service: servicePage?.contact ?? "ai", engagement: "ongoing", custom: true, term,
                   }, "#inquiry")}>{launchOffer.quote}</Link>
                 </>}
+                {slug === "about" && <a className="aside-resource-link" href="#credentials">Credentials</a>}
                 <Link className="aside-resource-link" href={pricedLink("/pricing#billing-term")}>{launchOffer.compare}</Link>
               </aside>
               <div className="content-sections">
@@ -246,6 +248,7 @@ export default async function InteriorPage({ params, searchParams }: InteriorPro
                     {section.callout && <aside className="content-callout"><h3>{section.callout.title}</h3><p>{section.callout.text}</p></aside>}
                   </section>
                 ))}
+                {slug === "about" && <FounderCredentials />}
                 {hasFaqs && <section className="content-section" id="faq" aria-labelledby="faq-heading">
                   <h2 id="faq-heading">Common questions</h2>
                   <div className="plain-card-grid">
