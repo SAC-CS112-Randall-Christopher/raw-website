@@ -85,9 +85,14 @@ function ga4History(data: Ga4HistoryReport | null, days: number) {
 }
 
 function ga4Report(report: OwnerGa4Report, days: number) {
+  const accessNote = report.accessIssue === "property"
+    ? '<p class="message">Google Analytics refused a report. Check that the reporting account has Viewer access to the RAW property.</p>'
+    : report.accessIssue === "federation"
+      ? '<p class="message">Google could not issue a reporting token for this session.</p>' : "";
   return `<section class="ga4" aria-labelledby="ga4-heading">
     <h2 id="ga4-heading">Google Analytics · RAW</h2>
     <p class="notes source-note">GA4 counts opt-in activity. Form events may include setup tests. Booking-link clicks measure interest in scheduling.</p>
+    ${accessNote}
     ${report.configured ? `${ga4Live(report.live, days)}${ga4History(report.history, days)}`
       : '<p class="message">Google reporting is waiting for read-only access. Your website totals are available below.</p>'}
   </section>`;

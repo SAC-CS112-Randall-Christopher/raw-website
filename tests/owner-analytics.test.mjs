@@ -243,5 +243,6 @@ test("the authenticated owner route reads GA4 without recording events or exposi
   const partialHtml = await partial.text();
   assert.match(partialHtml, /<dt>Active users<\/dt><dd>5<\/dd>/);
   assert.match(partialHtml, /Historical reporting is temporarily unavailable/);
+  assert.match(partialHtml, /Check that the reporting account has Viewer access to the RAW property/);
   assert.doesNotMatch(partialHtml, /upstream private detail/);
 });

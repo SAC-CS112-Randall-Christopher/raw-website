@@ -46,6 +46,7 @@ export type OwnerGa4Report = {
   configured: boolean;
   live: Ga4LiveReport | null;
   history: Ga4HistoryReport | null;
+  accessIssue?: "federation" | "property";
 };
 
 type ReportingCache = {
@@ -59,9 +60,13 @@ type ReportingCache = {
 // without sharing pending network work between request contexts.
 let currentCache: ReportingCache | undefined;
 
+class GoogleResponseError extends Error {
+  constructor(readonly status: number) { super("Google Analytics request failed"); }
+}
+
 async function requestJson<T>(url: string, init: RequestInit, signal: AbortSignal): Promise<T> {
   const response = await fetch(url, { ...init, signal, redirect: "error" });
-  if (!response.ok) throw new Error("Google Analytics request failed");
+  if (!response.ok) throw new GoogleResponseError(response.status);
   return response.json() as Promise<T>;
 }
 
@@ -210,12 +215,15 @@ export async function loadOwnerGa4(provider: string | undefined, ownerAssertion:
     ]);
     if (live.status === "fulfilled") cache.live = live.value;
     if (history.status === "fulfilled") cache.history[days] = history.value;
+    const propertyDenied = [live, history].some(result => result.status === "rejected" &&
+      result.reason instanceof GoogleResponseError && result.reason.status === 403);
     return {
       configured: true,
       live: live.status === "fulfilled" ? live.value : null,
       history: history.status === "fulfilled" ? history.value : null,
+      accessIssue: propertyDenied ? "property" : undefined,
     };
   } catch {
-    return { configured: true, live: cachedLive, history: cachedHistory };
+    return { configured: true, live: cachedLive, history: cachedHistory, accessIssue: "federation" };
   }
 }
