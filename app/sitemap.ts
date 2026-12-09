@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { itCareGuides } from "./insights/it-care-guides";
 import { affiliateProgramPath } from "../lib/affiliate-program";
+import { privacyLinks } from "../lib/privacy-links";
 import { pages } from "./page-content";
 import { offers, packageHref } from "../lib/service-catalog";
 import { siteUrl } from "../lib/discovery";
@@ -29,7 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "workflow-automation-examples": "2026-12-06",
     "gis-and-field-operations": "2026-12-07",
     "local-ai-deployments": "2026-12-07",
-    privacy: "2026-12-07",
+    privacy: "2026-12-09",
     terms: "2026-09-30",
   };
   return [
@@ -41,6 +42,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: ["services", "it-services", "ai-services", "cloud-backups", "business-software", "cybersecurity", "utilities-and-special-districts", "small-businesses", "gis-and-field-operations", "responsible-ai-and-security", "local-ai-deployments", "hosted-ai-deployments", "workflow-automation-examples", "about"].includes(page.slug) ? .8 : .6,
     })),
     ...["/service-area", ...offers.map(packageHref)].map(path => ({ url: base + path, changeFrequency: "monthly" as const, priority: .8, lastModified: "2026-12-07" })),
+    ...privacyLinks.slice(1).map(({ href }) => ({ url: base + href, changeFrequency: "monthly" as const, priority: .6, lastModified: "2026-12-09" })),
     { url: `${base}/partners`, changeFrequency: "monthly", priority: .6, lastModified: "2026-12-07" },
     { url: base + affiliateProgramPath, changeFrequency: "monthly", priority: .6, lastModified: "2026-12-07" },
     { url: `${base}/gis-modernization`, changeFrequency: "monthly", priority: .9, lastModified: "2026-12-07" },

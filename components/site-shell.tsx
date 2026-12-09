@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { privacyLinks } from "../lib/privacy-links";
 import Image from "next/image";
 import { MobileNav } from "./mobile-nav";
 import { TermLink } from "./term-link";
@@ -87,7 +88,7 @@ export function Footer() {
           <TermLink href="/contact">Contact</TermLink>
           <Link href="/contact#existing-client-help">Existing-client help</Link>
           <Link href="/#reviews">Reviews &amp; feedback</Link>
-          <Link href="/privacy">Privacy</Link>
+          {privacyLinks.map(({ href, label }) => <Link key={href} href={href}>{label}</Link>)}
           <Link href="/terms">Terms & professional disclaimer</Link>
         </div>
       </div>

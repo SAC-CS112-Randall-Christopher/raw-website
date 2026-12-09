@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 
-const publishedRouteCount = 51;
+const publishedRouteCount = 53;
 const productionTitle = /<title>Small Business IT, AI &amp; Cybersecurity \| RAW<\/title>/i;
 const developmentPreviewMeta = /<meta(?=[^>]*\bname=["']codex-preview["'])[^>]*>/i;
 const productionCanonical = /<link(?=[^>]*\brel=["']canonical["'])(?=[^>]*\bhref=["']https:\/\/randallautomationworks\.com\/?["'])[^>]*>/i;
@@ -433,7 +433,7 @@ test("preserves unique indexable metadata for every sitemap route", async () => 
     assert.doesNotMatch(metaContent(html, "robots") ?? "", /noindex/, path);
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1, path);
   }
-  for (const [path, date] of [["pricing", "2026-12-07"], ["workflow-automation-examples", "2026-12-06"], ["insights", "2026-12-07"], ["insights/business-email-domain-handoff-checklist", "2026-12-06"], ["small-businesses", "2026-12-07"], ["insights/quote-to-job-handoff-checklist", "2026-11-29"], ["gis-and-field-operations", "2026-12-07"], ["insights/offline-field-inspection-sync-checklist", "2026-11-22"], ["services", "2026-12-07"], ["cybersecurity", "2026-12-07"], ["it-services", "2026-12-07"], ["ai-services", "2026-12-07"], ["cloud-backups", "2026-12-07"], ["business-software", "2026-12-07"], ["insights/ai-assistant-pilot-acceptance-tests", "2026-11-15"], ["insights/ai-assistant-action-approval", "2026-12-01"], ["insights/ai-integration-readiness-checklist", "2026-10-18"], ["local-ai-deployments", "2026-12-07"], ["insights/local-vs-hosted-ai-assistants", "2026-10-11"], ["insights/prepare-sops-for-ai-assistant", "2026-10-04"], ["privacy", "2026-12-07"], ["terms", "2026-09-30"]]) {
+  for (const [path, date] of [["pricing", "2026-12-07"], ["workflow-automation-examples", "2026-12-06"], ["insights", "2026-12-07"], ["insights/business-email-domain-handoff-checklist", "2026-12-06"], ["small-businesses", "2026-12-07"], ["insights/quote-to-job-handoff-checklist", "2026-11-29"], ["gis-and-field-operations", "2026-12-07"], ["insights/offline-field-inspection-sync-checklist", "2026-11-22"], ["services", "2026-12-07"], ["cybersecurity", "2026-12-07"], ["it-services", "2026-12-07"], ["ai-services", "2026-12-07"], ["cloud-backups", "2026-12-07"], ["business-software", "2026-12-07"], ["insights/ai-assistant-pilot-acceptance-tests", "2026-11-15"], ["insights/ai-assistant-action-approval", "2026-12-01"], ["insights/ai-integration-readiness-checklist", "2026-10-18"], ["local-ai-deployments", "2026-12-07"], ["insights/local-vs-hosted-ai-assistants", "2026-10-11"], ["insights/prepare-sops-for-ai-assistant", "2026-10-04"], ["privacy", "2026-12-09"], ["terms", "2026-09-30"]]) {
     assert.match(sitemap, new RegExp(`<loc>https://randallautomationworks\\.com/${path}</loc>\\s*<lastmod>${date}</lastmod>`), path);
   }
 });
@@ -472,6 +472,26 @@ test("describes the Montrose organization and distinguishes product proof from o
   assert.match(examples, /Published client work and RAW product sites are labeled/);
   assert.doesNotMatch(examples, /RAW Business Workspace|RAW Workspace|RAW Harness/);
   assert.match(examples, /href="https:\/\/connectedfrontiers\.com\/platform\/"/);
+});
+
+test("privacy notices are reachable from the public and portal footers, with working policy anchors", async () => {
+  const home = await renderReviewPage("/");
+  const { default: worker } = await import("../dist/server/index.js");
+  const portal = await worker.fetch(new Request("https://randallautomationworks.com/portal"), reviewEnv, reviewCtx);
+  const footers = [home, await portal.text()].map(html => html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1]);
+  for (const footer of footers) {
+    assert.ok(footer);
+    for (const path of ["/privacy", "/privacy/california", "/privacy/eu"]) assert.ok(footer.includes(`href="${path}"`), path);
+  }
+  const main = await renderReviewPage("/privacy");
+  for (const path of ["/privacy/california", "/privacy/eu"]) {
+    const html = await renderReviewPage(path);
+    const anchors = [...html.matchAll(/href="\/privacy#([a-z-]+)"/g)];
+    assert.ok(anchors.length);
+    for (const [, anchor] of anchors) assert.ok(main.includes(`id="${anchor}"`), anchor);
+  }
+  const unknown = await worker.fetch(new Request("https://randallautomationworks.com/privacy/unknown"), reviewEnv, reviewCtx);
+  assert.equal(unknown.status, 404);
 });
 
 test("discloses the currently observed website providers without launch placeholders", async () => {

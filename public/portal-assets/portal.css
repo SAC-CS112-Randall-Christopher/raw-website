@@ -65,3 +65,5 @@ pre{font-size:.85rem}
 .resources{padding-left:1.2rem}.resources li{margin-bottom:.85rem}
 @media(max-width:800px){.with-nav{display:block}aside{margin-bottom:1rem}aside nav{display:flex;flex-wrap:wrap}aside nav a{border-left:0;border-bottom:3px solid transparent;font-size:.9rem;padding:.45rem .52rem}}
 @media(max-width:480px){.identity{display:grid;gap:.2rem;text-align:right;font-size:.78rem}.top{align-items:start}.top img{max-width:40vw}.identity button{min-height:40px}}
+.portal-privacy nav{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem}
+.portal-privacy a{padding:.35rem 0}

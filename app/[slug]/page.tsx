@@ -10,6 +10,7 @@ import { WebsitePortfolio } from "../../components/website-portfolio";
 import { inquiryHref, inquiryQuery, type InquirySearchParams } from "../../lib/contact-services";
 import { billingHref, billingTerm, launchOffer, monthlyBilling } from "../../lib/launch-offer";
 import { combinedServiceArea, publicServices as servicePages, publicSearchRobots, remoteServiceArea, serializeStructuredData, siteUrl } from "../../lib/discovery";
+import { privacyLinks } from "../../lib/privacy-links";
 import { pageBySlug, pages } from "../page-content";
 
 const contactEmail = "chris@randallautomationworks.com";
@@ -173,7 +174,7 @@ export default async function InteriorPage({ params, searchParams }: InteriorPro
               <Link className="text-link" href={isPricing ? "#specialized-care" : pricedLink("/pricing#specialized-care")}>Specialized care</Link>
               <Link className="text-link" href={isPricing ? "#hourly-rates" : "/pricing#hourly-rates"}>One-time rates</Link>
             </nav>}
-            {!isCorePage && <PageHeroVisual slug={slug} />}
+            {!isCorePage && slug !== "privacy" && <PageHeroVisual slug={slug} />}
           </div>
         </div>
       </section>
@@ -234,7 +235,14 @@ export default async function InteriorPage({ params, searchParams }: InteriorPro
                   }, "#inquiry")}>{launchOffer.quote}</Link>
                 </>}
                 {slug === "about" && <a className="aside-resource-link" href="#credentials">Credentials</a>}
-                <Link className="aside-resource-link" href={pricedLink("/pricing#billing-term")}>{launchOffer.compare}</Link>
+                {slug === "privacy" ? (
+                  <nav className="aside-link-tree" aria-label="Privacy and contact">
+                    {privacyLinks.slice(1).map(({ href, label }) => <Link key={href} href={href}>{label}</Link>)}
+                    <a href="#requests">Make a privacy request</a>
+                    <a href={contactEmailLink}>Email Chris</a>
+                    <a href={contactPhoneLink}>{contactPhone}</a>
+                  </nav>
+                ) : <Link className="aside-resource-link" href={pricedLink("/pricing#billing-term")}>{launchOffer.compare}</Link>}
               </aside>
               <div className="content-sections">
                 {page.sections.map((section) => (
@@ -260,7 +268,7 @@ export default async function InteriorPage({ params, searchParams }: InteriorPro
           )}
         </div>
       </section>
-      {slug !== "contact" && (
+      {slug !== "contact" && slug !== "privacy" && (
         <section className="cta-section subpage-cta">
           <div className="shell cta-inner">
             <div>
