@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AffiliateApplicationForm } from "../../components/affiliate-application-form";
 import { AffiliatePortalSignIn } from "../../components/affiliate-portal-sign-in";
 import { affiliateCommissions, affiliateInstallments, affiliateProgramPath, affiliateTermsDate, affiliateTermsVersion } from "../../lib/affiliate-program";
 import { publicSearchRobots } from "../../lib/discovery";
@@ -28,6 +27,12 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image.png"] },
 };
 
+function ApplyToJoinLink() {
+  // The Worker serves the portal outside the website's Next router.
+  // eslint-disable-next-line @next/next/no-html-link-for-pages
+  return <a className="button button-primary" href="/portal">Apply to join</a>;
+}
+
 export default function AffiliateProgramPage() {
   return (
     <main id="main-content">
@@ -36,7 +41,7 @@ export default function AffiliateProgramPage() {
           <h1>Affiliate Program</h1>
           <div className="affiliate-hero-copy">
             <p className="lead">Introduce a small business to RAW. Earn a commission when it signs up and pays for an eligible recurring IT service plan.</p>
-            <a className="button button-primary" href="#apply">Apply to join</a>
+            <ApplyToJoinLink />
             <AffiliatePortalSignIn />
           </div>
         </div>
@@ -46,7 +51,7 @@ export default function AffiliateProgramPage() {
         <section id="program-terms" className="affiliate-terms" aria-labelledby="affiliate-terms-heading">
           <h2 id="affiliate-terms-heading">Referral Partner Terms</h2>
           <p className="form-note">Randall Automation Works LLC. Version {affiliateTermsVersion}, {affiliateTermsDate}.</p>
-          <p>Choose when and how to make introductions. RAW handles consultations, quotes, agreements, billing, and service delivery. Apply on this page or <a href={"mailto:" + email}>email Chris</a> with your name and acceptance of these terms. RAW confirms enrollment and payout arrangements in writing before you begin making referrals.</p>
+          <p>Choose when and how to make introductions. RAW handles consultations, quotes, agreements, billing, and service delivery. Apply through the affiliate portal with your name and acceptance of these terms. RAW confirms enrollment and payout arrangements in writing before you begin making referrals.</p>
 
           <h3 id="affiliate-commission-heading">What you can earn</h3>
           <table className="affiliate-rates" aria-labelledby="affiliate-commission-heading">
@@ -83,7 +88,12 @@ export default function AffiliateProgramPage() {
           <p>RAW confirms the payout method and provides a summary of referrals credited and commissions paid. Either party may end participation in writing. Earned commissions remain payable, and accepted referrals that are already paying continue under their original payout rules.</p>
           <p>Questions or referral updates? <a href={"mailto:" + email}>Email Chris</a>, or <Link href="/pricing#monthly-it-care">explore the eligible IT care plans</Link>.</p>
         </section>
-        <div id="apply"><AffiliateApplicationForm /></div>
+        <section id="apply" className="affiliate-apply" aria-labelledby="affiliate-apply-heading">
+          <h2 id="affiliate-apply-heading">Apply to join</h2>
+          <p>Sign in with Google to apply. You can check the status of your application in the portal.</p>
+          <ApplyToJoinLink />
+          <p>If Google sign-in is unavailable, <a href={"mailto:" + email}>email Chris</a> with your name and acceptance of the referral partner terms.</p>
+        </section>
       </div>
     </main>
   );

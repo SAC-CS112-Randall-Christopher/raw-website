@@ -26,12 +26,13 @@ function apply(fields, {
   fetchSite = "same-origin",
   type = "application/json",
   body = JSON.stringify(fields),
+  bindings = env,
 } = {}) {
   return worker.fetch(new Request(host + applicationPath, {
     method: "POST",
     headers: { Origin: requestOrigin, "Sec-Fetch-Site": fetchSite, "Content-Type": type },
     body,
-  }), env, ctx);
+  }), bindings, ctx);
 }
 
 test("publishes matching affiliate terms and an application reachable from the RAW footer", async () => {
@@ -52,18 +53,45 @@ test("publishes matching affiliate terms and an application reachable from the R
     "payout arrangements in writing", "Disclose your commission", "Version 1.0, December 7, 2026",
   ]) assert.ok(terms.includes(phrase), phrase);
 
-  const form = main.match(/<form\b[^>]*>([\s\S]*?)<\/form>/)?.[0];
-  assert.ok(form);
-  assert.match(form, /action="\/api\/affiliate-applications"/);
-  assert.match(form, /name="terms_version"[^>]*value="1\.0"/);
-  for (const input of ["name", "email", "consent"]) {
-    assert.match(form, new RegExp('<input(?=[^>]*\\bname="' + input + '")(?=[^>]*\\brequired)[^>]*>'));
-  }
-  assert.doesNotMatch(form, /name="(?:phone|tax_id|payout|password)"/);
-  assert.match(form, /href="\/privacy"/);
+  assert.match(main, /<a\b[^>]*href="\/portal"[^>]*>Apply to join<\/a>/);
+  const application = main.match(/<section\b[^>]*id="apply"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(application, "Existing directory signup links should still land on the application section");
+  assert.match(application, /Sign in with Google to apply/);
+  assert.match(application, /If Google sign-in is unavailable, <a href="mailto:chris@randallautomationworks\.com">email Chris<\/a>/);
+  assert.match(application, /<a\b[^>]*href="\/portal"[^>]*>Apply to join<\/a>/);
+  assert.doesNotMatch(main, /action="\/api\/affiliate-applications"/);
   assert.match(home, /href="\/affiliate-program">Affiliate Program<\/a>/);
   assert.match(sitemap, /https:\/\/randallautomationworks\.com\/affiliate-program<\/loc>/);
   assert.match(privacy, /RAW uses affiliate application details to review your application and contact you about participation/);
+});
+
+test("public applications enter the Google portal and stale forms cannot send a second application", async t => {
+  let providerCalls = 0;
+  t.mock.method(globalThis, "fetch", async () => {
+    providerCalls++;
+    return Response.json({ ok: true });
+  });
+  const bindings = {
+    ...env,
+    RAW_AFFILIATE_PORTAL: {},
+    RAW_PORTAL_ORIGIN: origin,
+    RAW_PORTAL_GOOGLE_CLIENT_ID: "test-client",
+    RAW_PORTAL_GOOGLE_CLIENT_SECRET: "test-secret",
+    RAW_PORTAL_OWNER_SUBJECT: "test-owner",
+    RAW_PORTAL_PUBLIC: "true",
+    ANALYTICS_OWNER_EMAIL: "owner@example.invalid",
+  };
+  const portal = await worker.fetch(new Request(origin + "/portal"), bindings, ctx);
+  assert.equal(portal.status, 200);
+  const signIn = await portal.text();
+  assert.match(signIn, /Sign in with Google to apply/);
+  assert.match(signIn, /<button type="submit">Sign in with Google<\/button>/);
+
+  const stale = await apply(applicant, { bindings });
+  assert.equal(stale.status, 409);
+  assert.equal(stale.headers.get("Cache-Control"), "no-store");
+  assert.match((await stale.json()).error, /Google sign-in/);
+  assert.equal(providerCalls, 0);
 });
 
 test("delivers an accepted application through the existing provider with a dedicated subject and bounded fields", async t => {
