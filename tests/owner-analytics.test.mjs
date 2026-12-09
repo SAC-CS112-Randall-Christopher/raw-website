@@ -151,6 +151,7 @@ test("the authenticated owner route reads GA4 without recording events or exposi
   };
   const requests = [];
   let rejectHistory = false;
+  let rejectExchange = false;
   const row = (label, ...values) => ({
     dimensionValues: label === null ? [] : [{ value: label }], metricValues: values.map(value => ({ value: String(value) })),
   });
@@ -165,8 +166,10 @@ test("the authenticated owner route reads GA4 without recording events or exposi
     if (url === stsUrl) {
       requests.push("federation");
       assert.equal(options.body.get("subject_token"), authorization);
-      assert.equal(options.body.get("audience"), rejectHistory ? provider.replace("/fixture", "/fallback") : provider);
+      const expectedProvider = rejectExchange ? "/bad-exchange" : rejectHistory ? "/fallback" : "/fixture";
+      assert.equal(options.body.get("audience"), provider.replace("/fixture", expectedProvider));
       assert.equal(options.body.get("grant_type"), "urn:ietf:params:oauth:grant-type:token-exchange");
+      if (rejectExchange) return Response.json({ error: "private exchange detail" }, { status: 400 });
       return Response.json({ access_token: "federated-fixture-token" });
     }
     if (url === impersonationUrl) {
@@ -245,4 +248,14 @@ test("the authenticated owner route reads GA4 without recording events or exposi
   assert.match(partialHtml, /Historical reporting is temporarily unavailable/);
   assert.match(partialHtml, /Check that the reporting account has Viewer access to the RAW property/);
   assert.doesNotMatch(partialHtml, /upstream private detail/);
+
+  rejectExchange = true;
+  const failingProvider = { ...env, GA4_REPORTING_WIF_PROVIDER: provider.replace("/fixture", "/bad-exchange") };
+  const attempts = requests.length;
+  const denied = await request(authorization, "GET", failingProvider);
+  assert.equal(denied.status, 503);
+  const deniedHtml = await denied.text();
+  assert.match(deniedHtml, /Google’s token exchange rejected the owner session\. \(HTTP 400\)/);
+  assert.doesNotMatch(deniedHtml, /private exchange detail/);
+  assert.equal(requests.length, attempts + 1, "does not impersonate or request reports after a failed exchange");
 });
