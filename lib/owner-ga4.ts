@@ -46,7 +46,8 @@ export type OwnerGa4Report = {
   configured: boolean;
   live: Ga4LiveReport | null;
   history: Ga4HistoryReport | null;
-  accessIssue?: "federation" | "property";
+  accessIssue?: "federation" | "exchange" | "impersonation" | "property";
+  accessStatus?: number;
 };
 
 type ReportingCache = {
@@ -60,19 +61,21 @@ type ReportingCache = {
 // without sharing pending network work between request contexts.
 let currentCache: ReportingCache | undefined;
 
+type GoogleRequest = "exchange" | "impersonation" | "report";
+
 class GoogleResponseError extends Error {
-  constructor(readonly status: number) { super("Google Analytics request failed"); }
+  constructor(readonly step: GoogleRequest, readonly status: number) { super("Google Analytics request failed"); }
 }
 
-async function requestJson<T>(url: string, init: RequestInit, signal: AbortSignal): Promise<T> {
+async function requestJson<T>(step: GoogleRequest, url: string, init: RequestInit, signal: AbortSignal): Promise<T> {
   const response = await fetch(url, { ...init, signal, redirect: "error" });
-  if (!response.ok) throw new GoogleResponseError(response.status);
+  if (!response.ok) throw new GoogleResponseError(step, response.status);
   return response.json() as Promise<T>;
 }
 
 async function getToken(cache: ReportingCache, ownerAssertion: string, signal: AbortSignal) {
   if (cache.token && cache.token.expiresAt > Date.now() + 60_000) return cache.token.value;
-  const federation = await requestJson<{ access_token?: string }>(stsUrl, {
+  const federation = await requestJson<{ access_token?: string }>("exchange", stsUrl, {
     method: "POST",
     body: new URLSearchParams({
       audience: cache.provider,
@@ -84,7 +87,7 @@ async function getToken(cache: ReportingCache, ownerAssertion: string, signal: A
     }),
   }, signal);
   if (!federation.access_token) throw new Error("Missing federated token");
-  const token = await requestJson<{ accessToken?: string; expireTime?: string }>(impersonationUrl, {
+  const token = await requestJson<{ accessToken?: string; expireTime?: string }>("impersonation", impersonationUrl, {
     method: "POST",
     headers: { Authorization: `Bearer ${federation.access_token}`, "Content-Type": "application/json" },
     body: JSON.stringify({ scope: [readScope], lifetime: "600s" }),
@@ -104,7 +107,7 @@ const byMetric = (metricName: string) => [{ metric: { metricName }, desc: true }
 const named = (name: string) => ({ name });
 
 function reportRequest<T>(method: "runRealtimeReport" | "batchRunReports", body: unknown, token: string, signal: AbortSignal) {
-  return requestJson<T>(`${dataApi}:${method}`, {
+  return requestJson<T>("report", `${dataApi}:${method}`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -223,7 +226,12 @@ export async function loadOwnerGa4(provider: string | undefined, ownerAssertion:
       history: history.status === "fulfilled" ? history.value : null,
       accessIssue: propertyDenied ? "property" : undefined,
     };
-  } catch {
-    return { configured: true, live: cachedLive, history: cachedHistory, accessIssue: "federation" };
+  } catch (error) {
+    const failedRequest = error instanceof GoogleResponseError && error.step !== "report" ? error : null;
+    return {
+      configured: true, live: cachedLive, history: cachedHistory,
+      accessIssue: failedRequest?.step === "exchange" ? "exchange" : failedRequest ? "impersonation" : "federation",
+      accessStatus: failedRequest?.status,
+    };
   }
 }
