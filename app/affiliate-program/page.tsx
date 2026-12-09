@@ -92,7 +92,6 @@ export default function AffiliateProgramPage() {
           <h2 id="affiliate-apply-heading">Apply to join</h2>
           <p>Sign in with Google to apply. You can check the status of your application in the portal.</p>
           <ApplyToJoinLink />
-          <p>If Google sign-in is unavailable, <a href={"mailto:" + email}>email Chris</a> with your name and acceptance of the referral partner terms.</p>
         </section>
       </div>
     </main>

@@ -10,6 +10,15 @@ const credentials = [
     expires: "2027-12-09",
     verificationUrl: "https://oaipartnernetwork.credential.net/c7951411-d846-429a-974a-1008d621bfcf",
   },
+  {
+    title: "OpenAI Technical Practitioner",
+    issuer: "OpenAI Partner Network",
+    description: "Recognizes skills in designing and validating OpenAI solutions, including model selection, API integration, retrieval, security governance and data readiness.",
+    image: "/credentials/openai-technical-practitioner.png",
+    issued: "2026-12-09",
+    expires: "2027-12-09",
+    verificationUrl: "https://oaipartnernetwork.credential.net/8a22e1b8-76c7-4912-99e8-542c1b58628d",
+  },
 ];
 
 const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
