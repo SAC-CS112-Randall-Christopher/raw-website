@@ -28,6 +28,15 @@ const credentials = [
     expires: "2027-12-09",
     verificationUrl: "https://oaipartnernetwork.credential.net/a855d53b-023f-48ac-bfc8-c776272706cd",
   },
+  {
+    title: "ChatGPT Deployment Practitioner",
+    issuer: "OpenAI Partner Network",
+    description: "Recognizes skills in planning and managing a ChatGPT rollout, from setup and governance through adoption and measuring results.",
+    image: "/credentials/chatgpt-deployment-practitioner.png",
+    issued: "2026-12-09",
+    expires: "2027-12-09",
+    verificationUrl: "https://oaipartnernetwork.credential.net/a8a6270e-e38e-4cd7-962f-441795d5a0ec",
+  },
 ];
 
 const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
