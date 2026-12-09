@@ -1,0 +1,331 @@
+import assert from "node:assert/strict";
+import { createHash, randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+import test from "node:test";
+import { exportJWK, generateKeyPair, SignJWT } from "jose";
+import worker from "../dist/server/index.js";
+
+const origin = "https://randallautomationworks.com";
+const callback = "/portal/auth/google/callback";
+const ownerEmail = "raw-owner@example.invalid";
+const audience = "raw-website-fixture";
+const schemas = ["../db/raw-portal/0001_portal.sql", "../db/marketing-metrics.sql"]
+  .map(path => readFileSync(new URL(path, import.meta.url), "utf8"));
+const context = { waitUntil() {}, passThroughOnException() {} };
+const googleFixtureKeys = await generateKeyPair("RS256");
+
+function fixture(schema) {
+  const raw = new DatabaseSync(":memory:");
+  raw.exec("PRAGMA foreign_keys = ON");
+  raw.exec(schema);
+  const wrapped = {
+    raw,
+    prepare(sql) {
+      const prepared = raw.prepare(sql);
+      return {
+        bind(...values) {
+          return {
+            async first(column) {
+              const row = prepared.get(...values);
+              return (column ? row?.[column] : row) ?? null;
+            },
+            async all() { return { success: true, results: prepared.all(...values) }; },
+            sync() {
+              return /^\s*SELECT\b/i.test(sql)
+                ? { success: true, results: prepared.all(...values) }
+                : { success: true, meta: prepared.run(...values) };
+            },
+            async run() { return this.sync(); },
+          };
+        },
+      };
+    },
+    async batch(statements) {
+      raw.exec("BEGIN");
+      try {
+        const results = statements.map(statement => statement.sync());
+        raw.exec("COMMIT");
+        return results;
+      } catch (error) {
+        raw.exec("ROLLBACK");
+        throw error;
+      }
+    },
+  };
+  return wrapped;
+}
+
+const month = (offset) => {
+  const date = new Date();
+  date.setUTCDate(1);
+  date.setUTCMonth(date.getUTCMonth() + offset);
+  return date.toISOString().slice(0, 7);
+};
+const day = offset => month(offset) + "-12";
+const cooked = (response, name) => response.headers.getSetCookie().find(line => line.startsWith(name + "="))?.split(";")[0];
+
+async function environment(t) {
+  const portal = fixture(schemas[0]);
+  const metrics = fixture(schemas[1]);
+  const cfMetrics = fixture("CREATE TABLE marketing_daily (day TEXT, event TEXT, page TEXT, landing TEXT, channel TEXT, topic TEXT, recording TEXT, device TEXT, environment TEXT, count INTEGER)");
+  const { publicKey, privateKey } = googleFixtureKeys;
+  const otherKey = (await generateKeyPair("RS256")).privateKey;
+  const jwk = { ...await exportJWK(publicKey), kid: "portal-fixture-google-rsa", alg: "RS256" };
+  const env = {
+    RAW_AFFILIATE_PORTAL: portal, RAW_PORTAL_ORIGIN: origin, RAW_PORTAL_GOOGLE_CLIENT_ID: audience,
+    RAW_PORTAL_GOOGLE_CLIENT_SECRET: "synthetic-secret-for-test", RAW_PORTAL_OWNER_SUBJECT: "owner-google-subject",
+    RAW_PORTAL_PUBLIC: "true", ANALYTICS_OWNER_EMAIL: ownerEmail,
+    MARKETING_METRICS: metrics, CONNECTED_FRONTIERS_METRICS: cfMetrics,
+    ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) },
+  };
+  const exchanges = new Map();
+  const captured = [];
+  let unknownDelivery = false;
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (target, init) => {
+    const url = new URL(target instanceof Request ? target.url : target);
+    if (url.href === "https://www.googleapis.com/oauth2/v3/certs") return Response.json({ keys: [jwk] });
+    if (url.href === "https://oauth2.googleapis.com/token") {
+      const input = new URLSearchParams(init.body);
+      const issued = exchanges.get(input.get("code"));
+      assert.ok(issued);
+      assert.equal(input.get("client_id"), audience);
+      assert.equal(input.get("redirect_uri"), origin + callback);
+      assert.equal(createHash("sha256").update(input.get("code_verifier")).digest("base64url"), issued.challenge);
+      return Response.json({ id_token: issued.token });
+    }
+    if (url.origin === "https://formspree.io") {
+      captured.push(JSON.parse(init.body));
+      if (unknownDelivery) throw new Error("fixture connection interrupted");
+      return Response.json({ ok: true });
+    }
+    throw new Error("Unexpected external destination " + url.origin);
+  };
+  t.after(() => {
+    globalThis.fetch = originalFetch;
+    portal.raw.close();
+    metrics.raw.close();
+    cfMetrics.raw.close();
+  });
+
+  const visit = (path, cookie = "", init = {}, override = env) => worker.fetch(new Request(origin + path, {
+    ...init, headers: { ...init.headers, ...(cookie ? { Cookie: cookie } : {}) },
+  }), override, context);
+  const form = (path, cookie, fields, sameOrigin = origin) => {
+    const values = new URLSearchParams();
+    for (const [key, value] of Object.entries(fields)) {
+      for (const v of Array.isArray(value) ? value : [value]) values.append(key, v);
+    }
+    return visit(path, cookie, { method: "POST", body: values, headers: { Origin: sameOrigin } });
+  };
+  const action = (kind, cookie, fields, key = randomUUID()) => form("/portal/action/" + kind, cookie, { ...fields, request_id: key });
+  const success = async response => {
+    assert.equal(response.status, 303, await response.clone().text());
+    return response.headers.get("Location");
+  };
+  const signup = async (subject, email, claims = {}, key = privateKey, next = "/portal") => {
+    const started = await form("/portal/auth/google?next=" + encodeURIComponent(next), "", {});
+    assert.equal(started.status, 303);
+    assert.equal(started.headers.get("Referrer-Policy"), "no-referrer");
+    const to = new URL(started.headers.get("Location"));
+    const params = to.searchParams;
+    assert.equal(to.origin, "https://accounts.google.com");
+    assert.equal(params.get("scope"), "openid email");
+    assert.equal(params.get("code_challenge_method"), "S256");
+    assert.match(started.headers.get("Set-Cookie"), /HttpOnly; Secure; SameSite=Lax/);
+    const code = randomUUID();
+    const token = await new SignJWT({
+      email, email_verified: claims.verified ?? true, nonce: claims.nonce ?? params.get("nonce"),
+    }).setProtectedHeader({ alg: "RS256", kid: jwk.kid }).setSubject(subject)
+      .setIssuer(claims.issuer ?? "https://accounts.google.com").setAudience(claims.aud ?? audience)
+      .setIssuedAt().setExpirationTime(claims.exp ?? "5m").sign(key);
+    exchanges.set(code, { token, challenge: params.get("code_challenge") });
+    const url = callback + "?code=" + code + "&state=" + params.get("state");
+    const flow = cooked(started, "__Host-raw-portal-flow");
+    const response = await visit(url, flow);
+    const cookie = cooked(response, "__Host-raw-portal");
+    return { cookie, response, url, flow };
+  };
+  return { portal, env, visit, form, action, success, signup, otherKey, captured, breakEmail() { unknownDelivery = true; } };
+}
+
+test("Google authorization and portal sessions enforce owner identity and callback integrity", async t => {
+  const f = await environment(t);
+  const landing = await f.visit("/portal");
+  assert.match(await landing.text(), /Sign in with Google/);
+  assert.equal(landing.headers.get("Referrer-Policy"), "same-origin");
+  assert.equal((await f.form("/portal/auth/google", "", {}, "https://other.example")).status, 403);
+  assert.equal((await f.visit("/portal/analytics")).status, 401);
+  assert.equal((await f.visit("/owner/analytics")).status, 404);
+  const owner = await f.signup("owner-google-subject", ownerEmail, {}, undefined, "/portal/analytics");
+  assert.equal(await f.success(owner.response), "/portal/analytics");
+  for (const path of ["analytics", "affiliates", "referrals", "commissions", "questions", "measurement"]) {
+    const page = await f.visit("/portal/" + path, owner.cookie);
+    assert.equal(page.status, 200, await page.clone().text());
+    assert.match(page.headers.get("Cache-Control"), /private, no-store/);
+    assert.match(page.headers.get("X-Robots-Tag"), /noindex/);
+    assert.doesNotMatch(await page.text(), /googletagmanager|generate_lead|cloudflareinsights/);
+  }
+  assert.equal((await f.visit(owner.url, owner.flow)).headers.get("Location"), "/portal?signin=retry");
+  assert.equal((await f.visit(owner.url, "")).headers.get("Location"), "/portal?signin=retry");
+  const forgedSubject = await f.signup("wrong-subject", ownerEmail);
+  assert.equal((await f.visit("/portal/commissions", forgedSubject.cookie)).status, 401);
+  const signedWrongEmail = await f.signup("owner-google-subject", "wrong@example.invalid");
+  assert.equal((await f.visit("/portal/affiliates", signedWrongEmail.cookie)).status, 401);
+  for (const claims of [
+    { issuer: "https://elsewhere.example" }, { aud: "elsewhere" }, { exp: Math.floor(Date.now() / 1000) - 90 },
+    { nonce: "wrong-nonce" }, { verified: false },
+  ]) {
+    assert.equal((await f.signup("wrong-subject", "other@example.invalid", claims)).cookie, undefined);
+  }
+  assert.equal((await f.signup("wrong-subject", "other@example.invalid", {}, f.otherKey)).cookie, undefined);
+  assert.equal((await f.form("/portal/auth/signout", owner.cookie, {})).status, 303);
+  assert.equal((await f.visit("/portal/questions", owner.cookie)).status, 401);
+  assert.equal((await f.visit("/portal", "", {}, { ...f.env, RAW_PORTAL_GOOGLE_CLIENT_SECRET: undefined })).status, 503);
+});
+
+test("private rollout allows only the owner and designated affiliate test account", async t => {
+  const f = await environment(t);
+  const earlyAccount = await f.signup("public-subject", "public@example.invalid");
+  assert.ok(earlyAccount.cookie);
+
+  f.env.RAW_PORTAL_PUBLIC = "false";
+  f.env.RAW_PORTAL_TEST_EMAIL = "pilot@example.invalid";
+  assert.equal((await (await f.visit("/api/affiliate-portal/status")).json()).enabled, false);
+  assert.equal((await f.visit("/portal/overview", earlyAccount.cookie)).status, 401);
+  assert.equal((await f.signup("other-subject", "other@example.invalid")).cookie, undefined);
+
+  const pilot = await f.signup("pilot-subject", "pilot@example.invalid");
+  assert.ok(pilot.cookie);
+  assert.equal((await f.visit("/portal/analytics", pilot.cookie)).status, 404);
+
+  const owner = await f.signup("owner-google-subject", ownerEmail);
+  assert.ok(owner.cookie);
+  assert.equal((await f.visit("/portal/analytics", owner.cookie)).status, 200);
+
+  f.env.RAW_PORTAL_PUBLIC = "true";
+  f.env.RAW_PORTAL_OWNER_SUBJECT = undefined;
+  assert.equal((await (await f.visit("/api/affiliate-portal/status")).json()).enabled, false);
+  assert.equal((await f.signup("other-subject", "other@example.invalid")).cookie, undefined);
+
+  f.env.RAW_PORTAL_OWNER_SUBJECT = "owner-google-subject";
+  assert.equal((await (await f.visit("/api/affiliate-portal/status")).json()).enabled, true);
+  assert.ok((await f.signup("other-subject", "other@example.invalid")).cookie);
+});
+
+test("ordinary partner and owner actions isolate referrals and return accurate cash and commission evidence", async t => {
+  const f = await environment(t);
+  const owner = (await f.signup("owner-google-subject", ownerEmail)).cookie;
+  const affiliate = async (label) => {
+    const login = await f.signup("partner-" + label, label.toLowerCase() + "@example.invalid");
+    const key = randomUUID();
+    assert.equal((await f.visit("/portal/referrals", login.cookie)).status, 404);
+    await f.success(await f.action("apply", login.cookie, { name: "Partner " + label, terms: "1.0" }, key));
+    await f.success(await f.action("apply", login.cookie, { name: "Partner " + label, terms: "1.0" }, key));
+    assert.equal((await f.visit("/portal/resources/quick-start", login.cookie)).status, 404);
+    assert.match(await (await f.visit("/portal", login.cookie)).text(), /Application received/);
+    assert.equal((await f.action("refer", login.cookie, {})).status, 403);
+    const decision = { id: key, version: "1", status: "approved", written: "yes", note: "Test enrollment recorded separately." };
+    const approvalKey = randomUUID();
+    await f.success(await f.action("participation", owner, decision, approvalKey));
+    await f.success(await f.action("participation", owner, decision, approvalKey));
+    const code = f.portal.raw.prepare("SELECT code FROM portal_affiliates WHERE id = ?").get(key).code;
+    assert.match(await (await f.visit("/portal", login.cookie)).text(), new RegExp(code));
+    const resource = await f.visit("/portal/resources/quick-start", login.cookie);
+    assert.equal(resource.status, 200);
+    assert.match(resource.headers.get("Content-Disposition"), /raw-quick-start.md/);
+    assert.match(await resource.text(), /RAW referral partner quick start/);
+    return { id: key, cookie: login.cookie, code };
+  };
+  const a = await affiliate("A");
+  const b = await affiliate("B");
+  const refer = async (label, actor) => {
+    const key = randomUUID();
+    const request = { name: label, business: label + " Company", email: label.toLowerCase().replaceAll(" ", ".") + "@example.invalid", message: "Setup and checked recovery", permission: "yes" };
+    await f.success(await f.action("refer", actor.cookie, request, key));
+    await f.success(await f.action("refer", actor.cookie, request, key));
+    assert.equal((await f.action("refer", actor.cookie, { ...request, business: "Modified" }, key)).status, 409);
+    return key;
+  };
+  const care = await refer("Care", a);
+  const plus = await refer("Plus", b);
+  const starter = await refer("Starter", a);
+  const cCare = randomUUID();
+  const review = (referral, crm, terms = {}, values = {}) => f.action("review-referral", owner, {
+    id: referral, version: "1", previous_stage: "received", credit: "accepted", stage: "qualified", checked: "yes", crm,
+    stage_ref: "CF prospect review", stage_day: day(-1), note: "Verified first eligible introduction.", ...terms, ...values,
+  });
+  await f.success(await review(care, cCare, { plan: "Business Care", term: "monthly", period: month(-5) }));
+  await f.success(await review(plus, randomUUID(), { plan: "Business Plus", term: "six", period: month(-3) }));
+  assert.equal((await review(starter, cCare)).status, 409);
+  await f.success(await review(starter, randomUUID()));
+  assert.equal(f.portal.raw.prepare("SELECT plan FROM portal_intake WHERE id = ?").get(starter).plan, null);
+  assert.equal((await f.visit("/portal/referrals/" + plus, a.cookie)).status, 404);
+  assert.doesNotMatch(await (await f.visit("/portal/referrals/" + care, a.cookie)).text(), /CF prospect review|care@example.invalid/);
+  assert.equal((await f.visit("/portal/analytics", a.cookie)).status, 404);
+
+  const thread = randomUUID();
+  const question = { title: "Backups for my referral", referral: care, body: "When can the business discuss recovery?" };
+  await f.success(await f.action("question", a.cookie, question, thread));
+  await f.success(await f.action("question", a.cookie, question, thread));
+  assert.equal((await f.action("reply", b.cookie, { id: thread, body: "Other partner attempt" })).status, 404);
+  assert.equal((await f.visit("/portal/questions/" + thread, b.cookie)).status, 404);
+  await f.success(await f.action("reply", owner, { id: thread, body: "<script>Schedule review next week</script>" }));
+  assert.match(await (await f.visit("/portal/questions/" + thread, a.cookie)).text(), /&lt;script&gt;Schedule/);
+
+  const month1 = randomUUID();
+  const payment = (id, plan, term, period, cleared, amount, reference, requestKey, evidence = "service") =>
+    f.action("payment", owner, { id, plan, term, period, cleared, amount, reference, evidence, confirmed: "yes",
+      ...(evidence === "review" ? { note: "Possible refund. Check the written treatment." } : {}) }, requestKey);
+  assert.equal((await payment(starter, "IT Essentials", "monthly", month(-5), day(-5), "199", "basis-not-saved")).status, 409);
+  assert.equal(f.portal.raw.prepare("SELECT count(*) AS n FROM portal_payments WHERE intake_id = ?").get(starter).n, 0);
+  await f.success(await payment(care, "Business Care", "monthly", month(-5), day(-5), "449.00", "care-one", month1));
+  await f.success(await payment(care, "Business Care", "monthly", month(-5), day(-5), "449.00", "care-one", month1));
+  assert.equal((await payment(care, "Business Care", "monthly", month(-5), day(-5), "449", "care-duplicate")).status, 409);
+  await f.success(await payment(care, "Business Care", "monthly", month(-4), day(-4), "449.00", "care-two"));
+  await f.success(await payment(plus, "Business Plus", "six", month(-3), day(-4), "4839.30", "plus-prepaid"));
+  await f.success(await payment(care, "Business Care", "monthly", month(-4), day(-3), "0.00", "care-refund-review", undefined, "review"));
+  const snapshot = f.portal.raw.prepare("SELECT SUM(award_cents) AS earned, SUM(cents) AS cash FROM portal_payments WHERE classification = 'earned'").get();
+  assert.equal(snapshot.earned, 27500);
+  assert.equal(snapshot.cash, 573730);
+  const payout = { affiliate: a.id, payment: month1, amount: "37.50", reference: "payout-fixture-1", paid: day(-3) };
+  await f.success(await f.action("due-date", owner, { id: month1, referral: care, due: day(-4), note: "Agreed payout date in written program confirmation." }));
+  assert.match(await (await f.visit("/portal/commissions", a.cookie)).text(), new RegExp(day(-4)));
+  const payoutKey = randomUUID();
+  await f.success(await f.action("payout", owner, payout, payoutKey));
+  await f.success(await f.action("payout", owner, payout, payoutKey));
+  assert.equal((await f.action("payout", owner, { ...payout, reference: "second-transfer" })).status, 409);
+  assert.equal((await f.action("payout", b.cookie, payout)).status, 404);
+  const money = await (await f.visit("/portal/commissions", owner)).text();
+  for (const v of ["$237.50", "$75.00", "$37.50", "Timing not set", "Payments under review"]) assert.ok(money.includes(v), v);
+  assert.doesNotMatch(await (await f.visit("/portal/commissions?notice=payout", a.cookie)).text(), /Completed payout recorded|\$200\.00/);
+  await f.success(await payment(care, "Business Care", "monthly", month(-1), day(-1), "449.00", "care-month-five"));
+  assert.equal(f.portal.raw.prepare("SELECT classification FROM portal_payments WHERE reference = 'care-month-five'").get().classification, "service-only");
+
+  await f.success(await f.action("participation", owner, { id: a.id, version: "2", status: "suspended", note: "Temporary suspension." }));
+  assert.equal((await f.action("refer", a.cookie, {})).status, 403);
+  assert.match(await (await f.visit("/portal/commissions", a.cookie)).text(), /\$37\.50/);
+  await f.success(await f.action("affiliate-access", owner, { id: a.id, version: "3", access: "revoke", note: "Fixture account revocation." }));
+  assert.equal((await f.visit("/portal/commissions", a.cookie)).status, 401);
+  assert.equal((await f.signup("partner-A", "a@example.invalid")).cookie, undefined);
+  assert.equal(f.portal.raw.prepare("SELECT SUM(cents) AS sent FROM portal_payouts").get().sent, 3750);
+
+  const contact = (body) => f.visit("/api/contact", "", { method: "POST", headers: { Origin: origin, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const submitted = { name: "Website Visitor", email: "site@example.invalid", organization: "Website Fixture", message: "Can we discuss device care?",
+    location: "Montrose", delivery: "discuss", consent: "on", submission_id: randomUUID(), referral_code: b.code.toLowerCase(), contact_source: "google" };
+  assert.equal((await contact(submitted)).status, 200);
+  assert.equal((await contact(submitted)).status, 200);
+  assert.equal((await contact({ ...submitted, referral_code: a.code })).status, 409);
+  assert.equal(f.captured.length, 1);
+  const intake = f.portal.raw.prepare("SELECT affiliate_id, channel FROM portal_intake WHERE id = ?").get(submitted.submission_id);
+  assert.equal(intake.affiliate_id, b.id);
+  assert.equal(intake.channel, "google");
+  f.breakEmail();
+  const interrupted = { ...submitted, organization: "Interrupted Company", submission_id: randomUUID(), referral_code: "unknown" };
+  assert.deepEqual(await (await contact(interrupted)).json(), { ok: true, providerAcknowledged: false, codeProvided: true });
+  assert.equal((await contact(interrupted)).status, 200);
+  assert.equal(f.captured.length, 2);
+  assert.equal(f.portal.raw.prepare("SELECT delivery FROM portal_intake WHERE id = ?").get(interrupted.submission_id).delivery, "uncertain");
+  assert.equal((await f.visit("/portal/referrals/" + interrupted.submission_id, b.cookie)).status, 404);
+});

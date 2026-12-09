@@ -86,6 +86,7 @@ function formHarness(providerOk, { googleEnabled = true } = {}) {
     react: { useState: value => [value, next => statuses.push(next)], useRef: value => ({ current: value }), useEffect() {}, useSyncExternalStore: (_subscribe, read) => read() },
     "../lib/marketing-client": client, "../lib/marketing-events": definitions, "../lib/contact-services": contactServices, "../lib/google-analytics": google, "../lib/service-catalog": catalog,
     "../lib/launch-offer": launch, "../lib/quote-pricing": quotePricing, "./recurring-price": { RecurringPrice() { return null; } },
+    "./affiliate-portal-sign-in": { useAffiliatePortalEnabled: () => false },
   });
   const form = { fields: { name: "Test only", email: "test@example.invalid", message: "Private message", consent: "on" }, reportValidity: () => true, resets: 0, reset() { this.resets++; } };
   return { context, client, google, scripts, reloads: () => reloads, form, calls, statuses, submit: component.ContactForm().props.onSubmit };

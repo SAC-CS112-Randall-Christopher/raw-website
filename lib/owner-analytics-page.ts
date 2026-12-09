@@ -107,16 +107,23 @@ tbody th{font-weight:550}
 export function ownerAnalyticsPage(
   period: AnalyticsPeriod, raw: OwnerAnalyticsSite | null, cf: OwnerAnalyticsSite | null,
 ) {
-  const range = (days: 7 | 28) => `<a href="?days=${days}"${days === period.days ? ' aria-current="page"' : ""}>${days} days</a>`;
+
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow, noarchive"><title>Website analytics | Randall Automation Works</title>
     <style>${styles}</style></head><body><main>
     <header><h1>Website analytics</h1><a class="signout" href="/cdn-cgi/access/logout">Sign out</a></header>
-    <nav class="filters" aria-label="Reporting period">${range(7)}${range(28)}
+    ${ownerAnalyticsReport(period, raw, cf)}
+    </main></body></html>`;
+}
+
+export function ownerAnalyticsReport(
+  period: AnalyticsPeriod, raw: OwnerAnalyticsSite | null, cf: OwnerAnalyticsSite | null,
+) {
+  const range = (days: 7 | 28) => `<a href="?days=${days}"${days === period.days ? ' aria-current="page"' : ""}>${days} days</a>`;
+  return `<nav class="filters" aria-label="Reporting period">${range(7)}${range(28)}
       <p class="dates"><time datetime="${period.start}">${period.start}</time> to <time datetime="${period.end}">${period.end}</time> · UTC</p>
     </nav>
     <div class="sites">${siteCard("Randall Automation Works", "raw", raw)}${siteCard("Connected Frontiers", "connected-frontiers", cf)}</div>
-    <p class="notes">Contact actions count clicks to reach out or schedule. Form inquiries count provider acknowledgments. A person can take several actions. Services, topics, and recordings reflect the most recent tracked item in the same browsing session. Direct / unknown includes visits without an identifiable source. Test activity is excluded.</p>
-    </main></body></html>`;
+    <p class="notes">Contact actions count clicks to reach out or schedule. Form inquiries count provider acknowledgments. A person can take several actions. Services, topics, and recordings reflect the most recent tracked item in the same browsing session. Direct / unknown includes visits without an identifiable source. Test activity is excluded.</p>`;
 }

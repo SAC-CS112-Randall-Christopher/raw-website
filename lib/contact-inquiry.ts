@@ -3,7 +3,7 @@ import { billingTerm, currency, formatCents, launchOffer, monthlyBilling, separa
 import { needsQuantityQuote, quantityLabel, quotePricing, validQuantity } from "./quote-pricing";
 import { monthlyMinimum, quoteOptionById } from "./service-catalog";
 import { marketingCampaigns, marketingChannels, publicMarketingPath } from "./marketing-events";
-import { handleWebsiteSubmission, submissionText } from "./website-submission";
+import { handleWebsiteSubmission, submissionText, type WebsiteIntake } from "./website-submission";
 
 const quoteOverrideFields = [
   "price", "price_cents", "discount", "discount_percent", "discount_bps", "coupon", "promotion_id",
@@ -86,12 +86,13 @@ function inquiryPayload(fields: Record<string, unknown>) {
   };
 }
 
-export function handleContactInquiry(request: Request) {
+export function handleContactInquiry(request: Request, intake?: WebsiteIntake) {
   return handleWebsiteSubmission(request, {
     kind: "inquiry",
     page: "/contact",
     invalidFields: "Check the required fields, location, billing term and package quantity.",
     previewUnavailable: "Inquiry delivery is available on the live RAW site.",
     payload: inquiryPayload,
+    intake,
   });
 }
