@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AffiliateApplicationForm } from "../../components/affiliate-application-form";
+import { AffiliatePortalSignIn } from "../../components/affiliate-portal-sign-in";
 import { affiliateCommissions, affiliateInstallments, affiliateProgramPath, affiliateTermsDate, affiliateTermsVersion } from "../../lib/affiliate-program";
 import { publicSearchRobots } from "../../lib/discovery";
 import { formatCents } from "../../lib/launch-offer";
@@ -36,6 +37,7 @@ export default function AffiliateProgramPage() {
           <div className="affiliate-hero-copy">
             <p className="lead">Introduce a small business to RAW. Earn a commission when it signs up and pays for an eligible recurring IT service plan.</p>
             <a className="button button-primary" href="#apply">Apply to join</a>
+            <AffiliatePortalSignIn />
           </div>
         </div>
       </section>

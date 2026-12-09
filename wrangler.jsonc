@@ -22,7 +22,8 @@
     "database_id": "779abe88-89bb-4b3a-8c45-14dbfbb2babc"
   }],
   "observability": {
-    "enabled": true
+    "enabled": true,
+    "logs": { "invocation_logs": false }
   },
   "vars": {
     "ANALYTICS_ACCESS_ISSUER": "https://nameless-water-539f.cloudflareaccess.com",

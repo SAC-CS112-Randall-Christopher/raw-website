@@ -6,6 +6,7 @@ import { billingTerm, billingTermLabel, billingTerms, launchOffer, monthlyBillin
 import { hostingOffers, offers, packageCombinations, quoteOptionById } from "../lib/service-catalog";
 import { quantityLabel, validQuantity } from "../lib/quote-pricing";
 import { RecurringPrice } from "./recurring-price";
+import { useAffiliatePortalEnabled } from "./affiliate-portal-sign-in";
 import { recordGoogleEvent } from "../lib/google-analytics";
 import { marketingContext, recordMarketingEvent } from "../lib/marketing-client";
 import { marketingCampaign } from "../lib/marketing-events";
@@ -25,6 +26,12 @@ export function ContactForm() {
   const [draft, setDraft] = useState<{ search: string | null; choice: InquirySelection }>();
   const selection = draft && draft.search === search ? draft.choice : search === null ? empty : inquirySelection(new URLSearchParams(search));
   function setSelection(choice: InquirySelection) { setDraft({ search, choice }); }
+  const [referralDraft, setReferralDraft] = useState<{ search: string | null; code: string }>();
+  const [codeProvided, setCodeProvided] = useState(false);
+  const affiliateIntake = useAffiliatePortalEnabled();
+  const initialCode = search ? new URLSearchParams(search).get("ref")?.slice(0, 32) ?? "" : "";
+  const referral = referralDraft?.search === search ? referralDraft?.code ?? "" : initialCode;
+  const attempt = useRef<{ id?: string; fields: Record<string, FormDataEntryValue>; input: string } | null>(null);
   const inFlight = useRef(false);
   const sent = useRef(false);
   const resultRef = useRef<HTMLParagraphElement>(null);
@@ -55,15 +62,29 @@ export function ContactForm() {
 
     try {
       const data = Object.fromEntries(new FormData(form));
+      if (referral) data.referral_code = referral;
+      const source = new URLSearchParams(search).get("source");
+      if (source && ["google", "linkedin", "group", "alignable", "nextdoor", "local", "clutch", "other"].includes(source)) {
+        data.contact_source = source;
+      }
+      const input = JSON.stringify(data);
+      if (attempt.current && attempt.current.input !== input) {
+        setErrorText("An earlier submission may already have been received. Restore those details to retry or contact Chris to check.");
+        setStatus("error");
+        return;
+      }
+      const previous = attempt.current;
       const context = marketingContext();
       if (context) {
         data.website_landing_page = context.landing;
         data.website_source = context.channel;
         data.website_service_link = marketingCampaign(window.location.search);
       }
+      attempt.current ??= { id: globalThis.crypto?.randomUUID?.(), fields: data, input };
+      const current = previous ?? attempt.current;
       const response = await fetch("/api/contact", {
         method: "POST", headers: { Accept: "application/json", "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...current.fields, submission_id: current.id }),
       });
       if (response.status === 204) {
         sent.current = true;
@@ -74,6 +95,7 @@ export function ContactForm() {
       const result = await response.json().catch(() => null);
       const reply = result && typeof result === "object" ? result : {};
       if (!response.ok || !("ok" in reply) || reply.ok !== true) {
+        if (response.status === 400 || response.status === 403 || response.status === 415) attempt.current = null;
         setErrorText("error" in reply && typeof reply.error === "string" ? reply.error : "The message could not be sent. Try again.");
         setStatus("error");
         return;
@@ -81,9 +103,12 @@ export function ContactForm() {
 
       sent.current = true;
       form.reset();
+      setCodeProvided("codeProvided" in reply && reply.codeProvided === true);
       setStatus("success");
-      recordMarketingEvent("inquiry_success");
-      recordGoogleEvent("generate_lead");
+      if (!("providerAcknowledged" in reply) || reply.providerAcknowledged === true) {
+        recordMarketingEvent("inquiry_success");
+        recordGoogleEvent("generate_lead");
+      }
     } catch {
       setErrorText("The message could not be sent. Try again.");
       setStatus("error");
@@ -197,6 +222,14 @@ export function ContactForm() {
           <small>{separateChargeNote} Chris will confirm scope and pricing in writing before service starts.</small>
         </div>
       )}
+      {affiliateIntake && <>
+        <label>
+          Affiliate referral code (optional)
+          <input name="referral_code" value={referral} maxLength={32} autoComplete="off" spellCheck={false}
+            aria-describedby="referral-code-help" onChange={event => setReferralDraft({ search, code: event.target.value })} />
+        </label>
+        <p className="form-note" id="referral-code-help">Enter the code your introducer shared. If you already booked a conversation, include the appointment date in your message so Chris can connect it to your inquiry.</p>
+      </>}
       <div className="contact-message">
         <label htmlFor="inquiry-message"><span>Tell us what you need help with <span aria-hidden="true">*</span></span></label>
         <p id="message-help" className="form-note">For example, “Our shared mailbox stopped working.” Include your city, state and any preferred times and time zone.</p>
@@ -210,7 +243,7 @@ export function ContactForm() {
         {status === "submitting" ? "Sending…" : status === "success" ? "Message sent" : recurring ? launchOffer.quote : "Send inquiry"}
       </button>
       <p id="form-note" className="form-note">Chris will review your inquiry and follow up about the work and timing.</p>
-      {status === "success" && <p ref={resultRef} tabIndex={-1} className="form-status" role="status">Thank you. Your inquiry was submitted successfully.</p>}
+      {status === "success" && <p ref={resultRef} tabIndex={-1} className="form-status" role="status">Thank you. Your inquiry was submitted successfully.{codeProvided && " Chris will review the referral code."}</p>}
       {status === "complete" && <p ref={resultRef} tabIndex={-1} className="form-status" role="status">Thank you. For follow-up, use the business contacts on this page.</p>}
       {status === "error" && (
         <p ref={resultRef} tabIndex={-1} className="form-status form-status-error" role="alert">

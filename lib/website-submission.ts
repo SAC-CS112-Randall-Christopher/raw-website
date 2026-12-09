@@ -3,20 +3,24 @@ const providerEndpoint = "https://formspree.io/f/mpqvpoza";
 const liveOrigin = "https://randallautomationworks.com";
 
 type SubmissionFields = Record<string, unknown>;
+type Payload = Record<string, unknown>;
+
+export type WebsiteIntake = (fields: SubmissionFields, payload: Payload, send: (payload: Payload) => Promise<Response>) => Promise<Response>;
 
 type WebsiteSubmission = {
   kind: "inquiry" | "application";
   page: string;
   invalidFields: string;
   previewUnavailable: string;
-  payload: (fields: SubmissionFields) => object | null;
+  payload: (fields: SubmissionFields) => Payload | null;
+  intake?: WebsiteIntake;
 };
 
 function json(status: number, error?: string) {
   return Response.json(error ? { error } : { ok: true }, { status, headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
 }
 
-async function readFields(request: Request): Promise<SubmissionFields | null> {
+export async function readSubmissionText(request: Request): Promise<string | null> {
   if (!request.body || Number(request.headers.get("Content-Length")) > maxBodyBytes) return null;
   const reader = request.body.getReader();
   const decoder = new TextDecoder("utf-8", { fatal: true });
@@ -33,8 +37,7 @@ async function readFields(request: Request): Promise<SubmissionFields | null> {
       }
       text += decoder.decode(value, { stream: true });
     }
-    const parsed: unknown = JSON.parse(text + decoder.decode());
-    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed as SubmissionFields : null;
+    return text + decoder.decode();
   } catch {
     return null;
   } finally {
@@ -49,28 +52,11 @@ export function submissionText(fields: SubmissionFields, key: string, max: numbe
   return value.trim();
 }
 
-export async function handleWebsiteSubmission(request: Request, submission: WebsiteSubmission) {
-  if (request.method !== "POST") return new Response(null, { status: 405, headers: { Allow: "POST", "Cache-Control": "no-store" } });
-  const url = new URL(request.url);
-  if (request.headers.get("Origin") !== url.origin || request.headers.get("Sec-Fetch-Site") === "cross-site") return json(403, "Use the " + submission.kind + " form on the RAW website.");
-  if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("Content-Type") ?? "")) return json(415, "Use the RAW " + submission.kind + " form.");
-  const fields = await readFields(request);
-  if (!fields) return json(400, "Check your " + submission.kind + " and try again.");
-  if (fields._gotcha) return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
-
-  let payload;
-  try {
-    payload = submission.payload(fields);
-  } catch {
-    return json(400, "Check your " + submission.kind + " and try again.");
-  }
-  if (!payload) return json(400, submission.invalidFields);
-  if (url.origin !== liveOrigin) return json(503, submission.previewUnavailable);
-
+async function deliver(payload: Payload, origin: string, page: string) {
   try {
     const response = await fetch(providerEndpoint, {
       method: "POST", redirect: "manual", signal: AbortSignal.timeout(12_000),
-      headers: { Accept: "application/json", "Content-Type": "application/json", Referer: url.origin + submission.page, Origin: url.origin },
+      headers: { Accept: "application/json", "Content-Type": "application/json", Referer: origin + page, Origin: origin },
       body: JSON.stringify(payload),
     });
     const result = response.ok ? await response.json().catch(() => null) : null;
@@ -85,4 +71,34 @@ export async function handleWebsiteSubmission(request: Request, submission: Webs
     // A transport failure is reported without logging any submitted information.
   }
   return json(502, "The message service is unavailable. Try again or contact Chris directly.");
+}
+
+export async function handleWebsiteSubmission(request: Request, submission: WebsiteSubmission) {
+  if (request.method !== "POST") return new Response(null, { status: 405, headers: { Allow: "POST", "Cache-Control": "no-store" } });
+  const url = new URL(request.url);
+  if (request.headers.get("Origin") !== url.origin || request.headers.get("Sec-Fetch-Site") === "cross-site") return json(403, "Use the " + submission.kind + " form on the RAW website.");
+  if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("Content-Type") ?? "")) return json(415, "Use the RAW " + submission.kind + " form.");
+  const text = await readSubmissionText(request);
+  let fields: SubmissionFields;
+  try {
+    const input: unknown = JSON.parse(text ?? "null");
+    if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Invalid form");
+    fields = input as SubmissionFields;
+  } catch {
+    return json(400, "Check your " + submission.kind + " and try again.");
+  }
+  if (fields._gotcha) return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+
+  let payload;
+  try {
+    payload = submission.payload(fields);
+  } catch {
+    return json(400, "Check your " + submission.kind + " and try again.");
+  }
+  if (!payload) return json(400, submission.invalidFields);
+  if (url.origin !== liveOrigin) return json(503, submission.previewUnavailable);
+
+  // The existing provider stays available wherever the portal hasn't been launched.
+  const send = (safePayload: Payload) => deliver(safePayload, url.origin, submission.page);
+  return submission.intake ? submission.intake(fields, payload, send) : send(payload);
 }

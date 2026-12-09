@@ -28,7 +28,7 @@ function signingKey(issuer: string): JWTVerifyGetKey {
   return remoteKeys.key;
 }
 
-async function authorized(request: Request, env: OwnerAnalyticsEnv): Promise<boolean> {
+export async function hasOwnerAnalyticsAccess(request: Request, env: OwnerAnalyticsEnv): Promise<boolean> {
   const token = request.headers.get("Cf-Access-Jwt-Assertion");
   const issuer = env.ANALYTICS_ACCESS_ISSUER;
   const audience = env.ANALYTICS_ACCESS_AUDIENCE;
@@ -53,16 +53,19 @@ export async function ownerAnalytics(
   const reply = (body: string | null, status: number, headers: Record<string, string> = {}) =>
     new Response(request.method === "HEAD" ? null : body, { status, headers: { ...privateHeaders, ...headers } });
 
-  if (url.origin !== productionOrigin || !await authorized(request, env)) return reply("Not found", 404);
+  if (url.origin !== productionOrigin || !await hasOwnerAnalyticsAccess(request, env)) return reply("Not found", 404);
   if (request.method !== "GET" && request.method !== "HEAD") return reply("Method not allowed", 405, { Allow: "GET, HEAD" });
   const html = { "Content-Type": "text/html; charset=utf-8" };
   if (request.method === "HEAD") return reply(null, 200, html);
+  const { period, raw, cf } = await loadOwnerAnalyticsPair(url, env);
+  return reply(ownerAnalyticsPage(period, raw, cf), raw || cf ? 200 : 503, html);
+}
+
+export async function loadOwnerAnalyticsPair(url: URL, env: OwnerAnalyticsEnv) {
   const period = analyticsPeriod(url);
   const [raw, cf] = await Promise.allSettled([
     env.MARKETING_METRICS ? loadOwnerAnalytics(env.MARKETING_METRICS, ownerSites.raw, period) : null,
     env.CONNECTED_FRONTIERS_METRICS ? loadOwnerAnalytics(env.CONNECTED_FRONTIERS_METRICS, ownerSites.cf, period) : null,
   ]);
-  const rawData = raw.status === "fulfilled" ? raw.value : null;
-  const cfData = cf.status === "fulfilled" ? cf.value : null;
-  return reply(ownerAnalyticsPage(period, rawData, cfData), rawData || cfData ? 200 : 503, html);
+  return { period, raw: raw.status === "fulfilled" ? raw.value : null, cf: cf.status === "fulfilled" ? cf.value : null };
 }
