@@ -17,6 +17,8 @@ export type PortalConfig = {
   clientSecret: string;
   ownerEmail: string;
   ownerSubject?: string;
+  publicEnabled: boolean;
+  testEmail?: string;
 };
 
 type Identity = { issuer: string; subject: string; email: string };
@@ -30,6 +32,10 @@ const now = () => Math.floor(Date.now() / 1000);
 
 export function portalPath(path: string) {
   return path === portalRoot || path.startsWith(portalRoot + "/");
+}
+
+function canSignIn(email: string, config: PortalConfig) {
+  return config.publicEnabled || email === config.ownerEmail || email === config.testEmail;
 }
 
 function safeReturn(raw: string | null) {
@@ -169,6 +175,7 @@ export async function finishLogin(request: Request, db: D1Database, config: Port
     return portalRedirect(portalRoot + "?signin=retry", [expired]);
   }
 
+  if (!canSignIn(identity.email, config)) return portalRedirect(portalRoot + "?signin=retry", [expired]);
   const revoked = await db.prepare("SELECT access_revoked FROM portal_affiliates WHERE issuer = ? AND subject = ?")
     .bind(identity.issuer, identity.subject).first<number>("access_revoked");
   if (revoked) return portalRedirect(portalRoot + "?signin=retry", [expired]);
@@ -193,7 +200,7 @@ export async function portalActor(request: Request, db: D1Database, config: Port
 
   const identity = await db.prepare("SELECT issuer, subject, email FROM portal_sessions WHERE token_hash = ? AND expires > ?")
     .bind(await digest(session), now()).first<Identity>();
-  if (!identity || identity.issuer !== issuer) return null;
+  if (!identity || identity.issuer !== issuer || !canSignIn(identity.email, config)) return null;
 
   if (identity.email === config.ownerEmail && identity.subject === config.ownerSubject) return { role: "owner", identity };
   if (identity.email === config.ownerEmail && !config.ownerSubject) return { role: "owner-setup", identity };

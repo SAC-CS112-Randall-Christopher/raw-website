@@ -185,6 +185,35 @@ test("Google authorization and portal sessions enforce owner identity and callba
   assert.equal((await f.visit("/portal", "", {}, { ...f.env, RAW_PORTAL_GOOGLE_CLIENT_SECRET: undefined })).status, 503);
 });
 
+test("private rollout allows only the owner and designated affiliate test account", async t => {
+  const f = await environment(t);
+  const earlyAccount = await f.signup("public-subject", "public@example.invalid");
+  assert.ok(earlyAccount.cookie);
+
+  f.env.RAW_PORTAL_PUBLIC = "false";
+  f.env.RAW_PORTAL_TEST_EMAIL = "pilot@example.invalid";
+  assert.equal((await (await f.visit("/api/affiliate-portal/status")).json()).enabled, false);
+  assert.equal((await f.visit("/portal/overview", earlyAccount.cookie)).status, 401);
+  assert.equal((await f.signup("other-subject", "other@example.invalid")).cookie, undefined);
+
+  const pilot = await f.signup("pilot-subject", "pilot@example.invalid");
+  assert.ok(pilot.cookie);
+  assert.equal((await f.visit("/portal/analytics", pilot.cookie)).status, 404);
+
+  const owner = await f.signup("owner-google-subject", ownerEmail);
+  assert.ok(owner.cookie);
+  assert.equal((await f.visit("/portal/analytics", owner.cookie)).status, 200);
+
+  f.env.RAW_PORTAL_PUBLIC = "true";
+  f.env.RAW_PORTAL_OWNER_SUBJECT = undefined;
+  assert.equal((await (await f.visit("/api/affiliate-portal/status")).json()).enabled, false);
+  assert.equal((await f.signup("other-subject", "other@example.invalid")).cookie, undefined);
+
+  f.env.RAW_PORTAL_OWNER_SUBJECT = "owner-google-subject";
+  assert.equal((await (await f.visit("/api/affiliate-portal/status")).json()).enabled, true);
+  assert.ok((await f.signup("other-subject", "other@example.invalid")).cookie);
+});
+
 test("ordinary partner and owner actions isolate referrals and return accurate cash and commission evidence", async t => {
   const f = await environment(t);
   const owner = (await f.signup("owner-google-subject", ownerEmail)).cookie;

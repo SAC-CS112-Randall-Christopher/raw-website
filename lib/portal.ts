@@ -18,6 +18,7 @@ export type PortalEnv = OwnerAnalyticsEnv & {
   RAW_PORTAL_OWNER_SUBJECT?: string;
   RAW_PORTAL_CRM_ORIGIN?: string;
   RAW_PORTAL_PUBLIC?: string;
+  RAW_PORTAL_TEST_EMAIL?: string;
 };
 const production = "https://randallautomationworks.com";
 const cfOrigin = "https://app.connectedfrontiers.com";
@@ -39,12 +40,14 @@ export function portalConfig(env: PortalEnv, url: URL): PortalConfig | null {
   const ownerEmail = env.ANALYTICS_OWNER_EMAIL?.trim().toLowerCase();
   if (!origin || url.origin !== origin || !env.RAW_AFFILIATE_PORTAL || !clientId
     || !clientSecret || !ownerEmail) return null;
-  return { origin, clientId, clientSecret, ownerEmail, ownerSubject: env.RAW_PORTAL_OWNER_SUBJECT || undefined };
+  const ownerSubject = env.RAW_PORTAL_OWNER_SUBJECT?.trim() || undefined;
+  const testEmail = env.RAW_PORTAL_TEST_EMAIL?.trim().toLowerCase() || undefined;
+  const publicEnabled = origin === production && env.RAW_PORTAL_PUBLIC === "true" && Boolean(ownerSubject);
+  return { origin, clientId, clientSecret, ownerEmail, ownerSubject, publicEnabled, testEmail };
 }
 
 export function publicPortalEnabled(env: PortalEnv, url: URL) {
-  return env.RAW_PORTAL_PUBLIC === "true" && url.origin === production &&
-    Boolean(portalConfig(env, url)?.ownerSubject);
+  return portalConfig(env, url)?.publicEnabled === true;
 }
 
 export async function portalOwnerSetup(request: Request, env: PortalEnv) {
