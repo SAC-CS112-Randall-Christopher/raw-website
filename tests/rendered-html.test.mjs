@@ -59,7 +59,7 @@ test("shows trusted providers with their actual relationship, artwork and servic
   const expected = [
     ["DigitalOcean", "Registered Channel Partner", "digitalocean.png", "/cloud-backups"],
     ["Google Cloud", "Member of the Google Cloud Partner Network", null, "/it-services"],
-    ["Veeam", "Member of the Veeam Value-Added Reseller and Veeam Cloud &amp; Service Provider programs", null, "/cloud-backups"],
+    ["Veeam", "Member of the Veeam Value-Added Reseller and Veeam Cloud &amp; Service Provider programs", "veeam.png", "/cloud-backups"],
     ["Backblaze", "Backblaze B2 Cloud Storage MSP", "backblaze.png", "/cloud-backups"],
     ["Level.io", "Endpoint management platform", "level.png", "/it-services"],
     ["Huntress", "Managed endpoint security pilot in preparation", null, "/cybersecurity"],
@@ -83,6 +83,7 @@ test("shows trusted providers with their actual relationship, artwork and servic
 
   assert.match(main, /<a\b[^>]*\bhref="\/contact"[^>]*>Talk to Chris<\/a>/);
   assert.ok(main.includes("Fortinet® and FortiGate® are trademarks of Fortinet, Inc."));
+  assert.ok(main.includes("Veeam is a registered trademark of Veeam Software."));
   assert.equal(canonicalUrl(page), "https://randallautomationworks.com/partners");
   assert.match(home, /href="\/partners">Trusted partners<\/a>/);
   assert.match(sitemap, /https:\/\/randallautomationworks\.com\/partners<\/loc>/);
