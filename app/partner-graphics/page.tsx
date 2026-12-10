@@ -1,21 +1,30 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  partnerGraphicsAnchor,
+  partnerGraphicsHref,
   partnerGraphicsArchive,
   partnerGraphicsAssetRoot,
   partnerGraphicsSeries,
   partnerGraphicsSlideFiles,
 } from "../../lib/partner-graphics";
+import "./partner-graphics.css";
+
+export const metadata: Metadata = {
+  title: "Partner graphics",
+  description: "Shareable graphics showing how five technology partners support small businesses.",
+  alternates: { canonical: partnerGraphicsHref },
+  robots: { index: false, follow: true },
+};
 
 const slideTopics = ["What it offers", "What stands out", "Small-business example", "How it fits with RAW"];
 
-export function PartnerGraphics() {
+export default function PartnerGraphicsPage() {
   return (
-    <section id={partnerGraphicsAnchor} className="partner-graphics" aria-labelledby="partner-graphics-heading">
+    <main id="main-content" className="shell partner-graphics">
       <div className="partner-graphics-header">
         <div>
-          <h2 id="partner-graphics-heading">Partner graphics</h2>
+          <h1>Partner graphics</h1>
           <p>See how five technology partners fit into small-business IT. The examples show how each technology could be used.</p>
         </div>
         <a className="button button-secondary" href={partnerGraphicsArchive} download>
@@ -57,7 +66,7 @@ export function PartnerGraphics() {
                   />
                   <figcaption>
                     <p className="partner-slide-topic">{slideTopics[index]}</p>
-                    <h3>{heading}</h3>
+                    <h2>{heading}</h2>
                     <p>{summary}</p>
                     <dl>
                       {points.map(([label, explanation]) => (
@@ -87,6 +96,6 @@ export function PartnerGraphics() {
           </details>
         );
       })}
-    </section>
+    </main>
   );
 }

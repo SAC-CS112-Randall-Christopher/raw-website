@@ -1,6 +1,5 @@
-export const partnerGraphicsAnchor = "partner-graphics";
-export const partnerGraphicsHref = "/partners#" + partnerGraphicsAnchor;
-export const partnerGraphicsAssetRoot = "/partners/graphics";
+export const partnerGraphicsHref = "/partner-graphics";
+export const partnerGraphicsAssetRoot = "/affiliate-kit/partner-graphics";
 export const partnerGraphicsArchive = partnerGraphicsAssetRoot + "/RAW-Partner-Marketing-Graphics.zip";
 
 export const partnerGraphicsSlideFiles = [

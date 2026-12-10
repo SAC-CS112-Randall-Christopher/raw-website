@@ -370,7 +370,7 @@ test("portal mail follows saved events to the correct inbox once, including an i
 test("ordinary partner and owner actions isolate referrals and return accurate cash and commission evidence", async t => {
   const f = await environment(t);
   const owner = (await f.signup("owner-google-subject", ownerEmail)).cookie;
-  const graphicsLinks = ["/partners#partner-graphics", "/partners/graphics/RAW-Partner-Marketing-Graphics.zip"];
+  const graphicsLinks = ["/partner-graphics", "/affiliate-kit/partner-graphics/RAW-Partner-Marketing-Graphics.zip"];
   const ownerResources = await f.visit("/portal/resources", owner);
   assert.equal(ownerResources.status, 200);
   const ownerResourcesHtml = await ownerResources.text();

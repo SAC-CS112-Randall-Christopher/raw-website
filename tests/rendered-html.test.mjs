@@ -91,10 +91,14 @@ test("shows trusted providers with their actual relationship, artwork and servic
 
 
 test("renders all published partner slides with text, individually downloadable assets and the original archive", async () => {
-  const html = await renderReviewPage("/partners");
-  assert.ok(html.includes('href="#partner-graphics"'));
-  assert.match(html, /<section id="partner-graphics"[^>]*aria-labelledby="partner-graphics-heading"/);
-  const gallery = html.split('id="partner-graphics"')[1].split("</section>")[0];
+  const [gallery, partners, sitemap] = await Promise.all(
+    ["/partner-graphics", "/partners", "/sitemap.xml"].map(renderReviewPage),
+  );
+  assert.match(gallery, /<h1>Partner graphics<\/h1>/);
+  assert.equal(metaContent(gallery, "robots"), "noindex, follow");
+  assert.equal(canonicalUrl(gallery), "https://randallautomationworks.com/partner-graphics");
+  assert.doesNotMatch(partners, /Partner graphics|partner-graphics|partner-series|partner-slide/);
+  assert.doesNotMatch(sitemap, /https:\/\/randallautomationworks\.com\/partner-graphics<\/loc>/);
   const panels = gallery.match(/<details class="partner-series">[\s\S]*?<\/details>/g) ?? [];
   assert.equal(panels.length, 5);
   const folders = ["DigitalOcean", "Google-Cloud", "Fortinet", "Veeam", "Backblaze"];
@@ -105,10 +109,10 @@ test("renders all published partner slides with text, individually downloadable 
     const slides = panel.match(/<figure class="partner-slide">[\s\S]*?<\/figure>/g) ?? [];
     assert.equal(slides.length, 4);
     for (const [index, slide] of slides.entries()) {
-      const asset = "partners/graphics/" + folders[position] + "/" + files[index];
+      const asset = "affiliate-kit/partner-graphics/" + folders[position] + "/" + files[index];
       assert.ok(slide.includes('src="/' + asset + '"'), asset);
       assert.match(slide, /<img[^>]*alt="[^"]{50,}"[^>]*>/);
-      assert.match(slide, /<figcaption>[\s\S]*<h3>[^<]+<\/h3>[\s\S]*<dl>[\s\S]*<dt>[^<]+<\/dt><dd>[^<]+<\/dd>/);
+      assert.match(slide, /<figcaption>[\s\S]*<h2>[^<]+<\/h2>[\s\S]*<dl>[\s\S]*<dt>[^<]+<\/dt><dd>[^<]+<\/dd>/);
       assert.ok(slide.includes('href="/' + asset + '"'), asset);
       assert.ok(slide.includes('download="' + folders[position] + "-" + files[index] + '"'), asset);
       const bytes = await readFile(new URL("../dist/client/" + asset, import.meta.url));
@@ -118,8 +122,8 @@ test("renders all published partner slides with text, individually downloadable 
       assert.deepEqual(bytes, await readFile(new URL("../public/" + asset, import.meta.url)));
     }
   }
-  const archive = "partners/graphics/RAW-Partner-Marketing-Graphics.zip";
-  assert.match(gallery, /<a(?=[^>]*href="\/partners\/graphics\/RAW-Partner-Marketing-Graphics\.zip")(?=[^>]*download="")[^>]*>/);
+  const archive = "affiliate-kit/partner-graphics/RAW-Partner-Marketing-Graphics.zip";
+  assert.match(gallery, /<a(?=[^>]*href="\/affiliate-kit\/partner-graphics\/RAW-Partner-Marketing-Graphics\.zip")(?=[^>]*download="")[^>]*>/);
   const archiveBytes = await readFile(new URL("../dist/client/" + archive, import.meta.url));
   assert.equal(archiveBytes.readUInt32LE(0), 0x04034b50);
   assert.deepEqual(archiveBytes, await readFile(new URL("../public/" + archive, import.meta.url)));
