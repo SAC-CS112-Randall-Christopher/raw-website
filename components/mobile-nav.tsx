@@ -3,7 +3,7 @@
 import { TermLink } from "./term-link";
 
 export function MobileNav({ items, bookingLink }: {
-  items: { href: string; label: string }[];
+  items: { href: string; label: string; fullDocument?: boolean }[];
   bookingLink: string;
 }) {
   return (
@@ -19,7 +19,10 @@ export function MobileNav({ items, bookingLink }: {
       }}>
       <summary>Menu</summary>
       <nav aria-label="Mobile navigation">
-        {items.map((item) => <TermLink key={item.href} href={item.href}>{item.label}</TermLink>)}
+        {items.map((item) => item.fullDocument
+          ? <a key={item.href} href={item.href}>{item.label}</a>
+          : <TermLink key={item.href} href={item.href}>{item.label}</TermLink>
+        )}
         <a href={bookingLink} target="_blank" rel="noreferrer">Book a free 30-minute consultation</a>
         <TermLink href="/contact">Send a message</TermLink>
       </nav>
