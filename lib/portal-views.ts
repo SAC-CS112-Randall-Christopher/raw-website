@@ -1,7 +1,7 @@
 import { privacyLinks } from "./privacy-links";
 import { affiliateCommissions, affiliateTermsVersion } from "./affiliate-program";
 import type { Actor } from "./portal-auth";
-import { partnerGraphicsArchive, partnerGraphicsHref } from "./partner-graphics";
+import { partnerGraphicsArchive, partnerGraphicsCount, partnerGraphicsHref } from "./partner-graphics";
 import { partnerResources } from "./portal-resources";
 import { businessDay, channelValue, limit, list, offset, portalChannels, portalStages, record, type Channel, type Intake } from "./portal-store";
 
@@ -486,8 +486,8 @@ export function resourcesView(actor: Actor) {
     <li><a href="/affiliate-kit/copy-and-share.html">Copy and share</a><p>Paste the personal referral link from your portal and customize a message for email, text or social media.</p></li>
     <li><a href="/affiliate-kit/raw-affiliate-marketing-kit.zip" download>Download the complete kit (ZIP)</a><p>Quick-start playbook, templates, three social graphics and approved RAW logos.</p></li>
     <li><a href="/affiliate-kit/copy-and-captions.txt">Open the plain-text copy bank</a><p>Use these editable messages if your phone opens the kit in preview mode.</p></li>
-    <li><a href="${partnerGraphicsHref}">Browse the partner graphics</a><p>See how five technology partners support small-business IT.</p></li>
-    <li><a href="${partnerGraphicsArchive}" download>Download the partner graphics (ZIP)</a><p>Get all 20 shareable PNGs.</p></li>
+    <li><a href="${partnerGraphicsHref}">Browse the partner graphics</a><p>See how RAW uses these technologies to support small businesses.</p></li>
+    <li><a href="${partnerGraphicsArchive}" download>Download the partner graphics (ZIP)</a><p>Get all ${partnerGraphicsCount} shareable PNGs.</p></li>
     <li><a href="/website-design#jbi-construction-case-study">Read the JBI Construction case study</a><p>Show contractors a real example of RAW’s website work.</p></li>
     </ul>`) : "";
   return marketingKit + downloads + panel("Getting started", `<ul class="resources">

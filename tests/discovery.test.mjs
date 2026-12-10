@@ -170,7 +170,10 @@ test("Website Design and Cybersecurity are featured services with a focused cybe
   assert.match(html, /sole person responsible for a water utility’s cybersecurity, IT infrastructure, and ongoing maintenance/);
   assert.doesNotMatch(html, /I[’']m Chris Randall/);
   assert.match(html, /Huntress analysts investigate threats on enrolled endpoints around the clock/);
-  assert.match(html, /<h3>Huntress Managed EDR<\/h3>/);
+  const endpointCard = html.match(/<h3>Huntress Managed EDR<\/h3>[\s\S]*?<\/a>/)?.[0];
+  assert.ok(endpointCard);
+  assert.match(endpointCard, /RAW helps confirm which computers are supported, enroll them and agree on who handles follow-up/);
+  assert.match(endpointCard, /href="\/contact\?service=cybersecurity"[^>]*>Request endpoint security setup<\/a>/);
   assert.match(html, /<h3>Fortinet FortiGate<\/h3>/);
   assert.match(html, /Discuss your security setup/);
   assert.match(html, /href="\/contact\?service=cybersecurity"/);

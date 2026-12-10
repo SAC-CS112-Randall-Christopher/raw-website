@@ -5,6 +5,7 @@ import {
   partnerGraphicsHref,
   partnerGraphicsArchive,
   partnerGraphicsAssetRoot,
+  partnerGraphicsCount,
   partnerGraphicsSeries,
   partnerGraphicsSlideFiles,
 } from "../../lib/partner-graphics";
@@ -12,7 +13,7 @@ import "./partner-graphics.css";
 
 export const metadata: Metadata = {
   title: "Partner graphics",
-  description: "Shareable graphics showing how five technology partners support small businesses.",
+  description: "Shareable graphics about the technologies RAW uses to support small businesses.",
   alternates: { canonical: partnerGraphicsHref },
   robots: { index: false, follow: true },
 };
@@ -25,10 +26,10 @@ export default function PartnerGraphicsPage() {
       <div className="partner-graphics-header">
         <div>
           <h1>Partner graphics</h1>
-          <p>See how five technology partners fit into small-business IT. The examples show how each technology could be used.</p>
+          <p>See how RAW uses these technologies to help small businesses with hosting, backups, business email and security.</p>
         </div>
         <a className="button button-secondary" href={partnerGraphicsArchive} download>
-          Download all 20 graphics (ZIP)
+          {`Download all ${partnerGraphicsCount} graphics (ZIP)`}
         </a>
       </div>
 

@@ -71,8 +71,8 @@ const providers = [
   },
   {
     name: "Huntress",
-    relationship: "Managed endpoint security pilot in preparation",
-    description: "We’re preparing a pilot of Huntress Managed EDR. Huntress monitors enrolled computers around the clock and investigates potential threats.",
+    relationship: "Managed endpoint security",
+    description: "RAW sets up Huntress Managed EDR for supported business computers. Huntress analysts monitor enrolled devices around the clock and investigate potential threats.",
     href: "/cybersecurity",
     linkLabel: "Explore managed cybersecurity",
     logo: null,

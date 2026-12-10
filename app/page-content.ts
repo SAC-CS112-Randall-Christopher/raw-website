@@ -107,7 +107,7 @@ export const pages: PageContent[] = [
         heading: "Detect threats on your computers. Control access to your network.",
         intro: "Huntress analysts investigate threats on enrolled endpoints around the clock. FortiGate firewall care is scoped to the office network. Chris coordinates changes and follow-up during your agreed RAW support hours.",
         cards: [
-          { title: "Huntress Managed EDR", label: "Threat detection and response", text: "Huntress monitors covered computers around the clock. Its security team investigates suspicious activity and responds to threats within the service scope. If account takeover is also a concern, we can discuss Huntress Managed ITDR for Microsoft 365.", href: "https://www.huntress.com/platform/managed-edr", linkLabel: "Explore Huntress Managed EDR" },
+          { title: "Huntress Managed EDR", label: "Threat detection and response", text: "RAW helps confirm which computers are supported, enroll them and agree on who handles follow-up. Huntress monitors enrolled devices around the clock, investigates suspicious activity and responds within the agreed scope. If account takeover is also a concern, ask about Huntress Managed ITDR for Microsoft 365.", href: "/contact?service=cybersecurity", linkLabel: "Request endpoint security setup" },
           { title: "Fortinet FortiGate", label: "Firewall and network security", text: "A FortiGate firewall helps control what can reach your network and who can connect remotely. RAW can help select, configure, and maintain the firewall and plan changes such as separating guest Wi-Fi from your business systems.", href: "https://www.fortinet.com/products/next-generation-firewall", linkLabel: "Explore FortiGate firewalls" },
         ],
       },
