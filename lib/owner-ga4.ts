@@ -1,3 +1,4 @@
+import { importPKCS8, SignJWT } from "jose";
 import { contactServiceLabel, contactServiceOptions } from "./contact-services";
 import { publicMarketingPath } from "./marketing-events";
 
@@ -219,6 +220,28 @@ async function loadHistory(token: string, days: 7 | 28, signal: AbortSignal): Pr
     limited: [...reports, ...(attribution ? [attribution] : [])]
       .some(report => report.metadata?.subjectToThresholding || report.metadata?.dataLossFromOtherRow),
   };
+}
+
+const portalIssuer = "https://randallautomationworks.com";
+const portalSubject = "raw-portal-owner";
+const portalAssertionKeyId = "raw-portal-ga4-v1";
+
+// Only call this from the production route after the portal has verified the
+// pinned Google subject and owner role. The assertion never reaches the browser.
+export async function loadPortalGa4(provider: string, privateKey: string, days: 7 | 28): Promise<OwnerGa4Report> {
+  try {
+    if (!/^\/\/iam\.googleapis\.com\/projects\/\d+\/locations\/global\/workloadIdentityPools\/[a-z0-9-]+\/providers\/[a-z0-9-]+$/.test(provider)) {
+      throw new Error("Invalid portal reporting provider");
+    }
+    const key = await importPKCS8(privateKey.trim(), "RS256");
+    const assertion = await new SignJWT({})
+      .setProtectedHeader({ alg: "RS256", kid: portalAssertionKeyId })
+      .setIssuer(portalIssuer).setSubject(portalSubject).setAudience("https:" + provider)
+      .setIssuedAt().setExpirationTime("2m").sign(key);
+    return loadOwnerGa4(provider, assertion, days);
+  } catch {
+    return { configured: true, live: null, history: null, accessIssue: "federation" };
+  }
 }
 
 export async function loadOwnerGa4(provider: string | undefined, ownerAssertion: string | null, days: 7 | 28): Promise<OwnerGa4Report> {
