@@ -1,3 +1,4 @@
+import { contactServiceLabel, contactServiceOptions } from "./contact-services";
 import { publicMarketingPath } from "./marketing-events";
 
 const stsUrl = "https://sts.googleapis.com/v1/token";
@@ -38,6 +39,7 @@ export type Ga4HistoryReport = {
   channels: CountRow[];
   landingPages: CountRow[];
   leadLandings: CountRow[];
+  leadAttribution: Array<{ service: string; source: string; campaign: string; count: number }> | null;
   events: ContactCounts;
   limited: boolean;
 };
@@ -107,7 +109,7 @@ const leadsFilter = { filter: { fieldName: "eventName", stringFilter: { matchTyp
 const byMetric = (metricName: string) => [{ metric: { metricName }, desc: true }];
 const named = (name: string) => ({ name });
 
-function reportRequest<T>(method: "runRealtimeReport" | "batchRunReports", body: unknown, token: string, signal: AbortSignal) {
+function reportRequest<T>(method: "runRealtimeReport" | "batchRunReports" | "runReport", body: unknown, token: string, signal: AbortSignal) {
   return requestJson<T>("report", `${dataApi}:${method}`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
@@ -179,13 +181,20 @@ async function loadHistory(token: string, days: 7 | 28, signal: AbortSignal): Pr
     dimensionFilter: filter ? { andGroup: { expressions: [streamFilter, filter] } } : streamFilter,
     ...(dimension ? { dimensions: [named(dimension)], orderBys: byMetric(metric), limit: String(limit) } : {}),
   });
-  const { reports } = await reportRequest<{ reports?: Report[] }>("batchRunReports", { requests: [
-    request("sessions"),
-    request("sessions", "sessionDefaultChannelGroup", undefined, 10),
-    request("sessions", "landingPage"),
-    request("eventCount", "landingPage", leadsFilter),
-    request("eventCount", "eventName", eventFilter, 4),
-  ] }, token, signal);
+  const [{ reports }, attribution] = await Promise.all([
+    reportRequest<{ reports?: Report[] }>("batchRunReports", { requests: [
+      request("sessions"),
+      request("sessions", "sessionDefaultChannelGroup", undefined, 10),
+      request("sessions", "landingPage"),
+      request("eventCount", "landingPage", leadsFilter),
+      request("eventCount", "eventName", eventFilter, 4),
+    ] }, token, signal),
+    // The established reports also work before the new custom dimension becomes queryable.
+    reportRequest<Report>("runReport", {
+      ...request("eventCount", "customEvent:service", leadsFilter, 12),
+      dimensions: ["customEvent:service", "sessionSourceMedium", "sessionCampaignName"].map(named),
+    }, token, signal).catch(() => null),
+  ]);
   if (reports?.length !== 5) throw new Error("Incomplete Google Analytics history");
   const [totals, channels, landingPages, leads, events] = reports;
   return {
@@ -195,8 +204,20 @@ async function loadHistory(token: string, days: 7 | 28, signal: AbortSignal): Pr
     channels: reportRows(channels),
     landingPages: landingRows(landingPages),
     leadLandings: landingRows(leads),
+    leadAttribution: attribution ? (attribution.rows ?? []).map(row => {
+      const [service = "", source = "", campaign = ""] = row.dimensionValues?.map(value => value.value ?? "") ?? [];
+      return {
+        service: contactServiceOptions.some(option => option.value === service) ? contactServiceLabel(service)
+          : service === "none" ? "General inquiry" : "Unknown service",
+        source: source && source !== "(not set)" ? source.slice(0, 80) : "Unknown source",
+        campaign: campaign && !["(not set)", "(direct)", "(organic)", "(referral)"].includes(campaign)
+          ? campaign.slice(0, 60) : "—",
+        count: count(row.metricValues?.[0]?.value),
+      };
+    }) : null,
     events: contactCounts(events),
-    limited: reports.some(report => report.metadata?.subjectToThresholding || report.metadata?.dataLossFromOtherRow),
+    limited: [...reports, ...(attribution ? [attribution] : [])]
+      .some(report => report.metadata?.subjectToThresholding || report.metadata?.dataLossFromOtherRow),
   };
 }
 

@@ -10,6 +10,8 @@ const origin = "https://randallautomationworks.com";
 const callback = "/portal/auth/google/callback";
 const ownerEmail = "raw-owner@example.invalid";
 const audience = "raw-website-fixture";
+const accessAudience = "raw-ga4-portal-fixture";
+const accessIssuer = "https://raw-portal-fixture.cloudflareaccess.com";
 const sqlFile = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const schemas = [
   ["../db/raw-portal/0001_portal.sql", "../db/raw-portal/0002_affiliate_mail.sql"].map(sqlFile).join("\n"),
@@ -68,7 +70,7 @@ const month = (offset) => {
 const day = offset => month(offset) + "-12";
 const cooked = (response, name) => response.headers.getSetCookie().find(line => line.startsWith(name + "="))?.split(";")[0];
 
-async function environment(t) {
+async function environment(t, portalReports = false) {
   const portal = fixture(schemas[0]);
   const metrics = fixture(schemas[1]);
   const cfMetrics = fixture("CREATE TABLE marketing_daily (day TEXT, event TEXT, page TEXT, landing TEXT, channel TEXT, topic TEXT, recording TEXT, device TEXT, environment TEXT, count INTEGER)");
@@ -82,13 +84,43 @@ async function environment(t) {
     MARKETING_METRICS: metrics, CONNECTED_FRONTIERS_METRICS: cfMetrics,
     ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) },
   };
+  if (portalReports) Object.assign(env, {
+    ANALYTICS_ACCESS_ISSUER: accessIssuer,
+    ANALYTICS_ACCESS_AUDIENCE: accessAudience,
+    GA4_REPORTING_WIF_PROVIDER: "//iam.googleapis.com/projects/1/locations/global/workloadIdentityPools/test/providers/portal",
+  });
   const exchanges = new Map();
+  const reportRequests = [];
   const captured = [];
   let unknownDelivery = false;
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (target, init) => {
     const url = new URL(target instanceof Request ? target.url : target);
     if (url.href === "https://www.googleapis.com/oauth2/v3/certs") return Response.json({ keys: [jwk] });
+    if (portalReports && url.href === accessIssuer + "/cdn-cgi/access/certs") return Response.json({ keys: [jwk] });
+    if (portalReports && url.href === "https://sts.googleapis.com/v1/token") {
+      reportRequests.push("federation");
+      assert.equal(init.body.get("audience"), env.GA4_REPORTING_WIF_PROVIDER);
+      return Response.json({ access_token: "fixture-federation" });
+    }
+    if (portalReports && url.origin === "https://iamcredentials.googleapis.com") {
+      reportRequests.push("read-only token");
+      assert.deepEqual(JSON.parse(init.body).scope, ["https://www.googleapis.com/auth/analytics.readonly"]);
+      return Response.json({ accessToken: "fixture-reporting", expireTime: new Date(Date.now() + 600_000).toISOString() });
+    }
+    if (portalReports && url.origin === "https://analyticsdata.googleapis.com") {
+      reportRequests.push(url.pathname);
+      const input = JSON.parse(init.body);
+      const row = (labels, value) => ({ dimensionValues: labels.map(value => ({ value })), metricValues: [{ value: String(value) }] });
+      if (url.pathname.endsWith(":runReport")) {
+        assert.deepEqual(input.dimensions.map(dimension => dimension.name), ["customEvent:service", "sessionSourceMedium", "sessionCampaignName"]);
+        return Response.json({ rows: [row(["it", "google / organic", "business-profile"], 3)] });
+      }
+      if (url.pathname.endsWith(":batchRunReports")) return Response.json({ reports: [
+        { rows: [row([], 41)] }, { rows: [row(["Organic Search"], 12)] }, {}, {}, {},
+      ] });
+      return Response.json({ rows: [row([], 2)] });
+    }
     if (url.href === "https://oauth2.googleapis.com/token") {
       const input = new URLSearchParams(init.body);
       const issued = exchanges.get(input.get("code"));
@@ -152,8 +184,55 @@ async function environment(t) {
     const cookie = cooked(response, "__Host-raw-portal");
     return { cookie, response, url, flow };
   };
-  return { portal, env, visit, form, action, success, signup, otherKey, captured, breakEmail() { unknownDelivery = true; } };
+  async function accessToken(claims = {}) {
+    return new SignJWT({ email: claims.email ?? ownerEmail, type: "app" })
+      .setProtectedHeader({ alg: "RS256", kid: jwk.kid }).setSubject("access-owner")
+      .setIssuer(accessIssuer).setAudience(claims.audience ?? accessAudience).setIssuedAt()
+      .setExpirationTime(claims.expiration ?? "5m").sign(privateKey);
+  }
+  return { portal, env, visit, form, action, success, signup, otherKey, captured, accessToken, reportRequests, breakEmail() { unknownDelivery = true; } };
 }
+
+test("native portal GA4 requires both owner sessions and preserves separate totals", async t => {
+  const f = await environment(t, true);
+  const owner = await f.signup("owner-google-subject", ownerEmail);
+  const other = await f.signup("applicant-subject", "applicant@example.invalid");
+  const valid = await f.accessToken();
+  const request = (cookie, token, method = "GET") => f.visit("/portal/analytics?days=7", cookie, {
+    method, headers: token ? { "Cf-Access-Jwt-Assertion": token } : {},
+  });
+  assert.equal((await request("", valid)).status, 401);
+  assert.equal((await request(other.cookie, valid)).status, 404);
+  const legacy = await f.visit("/owner/analytics?days=7", "", { headers: { "Cf-Access-Jwt-Assertion": valid } });
+  assert.equal(legacy.status, 302);
+  assert.equal(legacy.headers.get("Location"), "/portal/analytics?days=7");
+  assert.equal((await f.visit("/owner/analytics?days=7")).status, 404);
+  assert.equal((await request(owner.cookie, valid, "HEAD")).status, 200);
+  for (const token of ["", await f.accessToken({ audience: "wrong" }), await f.accessToken({ expiration: "1 second ago" })]) {
+    const page = await request(owner.cookie, token);
+    assert.equal(page.status, 200);
+    const html = await page.text();
+    assert.match(html, /Randall Automation Works/);
+    assert.match(html, /Connected Frontiers/);
+    assert.doesNotMatch(html, /<dt>Sessions<\/dt>/);
+  }
+  assert.deepEqual(f.reportRequests, []);
+  const page = await request(owner.cookie, valid);
+  assert.equal(page.status, 200);
+  assert.match(page.headers.get("Cache-Control"), /private, no-store/);
+  const html = await page.text();
+  assert.match(html, /Google Analytics · RAW/);
+  assert.match(html, /Last 7 days/);
+  assert.match(html, /<dt>Sessions<\/dt><dd>41<\/dd>/);
+  assert.match(html, /IT Setup &amp; Support/);
+  assert.match(html, /google \/ organic/);
+  assert.match(html, /business-profile/);
+  assert.match(html, /Connected Frontiers/);
+  assert.match(html, /Which inquiries turn into paid work/);
+  assert.doesNotMatch(html, /fixture-reporting|fixture-federation|googletagmanager/);
+  assert.equal((await request(other.cookie, valid)).status, 404);
+  assert.doesNotMatch(await (await request(owner.cookie, "invalid")).text(), /<dt>Sessions<\/dt>/);
+});
 
 test("Google authorization and portal sessions enforce owner identity and callback integrity", async t => {
   const f = await environment(t);
@@ -417,4 +496,13 @@ test("ordinary partner and owner actions isolate referrals and return accurate c
   assert.equal(f.captured.length, 2);
   assert.equal(f.portal.raw.prepare("SELECT delivery FROM portal_intake WHERE id = ?").get(interrupted.submission_id).delivery, "uncertain");
   assert.equal((await f.visit("/portal/referrals/" + interrupted.submission_id, b.cookie)).status, 404);
+  const tracked = { ...submitted, submission_id: randomUUID(), referral_code: "", contact_source: "",
+    website_landing_page: "/website-design", website_source: "referral", website_campaign: "raw-partner-referral" };
+  assert.equal((await contact(tracked)).status, 200);
+  assert.equal((await contact(tracked)).status, 200);
+  const trackedIntake = f.portal.raw.prepare("SELECT affiliate_id, channel, source_method FROM portal_intake WHERE id = ?").get(tracked.submission_id);
+  assert.equal(trackedIntake.affiliate_id, null);
+  assert.equal(trackedIntake.channel, "partner_link");
+  assert.equal(trackedIntake.source_method, "website campaign");
+  assert.match(await (await f.visit("/portal/analytics", owner)).text(), /Partner website link/);
 });

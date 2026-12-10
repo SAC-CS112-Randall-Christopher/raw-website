@@ -1,3 +1,4 @@
+import { acquisitionCampaigns } from "./marketing-events";
 import { channelValue, PortalProblem, receiveWebsiteInquiry, record, referralCode, requestId, statement } from "./portal-store";
 import type { WebsiteIntake } from "./website-submission";
 
@@ -10,13 +11,18 @@ export function durableWebsiteIntake(db: D1Database): WebsiteIntake {
     // the same form identity recovers the saved intake and never sends a second email.
     let key: string;
     const suppliedCode = typeof fields.referral_code === "string" ? fields.referral_code.trim().slice(0, 32) : "";
-    const channel = channelValue(typeof fields.contact_source === "string" ? fields.contact_source : null);
+    const statedChannel = channelValue(typeof fields.contact_source === "string" ? fields.contact_source : null);
+    const campaignChannel = !suppliedCode && statedChannel === "direct"
+      ? acquisitionCampaigns.find(campaign => campaign.name === payload.website_campaign)?.intakeChannel
+      : undefined;
+    const channel = campaignChannel ?? statedChannel;
     try {
       key = requestId(typeof fields.submission_id === "string" ? fields.submission_id : "");
       if (typeof payload.name !== "string" || typeof payload.email !== "string" ||
         typeof payload.organization !== "string" || typeof payload.message !== "string") return failure(400, "Check the inquiry fields.");
       const original = { ...payload, name: payload.name, email: payload.email, organization: payload.organization, message: payload.message };
-      await receiveWebsiteInquiry(db, original, key, suppliedCode, channel, channel === "direct" ? "unknown" : "prospect supplied");
+      const method = campaignChannel ? "website campaign" : channel === "direct" ? "unknown" : "prospect supplied";
+      await receiveWebsiteInquiry(db, original, key, suppliedCode, channel, method);
     } catch (error) {
       if (error instanceof PortalProblem) return failure(error.status, error.message);
       return failure(503, "The website couldn’t confirm that your inquiry was saved. Retry with the same details.");

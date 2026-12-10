@@ -29,13 +29,30 @@ export function publicMarketingService(path: unknown): string | null {
 }
 
 export function contactLinkService(search: string): string | null {
-  const code = new URLSearchParams(search).get("service");
+  return contactMarketingService(new URLSearchParams(search).get("service"));
+}
+
+export function contactMarketingService(code: unknown): string | null {
   return serviceLinks.find(service => service.contact === code)?.href ?? null;
 }
 export const marketingChannels = ["google", "bing", "other_search", "connected_frontiers", "social", "referral", "direct"] as const;
-export const marketingCampaigns = ["none", "gis-field", "small-business", "small-business-guide", "website-design"] as const;
+export const acquisitionCampaigns = [
+  { source: "google", medium: "organic", name: "business-profile", channel: "google", intakeChannel: "google_profile" },
+  { source: "business-card", medium: "qr", name: "raw-business-card", channel: "direct", intakeChannel: "business_card" },
+  { source: "partner", medium: "referral", name: "raw-partner-referral", channel: "referral", intakeChannel: "partner_link" },
+] as const;
+const internalCampaigns = ["none", "gis-field", "small-business", "small-business-guide", "website-design"] as const;
+export const marketingCampaigns = [...internalCampaigns, ...acquisitionCampaigns.map(campaign => campaign.name)] as const;
 export type MarketingEvent = typeof marketingEvents[number];
-export type MarketingContext = { landing: string; channel: typeof marketingChannels[number]; test: boolean; service: string };
+export type MarketingContext = {
+  landing: string; channel: typeof marketingChannels[number]; test: boolean; service: string;
+  acquisitionCampaign: typeof acquisitionCampaigns[number]["name"] | null;
+};
+
+export function marketingAcquisition(query: URLSearchParams) {
+  return acquisitionCampaigns.find(campaign => campaign.source === query.get("utm_source")
+    && campaign.medium === query.get("utm_medium") && campaign.name === query.get("utm_campaign"));
+}
 
 export function publicMarketingPath(path: string): string | null {
   const clean = path === "/" ? path : path.replace(/\/+$/, "");
@@ -55,7 +72,7 @@ export function marketingChannel(referrer: string): MarketingContext["channel"] 
   } catch { return "direct"; }
 }
 
-export function marketingCampaign(search: string): typeof marketingCampaigns[number] {
+export function marketingCampaign(search: string): typeof internalCampaigns[number] {
   const value = new URLSearchParams(search).get("from");
-  return marketingCampaigns.find(item => item === value) ?? "none";
+  return internalCampaigns.find(item => item === value) ?? "none";
 }

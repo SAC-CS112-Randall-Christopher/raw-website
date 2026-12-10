@@ -9,7 +9,7 @@ import { RecurringPrice } from "./recurring-price";
 import { useAffiliatePortalEnabled } from "./affiliate-portal-sign-in";
 import { recordGoogleEvent } from "../lib/google-analytics";
 import { marketingContext, recordMarketingEvent } from "../lib/marketing-client";
-import { marketingCampaign } from "../lib/marketing-events";
+import { contactMarketingService, marketingCampaign } from "../lib/marketing-events";
 
 const empty = inquirySelection(new URLSearchParams());
 const serverSearch = () => null;
@@ -79,6 +79,7 @@ export function ContactForm() {
         data.website_landing_page = context.landing;
         data.website_source = context.channel;
         data.website_service_link = marketingCampaign(window.location.search);
+        if (context.acquisitionCampaign) data.website_campaign = context.acquisitionCampaign;
       }
       attempt.current ??= { id: globalThis.crypto?.randomUUID?.(), fields: data, input };
       const current = previous ?? attempt.current;
@@ -106,8 +107,8 @@ export function ContactForm() {
       setCodeProvided("codeProvided" in reply && reply.codeProvided === true);
       setStatus("success");
       if (!("providerAcknowledged" in reply) || reply.providerAcknowledged === true) {
-        recordMarketingEvent("inquiry_success");
-        recordGoogleEvent("generate_lead");
+        recordMarketingEvent("inquiry_success", contactMarketingService(current.fields.service));
+        recordGoogleEvent("generate_lead", current.fields.service);
       }
     } catch {
       setErrorText("The message could not be sent. Try again.");

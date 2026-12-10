@@ -14,7 +14,12 @@ const projects = [
     relationship: "Client website",
     image: "jbi-construction",
     alt: "JBI Construction homepage with a residential project photo and its blue logo",
-    description: "A residential contractor website that puts project photos, services and the path to an inquiry up front.",
+    description: "For this residential contractor, I built the site around the decisions a homeowner makes before reaching out: what work the company does, what its projects look like and how to get in touch.",
+    highlights: [
+      "Project photos show the kind of residential work the company takes on.",
+      "Service information helps homeowners decide whether their project fits.",
+      "A clear contact path gives interested homeowners a next step.",
+    ],
     url: "https://jbiconstructionoc.com/",
   },
   {
@@ -48,6 +53,7 @@ export function WebsitePortfolio() {
                 <h3>{project.name}</h3>
                 <p><strong>{project.relationship}</strong></p>
                 <p>{project.description}</p>
+                {project.highlights && <ul>{project.highlights.map(highlight => <li key={highlight}>{highlight}</li>)}</ul>}
                 {project.url ? <a className="text-link" href={project.url}>Visit {project.name}</a> : <Link className="text-link" href="/">Visit the RAW homepage</Link>}
               </div>
             </article>

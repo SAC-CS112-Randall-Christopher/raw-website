@@ -79,6 +79,13 @@ function ga4History(data: Ga4HistoryReport | null, days: number) {
         ${countTable("Top landing pages", "Landing path", "Sessions", data.landingPages, "No measured landing pages in this period.")}
         ${countTable("Landing pages before forms", "Landing path", "Form events", data.leadLandings, "No form success events with a reported landing page in this period.")}
       </div>
+      <h4>Form success events by service and source</h4>
+      ${data.leadAttribution?.length ? `<div class="lead-attribution" role="region" aria-label="Form success by service and source" tabindex="0"><table>
+        <thead><tr><th scope="col">Service</th><th scope="col">Source / medium</th><th scope="col">Campaign</th><th scope="col">Events</th></tr></thead>
+        <tbody>${data.leadAttribution.map(row => `<tr><th scope="row">${escape(row.service)}</th>
+          <td>${escape(row.source)}</td><td>${escape(row.campaign)}</td><td>${formatter.format(row.count)}</td></tr>`).join("")}</tbody>
+        </table></div>` : `<p class="message">${data.leadAttribution ? "No measured form success events in this period."
+          : "The service and source breakdown is temporarily unavailable."}</p>`}
       ${data.limited ? '<p class="message">Google may withhold or group some reporting rows for this period.</p>' : ""}`
       : '<p class="message">Historical reporting is temporarily unavailable. Refresh to try again.</p>'}
     </section>`;
@@ -176,6 +183,9 @@ tbody th{font-weight:550}
 .ga4-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr))}
 .ga4-breakdown{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.55rem 1rem}
 .ga4-breakdown>div{min-width:0}
+.lead-attribution{overflow-x:auto}
+.lead-attribution td{overflow-wrap:anywhere}
+.lead-attribution thead th{white-space:normal}
 .site-totals-title{margin-bottom:.55rem}
 @media(max-width:850px){.sites{grid-template-columns:1fr}}
 @media(max-width:390px){th,td{padding-left:.16rem;padding-right:.16rem}.metrics dt{font-size:.72rem}}

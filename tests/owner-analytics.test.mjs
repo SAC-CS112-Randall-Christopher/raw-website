@@ -190,6 +190,11 @@ test("the authenticated owner route reads GA4 without recording events or exposi
         default: return Response.json({ rows: [row(null, 5, 8)] });
       }
     }
+    if (url === reportUrl + "runReport") {
+      requests.push("attribution");
+      assert.equal(body.dimensions[0].name, "customEvent:service");
+      return Response.json({ error: "fixture dimension not queryable" }, { status: 400 });
+    }
     assert.equal(url, reportUrl + "batchRunReports");
     requests.push("history");
     assert.equal(body.requests.length, 5);
@@ -229,15 +234,16 @@ test("the authenticated owner route reads GA4 without recording events or exposi
   assert.match(html, /<dt>Form success events<\/dt><dd>4<\/dd>/);
   assert.match(html, /Organic Search/);
   assert.match(html, /Landing pages before forms/);
+  assert.match(html, /The service and source breakdown is temporarily unavailable/);
   assert.match(html, /America\/Denver/);
   assert.match(html, /Google may withhold or group/);
   assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
   assert.doesNotMatch(html, /<img src=x|<script|fixture-token|raw-ga4-reader|hidden|9999|8888|7777/);
   assert.ok(!html.includes(authorization));
   assert.match(page.headers.get("Cache-Control"), /private, no-store/);
-  assert.equal(requests.length, 6);
+  assert.equal(requests.length, 7);
   assert.equal((await request(authorization)).status, 200);
-  assert.equal(requests.length, 6, "reuses settled reports on a repeat visit");
+  assert.equal(requests.length, 7, "reuses settled reports on a repeat visit");
 
   rejectHistory = true;
   const differentProvider = { ...env, GA4_REPORTING_WIF_PROVIDER: provider.replace("/fixture", "/fallback") };

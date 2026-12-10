@@ -454,11 +454,11 @@ export const pages: PageContent[] = [
   {
     "slug": "it-services",
     "navLabel": "IT Setup & Support",
-    "metaTitle": "Remote IT Support & Care for Small Businesses | RAW",
+    "metaTitle": "Small Business IT Support in Montrose, CO | RAW",
     "eyebrow": "IT Setup & Support",
     "title": "IT support that keeps your team working.",
     "lead": "Get help with a slow computer, unreliable Wi-Fi or a stalled mailbox. Chris works directly with small-business owners and teams on remote fixes, setup and supported IT care across the United States, with on-site appointments in Western Colorado.",
-    "metaDescription": "One-time remote IT help and ongoing care for small businesses across the United States. Get help with computers, business email and Wi-Fi, with Western Colorado on-site appointments.",
+    "metaDescription": "Small-business IT support in Montrose and Western Colorado. Get help with computers, Wi-Fi, Microsoft 365 and Google Workspace. Remote appointments nationwide.",
     "aside": "Tell us what is not working, which devices or applications are involved and when you need help. Appointment timing is confirmed before work begins.",
     "faqs": [
       {
@@ -477,7 +477,8 @@ export const pages: PageContent[] = [
     ],
     "sections": [
       {
-        "heading": "Help with the tools you use every day",
+        "heading": "Small-business IT support in Montrose and Western Colorado",
+        "intro": "Ask for an on-site visit when an office problem needs hands-on help. For work that can be handled remotely, RAW schedules remote appointments nationwide.",
         "cards": [
           {
             "title": "Computers and printers",
@@ -494,6 +495,16 @@ export const pages: PageContent[] = [
           {
             "title": "New staff and changing access",
             "text": "Prepare accounts and devices for a new employee, adjust permissions when roles change and document account ownership and recovery contacts."
+          },
+          {
+            "title": "Recover a file or check your backups",
+            "text": "Review the backups you have, check whether the files you need can be recovered and agree on the next step before changing your setup."
+          },
+          {
+            "title": "Request local IT help",
+            "text": "Tell Chris what needs attention and where your office is. He'll confirm the scope, timing and any travel costs before scheduling.",
+            "href": "/contact?service=it&delivery=on-site",
+            "linkLabel": "Request local IT help"
           }
         ]
       },

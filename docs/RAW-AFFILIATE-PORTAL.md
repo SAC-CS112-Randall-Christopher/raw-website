@@ -7,7 +7,7 @@ December 9, 2026. RAW website owns the public program and affiliate workspace. C
 | Workflow | Entry point and authority |
 | --- | --- |
 | Google access | /portal → Sign in with Google. Google OIDC returns verified subject and email. Portal session and enrollment are evaluated server-side on each request. |
-| Owner analytics | /portal/analytics reuses the 7- and 28-day RAW/CF aggregate readers. Aggregate event windows remain UTC. Legacy /owner/analytics retains the exact existing Cloudflare Access policy and analytics response. |
+| Owner analytics | /portal/analytics shows the 7- and 28-day RAW/CF aggregates, private inquiry outcomes, and RAW's live and historical GA4 reports. GA4 requires the portal owner role and a verified production Cloudflare Access assertion before any Google request. Legacy /owner/analytics redirects approved users to the portal when owner setup and Google reporting are configured. The owner setup link remains protected. |
 | Enrollment | **Apply to join** on `/affiliate-program` opens `/portal`. The `/affiliate-program#apply` link used by directories reaches the same entry and explains how to apply by email if Google sign-in is unavailable. Applicants sign in with Google before accepting current terms in the portal. Submissions appear in **Affiliates** and queue an owner email. The owner handles written approval, participation and Google-access revocation. Loss of access does not remove evidence or liabilities. |
 | Referrals | Each active partner has a stable code. The public contact form accepts the link or an entered code. Website submissions retain original values in the private intake once operational. Record phone/email introductions in the owner section after permission. |
 | CRM and tasks | Open Customers in CF, find or create the correct prospect, and record a date/assignment through CF Tasks. Copy its customer UUID and, if relevant, task UUID into the portal review. Both records open in CF with CF's existing permissions. The portal records the introduction, credit and limited progress and avoids a second customer/Task store. |
@@ -27,6 +27,8 @@ Google Auth Platform project **RAW Affiliate Portal** uses project ID **raw-affi
 ```text
 https://randallautomationworks.com/portal/auth/google/callback
 ```
+
+For GA4, add `randallautomationworks.com/portal/analytics` to the existing **RAW analytics dashboard** Cloudflare Access application before deploying the dashboard move. Preserve the existing destinations, owner-only policy and application audience. The existing Google Workload Identity provider trusts that audience. Leave the rest of the portal on its Google sign-in and server-side role checks.
 
 Keep the External audience in Testing during release qualification. Check that the approved owner and any explicitly authorized test affiliate accounts are saved as Google test users when required. The Worker requests only openid and email. The JavaScript origins field is unused by the server flow. A separate staging client should use the exact, approved HTTPS staging hostname and a separate empty database. Register staging only after the actual host is assigned. [Google Auth Platform clients](https://console.cloud.google.com/auth/clients?project=raw-affiliate-portal) · [Manage OAuth clients](https://support.google.com/cloud/answer/15549257) · [Google OIDC](https://developers.google.com/identity/openid-connect/openid-connect)
 

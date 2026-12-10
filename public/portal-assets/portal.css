@@ -61,6 +61,16 @@ pre{font-size:.85rem}
 .filters .dates,.notes{color:var(--muted);font-size:.9rem}
 .sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr));gap:1rem;margin-bottom:1rem}
 .site{min-width:0;border:1px solid var(--line);padding:.9rem;border-radius:.65rem}
+.ga4{margin-bottom:1.5rem}
+.ga4-panel{margin-top:.85rem}
+.ga4 .dates,.ga4 .message{color:var(--muted);font-size:.9rem}
+.ga4 .panel-heading{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.ga4 .refresh{display:flex;align-items:center;min-height:44px}
+.ga4 .ga4-breakdown{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.65rem 1rem}
+.ga4 .ga4-breakdown>div{min-width:0}
+.ga4 th,.ga4 td{overflow-wrap:anywhere;padding-inline:.4rem}
+.ga4 .metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr))}
+.ga4 .lead-attribution{overflow-x:auto}
 .report{overflow-x:auto}
 .resources{padding-left:1.2rem}.resources li{margin-bottom:.85rem}
 @media(max-width:800px){.with-nav{display:block}aside{margin-bottom:1rem}aside nav{display:flex;flex-wrap:wrap}aside nav a{border-left:0;border-bottom:3px solid transparent;font-size:.9rem;padding:.45rem .52rem}}

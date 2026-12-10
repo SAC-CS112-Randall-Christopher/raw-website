@@ -50,6 +50,7 @@ export async function hasOwnerAnalyticsAccess(request: Request, env: OwnerAnalyt
 export async function ownerAnalytics(
   request: Request,
   env: OwnerAnalyticsEnv,
+  moveToPortal = false,
 ): Promise<Response> {
   const url = new URL(request.url);
   const reply = (body: string | null, status: number, headers: Record<string, string> = {}) =>
@@ -57,6 +58,7 @@ export async function ownerAnalytics(
 
   if (url.origin !== productionOrigin || !await hasOwnerAnalyticsAccess(request, env)) return reply("Not found", 404);
   if (request.method !== "GET" && request.method !== "HEAD") return reply("Method not allowed", 405, { Allow: "GET, HEAD" });
+  if (moveToPortal) return reply(null, 302, { Location: "/portal/analytics?days=" + analyticsPeriod(url).days });
   const html = { "Content-Type": "text/html; charset=utf-8" };
   if (request.method === "HEAD") return reply(null, 200, html);
   const period = analyticsPeriod(url);
