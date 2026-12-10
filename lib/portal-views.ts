@@ -481,7 +481,13 @@ export function resourcesView(actor: Actor) {
   const allowed = actor.role === "owner" || (actor.role === "affiliate" && actor.affiliate.status === "approved");
   const downloads = allowed ? panel("Guides and templates", `<ul class="resources">${Object.entries(partnerResources)
     .map(([slug, resource]) => `<li><a href="/portal/resources/${slug}">${h(resource.title)}</a><p>${h(resource.summary)} Download as Markdown.</p></li>`).join("")}</ul>`) : "";
-  return downloads + panel("Getting started", `<ul class="resources">
+  const marketingKit = allowed ? panel("Affiliate marketing kit", `<ul class="resources">
+    <li><a href="/affiliate-kit/copy-and-share.html">Copy and share</a><p>Paste the personal referral link from your portal and customize a message for email, text or social media.</p></li>
+    <li><a href="/affiliate-kit/raw-affiliate-marketing-kit.zip" download>Download the complete kit (ZIP)</a><p>Quick-start playbook, templates, three social graphics and approved RAW logos.</p></li>
+    <li><a href="/affiliate-kit/copy-and-captions.txt">Open the plain-text copy bank</a><p>Use these editable messages if your phone opens the kit in preview mode.</p></li>
+    <li><a href="/website-design#jbi-construction-case-study">Read the JBI Construction case study</a><p>Show contractors a real example of RAW’s website work.</p></li>
+    </ul>`) : "";
+  return marketingKit + downloads + panel("Getting started", `<ul class="resources">
     <li><a href="/affiliate-program">Affiliate program and terms</a><p>Eligibility, fixed awards and how to make a permission-based introduction.</p></li>
     <li><a href="/pricing">RAW monthly care and pricing</a><p>Workstation limits, support allowances and recovery scope.</p></li>
     <li><a href="/service-area">Areas we serve</a><p>U.S. remote service and scheduled Western Colorado visits.</p></li>

@@ -377,6 +377,8 @@ test("ordinary partner and owner actions isolate referrals and return accurate c
     await f.success(await f.action("apply", login.cookie, { name: "Partner " + label, terms: "1.0" }, key));
     await f.success(await f.action("apply", login.cookie, { name: "Partner " + label, terms: "1.0" }, key));
     assert.equal((await f.visit("/portal/resources/quick-start", login.cookie)).status, 404);
+    const pendingResources = await f.visit("/portal/resources", login.cookie);
+    assert.doesNotMatch(await pendingResources.text(), /Affiliate marketing kit/);
     assert.match(await (await f.visit("/portal", login.cookie)).text(), /Application received/);
     assert.equal((await f.action("refer", login.cookie, {})).status, 403);
     const decision = { id: key, version: "1", status: "approved", written: "yes", note: "Test enrollment recorded separately." };
@@ -389,6 +391,13 @@ test("ordinary partner and owner actions isolate referrals and return accurate c
     assert.equal(resource.status, 200);
     assert.match(resource.headers.get("Content-Disposition"), /raw-quick-start.md/);
     assert.match(await resource.text(), /RAW referral partner quick start/);
+    const resourcePage = await f.visit("/portal/resources", login.cookie);
+    assert.equal(resourcePage.status, 200);
+    const resourcePageHtml = await resourcePage.text();
+    assert.match(resourcePageHtml, /Affiliate marketing kit/);
+    for (const asset of ["copy-and-share.html", "raw-affiliate-marketing-kit.zip", "copy-and-captions.txt"]) {
+      assert.ok(resourcePageHtml.includes('href="/affiliate-kit/' + asset + '"'), asset);
+    }
     return { id: key, cookie: login.cookie, code };
   };
   const a = await affiliate("A");

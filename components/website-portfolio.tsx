@@ -14,12 +14,8 @@ const projects = [
     relationship: "Client website",
     image: "jbi-construction",
     alt: "JBI Construction homepage with a residential project photo and its blue logo",
-    description: "For this residential contractor, I built the site around the decisions a homeowner makes before reaching out: what work the company does, what its projects look like and how to get in touch.",
-    highlights: [
-      "Project photos show the kind of residential work the company takes on.",
-      "Service information helps homeowners decide whether their project fits.",
-      "A clear contact path gives interested homeowners a next step.",
-    ],
+    description: "A residential contractor website that helps homeowners browse finished work, compare renovations and call about a project.",
+    caseStudy: "#jbi-construction-case-study",
     url: "https://jbiconstructionoc.com/",
   },
   {
@@ -53,12 +49,29 @@ export function WebsitePortfolio() {
                 <h3>{project.name}</h3>
                 <p><strong>{project.relationship}</strong></p>
                 <p>{project.description}</p>
-                {project.highlights && <ul>{project.highlights.map(highlight => <li key={highlight}>{highlight}</li>)}</ul>}
+                {project.caseStudy && <a className="text-link" href={project.caseStudy}>Read the {project.name} case study</a>}
                 {project.url ? <a className="text-link" href={project.url}>Visit {project.name}</a> : <Link className="text-link" href="/">Visit the RAW homepage</Link>}
               </div>
             </article>
           ))}
         </div>
+        <article className="website-project website-case-study" id="jbi-construction-case-study" aria-labelledby="jbi-case-study-heading">
+          <div className="website-project-copy">
+            <h3 id="jbi-case-study-heading">JBI Construction website case study</h3>
+            <p><strong>Residential contractor website · Tustin, California</strong></p>
+            <p>I built JBI Construction’s website around three questions homeowners ask when choosing a contractor. What kind of work do you do? Can I see examples? How do I get in touch about my project?</p>
+            <h4>What I built</h4>
+            <p>The homepage opens with a finished JBI project. The project gallery shows kitchens, baths, outdoor living spaces, and custom cabinetry. Paired before-and-after photos show how JBI changed a kitchen, a fireplace and living room, and a primary bath. A separate gallery shows the foundation reinforcement, structural supports, and framing behind the finished spaces.</p>
+            <p>I organized the site so visitors can jump straight to the work, transformations, or services. The services section explains JBI’s residential construction, project coordination, and renovation work. Tap-to-call links appear in the navigation, near the top of the page, and at the end.</p>
+            <h4>From project photos to a phone call</h4>
+            <p>A homeowner can see work similar to what they have in mind, check whether the project fits JBI’s services, and call from the same page to discuss it.</p>
+            <div className="website-design-actions">
+              <a className="text-link" href="https://jbiconstructionoc.com/">Visit the JBI Construction website</a>
+              <a className="text-link" href="/case-studies/jbi-construction.pdf" download>Download the case study (PDF)</a>
+              <Link className="text-link" href="/contact?service=website&from=website-design">Request a contractor website quote</Link>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
   );
