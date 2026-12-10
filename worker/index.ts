@@ -11,6 +11,8 @@ import { legacyProductRedirect } from "../lib/legacy-product-redirect";
 import { studioGateway } from "../lib/dmph-gateway.mjs";
 import { publicDemoVideo } from "../lib/public-demo-video.mjs";
 import { ownerAnalytics } from "../lib/owner-analytics";
+import { analyticsPeriod } from "../lib/owner-analytics-data";
+import { privateResponse } from "../lib/portal-auth";
 import { deliverPortalMail, type PortalMailEnv } from "../lib/portal-mail";
 import { handlePortal, portalConfig, portalOwnerSetup, publicPortalEnabled, type PortalEnv } from "../lib/portal";
 import { durableWebsiteIntake } from "../lib/portal-public-intake";
@@ -60,8 +62,18 @@ const worker = {
 
     const url = new URL(request.url);
     if (url.pathname === "/owner/analytics" || url.pathname === "/owner/analytics/") {
+      const hasPortalOwner = Boolean(portalConfig(env, url)?.ownerSubject);
+      if (hasPortalOwner && env.GA4_PORTAL_WIF_PROVIDER && env.GA4_PORTAL_WIF_PRIVATE_KEY) {
+        if (request.method !== "GET" && request.method !== "HEAD") {
+          return privateResponse(null, 405, { Allow: "GET, HEAD" });
+        }
+        if (url.searchParams.get("portal_setup") === "1") {
+          return privateResponse(request.method === "HEAD" ? null : "Not found", 404);
+        }
+        return privateResponse(null, 302, { Location: "/portal/analytics?days=" + analyticsPeriod(url).days });
+      }
       if (url.searchParams.get("portal_setup") === "1") return portalOwnerSetup(request, env);
-      return ownerAnalytics(request, env, Boolean(portalConfig(env, url)?.ownerSubject && env.GA4_REPORTING_WIF_PROVIDER));
+      return ownerAnalytics(request, env, hasPortalOwner && Boolean(env.GA4_REPORTING_WIF_PROVIDER));
     }
     const portal = await handlePortal(request, env);
     if (portal) {

@@ -16,7 +16,7 @@ export const marketingPaths = [
   "/insights/ai-automation-for-small-business", "/insights/first-ai-automation-project",
 ] as const;
 
-export const marketingEvents = ["page_view", "inquiry_success", "booking_click", "connected_frontiers_click", "contact_click", "phone_click", "email_click"] as const;
+export const marketingEvents = ["page_view", "inquiry_success", "booking_click", "connected_frontiers_click", "contact_click", "phone_click", "email_click", "demo_play"] as const;
 export const marketingDevices = ["unknown", "mobile", "desktop"] as const;
 const additionalServiceLinks = [
   { contact: "gis", href: "/gis-and-field-operations" },

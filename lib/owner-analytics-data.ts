@@ -1,3 +1,5 @@
+import { vendorDemos } from "./vendor-demos";
+
 export type ReportRow = {
   label: string;
   views: number;
@@ -14,6 +16,7 @@ export type OwnerAnalyticsSite = {
   landings: ReportRow[];
   topics: ReportRow[];
   recordings: ReportRow[];
+  demoPlays?: Array<{ label: string; count: number }>;
 };
 
 export const ownerSites = {
@@ -34,7 +37,7 @@ const stats = `
     'contact_click','phone_click','email_click','email_handoff','booking_click','walkthrough_click'
   ) THEN count END), 0) AS actions,
   COALESCE(SUM(CASE WHEN event = 'inquiry_success' THEN count END), 0) AS inquiries,
-  COALESCE(SUM(CASE WHEN event = 'recording_start' THEN count END), 0) AS starts,
+  COALESCE(SUM(CASE WHEN event IN ('recording_start','demo_play') THEN count END), 0) AS starts,
   COALESCE(SUM(CASE WHEN event = 'recording_complete' THEN count END), 0) AS finishes
 `;
 
@@ -45,7 +48,7 @@ export async function loadOwnerAnalytics(
 ): Promise<OwnerAnalyticsSite> {
   const scope = `FROM ${site.table} WHERE environment = 'production' AND day BETWEEN ? AND ?`;
   const statement = (dimension: string, options = "") =>
-    db.prepare(`SELECT ${dimension} AS label, ${stats} ${scope} ${options}`).bind(period.start, period.end);
+    db.prepare(`SELECT ${dimension} AS label, ${stats} ${scope} AND event <> 'demo_play' ${options}`).bind(period.start, period.end);
 
   const order = "ORDER BY inquiries DESC, actions DESC, views DESC, label";
   const queries = [
@@ -58,10 +61,13 @@ export async function loadOwnerAnalytics(
     queries.push(statement("recording", `AND recording <> 'none' GROUP BY recording
       HAVING starts > 0 OR finishes > 0 OR actions > 0 OR inquiries > 0
       ORDER BY inquiries DESC, starts DESC, finishes DESC, label LIMIT 12`));
+  } else {
+    queries.push(db.prepare(`SELECT service AS label, ${stats} ${scope}
+      AND event = 'demo_play' AND page = '/demos' GROUP BY service`).bind(period.start, period.end));
   }
 
-  const [totals, sources, landings, topics, recordings] = await db.batch<ReportRow>(queries);
-  if (!totals.results[0] || [totals, sources, landings, topics, recordings].some(result => result && !result.success)) {
+  const [totals, sources, landings, topics, videoActivity] = await db.batch<ReportRow>(queries);
+  if (!totals.results[0] || [totals, sources, landings, topics, videoActivity].some(result => result && !result.success)) {
     throw new Error("Marketing report query failed");
   }
   return {
@@ -69,6 +75,10 @@ export async function loadOwnerAnalytics(
     sources: sources.results,
     landings: landings.results,
     topics: topics.results,
-    recordings: recordings?.results ?? [],
+    recordings: site.hasRecordings ? videoActivity.results : [],
+    demoPlays: site.hasRecordings ? undefined : vendorDemos.map(demo => ({
+      label: demo.vendor,
+      count: videoActivity.results.find(row => row.label === demo.id)?.starts ?? 0,
+    })),
   };
 }

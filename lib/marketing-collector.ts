@@ -1,4 +1,5 @@
 import { marketingCampaigns, marketingChannels, marketingDevices, marketingEvents, publicMarketingPath, publicMarketingService } from "./marketing-events";
+import { vendorDemoId } from "./vendor-demos";
 
 type MetricsDatabase = { prepare(sql: string): { bind(...values: unknown[]): { run(): Promise<unknown> } } };
 const headers = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" };
@@ -33,9 +34,14 @@ export async function collectMarketingEvent(request: Request, db?: MetricsDataba
       || !publicMarketingPath(data.page) || !publicMarketingPath(data.landing)
       || !marketingChannels.includes(data.channel) || !marketingCampaigns.includes(data.campaign)
       || !marketingDevices.includes(data.device === undefined ? "unknown" : data.device)
-      || (data.service !== undefined && data.service !== "none" && !publicMarketingService(data.service))
       || typeof data.test !== "boolean"
       || (data.event === "inquiry_success" && data.page !== "/contact")) return reply(400);
+    const demo = data.event === "demo_play";
+    if (demo) {
+      if (data.page !== "/demos" || data.landing !== "/demos" || data.channel !== "direct"
+        || data.campaign !== "none" || (data.device !== undefined && data.device !== "unknown")
+        || !vendorDemoId(data.service)) return reply(400);
+    } else if (data.service !== undefined && data.service !== "none" && !publicMarketingService(data.service)) return reply(400);
     if (!db) return reply(503);
     try {
       await db.prepare(`INSERT INTO marketing_daily_v2 (day, event, page, landing, channel, campaign, environment, device, service, count)
