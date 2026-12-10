@@ -69,6 +69,11 @@ const providers = [
     linkLabel: "Explore managed cybersecurity",
     logo: null,
   },
+  {
+    name: "Fortinet",
+    // Fortinet’s official black-and-red RGB wordmark, supplied by Chris.
+    logo: { src: "/partners/fortinet.png", width: 2421, height: 667, includesName: true },
+  },
 ];
 
 export default function PartnersPage() {
@@ -98,12 +103,13 @@ export default function PartnersPage() {
                 )}
                 {!provider.logo?.includesName && provider.name}
               </h2>
-              <p className="partner-relationship">{provider.relationship}</p>
-              <p className="partner-description">{provider.description}</p>
-              <Link className="text-link" href={provider.href}>{provider.linkLabel}</Link>
+              {provider.relationship && <p className="partner-relationship">{provider.relationship}</p>}
+              {provider.description && <p className="partner-description">{provider.description}</p>}
+              {provider.href && <Link className="text-link" href={provider.href}>{provider.linkLabel}</Link>}
             </li>
           ))}
         </ul>
+        <p className="partner-trademark">Fortinet® is a trademark of Fortinet, Inc.</p>
 
         <section className="partner-project" aria-labelledby="partner-project-heading">
           <div>
