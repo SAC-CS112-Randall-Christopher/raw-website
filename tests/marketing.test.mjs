@@ -20,7 +20,10 @@ const discovery = loadTs("lib/discovery.ts", globals);
 const launch = loadTs("lib/launch-offer.ts", globals);
 const catalog = loadTs("lib/service-catalog.ts", globals, { "./launch-offer": launch });
 const definitions = loadTs("lib/marketing-events.ts", globals, { "./discovery": discovery, "./service-catalog": catalog });
-const { collectMarketingEvent } = loadTs("lib/marketing-collector.ts", globals, { "./marketing-events": definitions });
+const demos = loadTs("lib/vendor-demos.ts", globals);
+const { collectMarketingEvent } = loadTs("lib/marketing-collector.ts", globals, {
+  "./marketing-events": definitions, "./vendor-demos": demos,
+});
 const payload = { event: "booking_click", page: "/gis-and-field-operations", landing: "/gis-and-field-operations", channel: "google", campaign: "none", test: true };
 const request = (data = payload, extra = {}) => new Request("https://randallautomationworks.com/api/marketing-events", {
   method: "POST", headers: { Origin: "https://randallautomationworks.com", "Content-Type": "application/json", ...extra }, body: JSON.stringify(data),
@@ -61,6 +64,34 @@ test("measurement writes aggregate counters, isolates tests and rejects private 
   sqlite.close();
 });
 
+test("demo play counters only accept known demos and keep test starts separate", async () => {
+  const sqlite = new DatabaseSync(":memory:");
+  sqlite.exec(readFileSync(new URL("../db/marketing-metrics.sql", import.meta.url), "utf8"));
+  const db = { prepare: sql => ({ bind: (...values) => ({ run: async () => sqlite.prepare(sql).run(...values) }) }) };
+  try {
+    const demo = { event: "demo_play", page: "/demos", landing: "/demos", channel: "direct", campaign: "none", test: false, service: "huntress" };
+    const submit = (data, headers) => collectMarketingEvent(request(data, headers), db);
+    assert.equal((await submit(demo)).status, 204);
+    assert.equal((await submit(demo)).status, 204);
+    assert.equal((await submit({ ...demo, service: "level", test: true })).status, 204);
+    for (const field of [
+      { page: "/contact" }, { landing: "/contact" }, { service: "none" }, { service: undefined },
+      { service: "private@example.invalid" }, { service: "/website-design" },
+      { campaign: "website-design" }, { device: "desktop" }, { channel: "google" },
+      { email: "private@example.invalid" }, { event: "page_view" },
+    ]) assert.equal((await submit({ ...demo, ...field })).status, 400);
+    assert.equal((await submit(demo, { "Sec-GPC": "1" })).status, 204);
+    assert.equal((await submit(demo, { DNT: "1" })).status, 204);
+    const rows = sqlite.prepare("SELECT event,service,environment,count FROM marketing_report ORDER BY environment").all();
+    assert.deepEqual(rows.map(row => ({ ...row })), [
+      { event: "demo_play", service: "huntress", environment: "production", count: 2 },
+      { event: "demo_play", service: "level", environment: "test", count: 1 },
+    ]);
+  } finally {
+    sqlite.close();
+  }
+});
+
 function formHarness(providerOk, { googleEnabled = true } = {}) {
   const stored = new Map(), calls = [], statuses = [];
   const preferences = new Map(), scripts = [];
@@ -75,7 +106,10 @@ function formHarness(providerOk, { googleEnabled = true } = {}) {
     fetch: async (url, options) => { calls.push({ url, options }); return { ok: url === "/api/contact" ? providerOk : true, json: async () => ({ ok: providerOk }) }; },
     FormData: class extends FormData { constructor(form) { super(); for (const [key, value] of Object.entries(form.fields)) this.set(key, value); } },
   };
-  const client = loadTs("lib/marketing-client.ts", context, { "./marketing-events": definitions });
+  const analyticsPreference = loadTs("lib/analytics-preference.ts", context);
+  const client = loadTs("lib/marketing-client.ts", context, {
+    "./marketing-events": definitions, "./analytics-preference": analyticsPreference, "./vendor-demos": demos,
+  });
   const discovery = loadTs("lib/discovery.ts", context);
   const quotePricing = loadTs("lib/quote-pricing.ts", context, { "./launch-offer": launch, "./service-catalog": catalog });
   const contactServices = loadTs("lib/contact-services.ts", context, {
@@ -83,6 +117,7 @@ function formHarness(providerOk, { googleEnabled = true } = {}) {
   });
   const google = loadTs("lib/google-analytics.ts", context, {
     "./discovery": discovery, "./marketing-client": client, "./marketing-events": definitions, "./contact-services": contactServices,
+    "./analytics-preference": analyticsPreference,
   });
   const component = loadTs("components/contact-form.tsx", context, {
     react: { useState: value => [value, next => statuses.push(next)], useRef: value => ({ current: value }), useEffect() {}, useSyncExternalStore: (_subscribe, read) => read() },
@@ -97,6 +132,37 @@ function formHarness(providerOk, { googleEnabled = true } = {}) {
 function googleEvents(harness) {
   return Array.from(harness.context.window.dataLayer ?? []).filter(entry => entry.event === "raw_analytics");
 }
+
+test("browser demo measurement uses the current opt-in and QA isolation", () => {
+  const h = formHarness(true);
+  h.context.window.location.pathname = "/demos";
+  assert.equal(h.client.recordDemoPlay("huntress"), false);
+  h.google.chooseGoogleAnalytics("allowed");
+  assert.equal(h.client.demoPlayAllowed(), true);
+  assert.equal(h.client.recordDemoPlay("private@example.invalid"), false);
+  h.context.navigator.globalPrivacyControl = true;
+  assert.equal(h.client.recordDemoPlay("veeam"), false);
+  h.context.navigator.globalPrivacyControl = false;
+  h.context.navigator.doNotTrack = "1";
+  assert.equal(h.client.recordDemoPlay("veeam"), false);
+  h.context.navigator.doNotTrack = "0";
+  h.context.window.location.hostname = "preview.workers.dev";
+  assert.equal(h.client.recordDemoPlay("veeam"), false);
+  h.context.window.location.hostname = "randallautomationworks.com";
+  h.context.window.location.pathname = "/contact";
+  assert.equal(h.client.recordDemoPlay("veeam"), false);
+  h.context.window.location.pathname = "/demos";
+  h.context.window.location.search = "?measurement_test=1&email=never-measure";
+  assert.equal(h.client.recordDemoPlay("fortinet"), true);
+  h.context.window.location.search = "";
+  assert.equal(h.client.recordDemoPlay("veeam"), true);
+  h.google.chooseGoogleAnalytics("declined");
+  assert.equal(h.client.recordDemoPlay("level"), false);
+  assert.deepEqual(h.calls.map(call => JSON.parse(call.options.body)), ["fortinet", "veeam"].map(service => ({
+    event: "demo_play", page: "/demos", landing: "/demos", channel: "direct", campaign: "none", test: true, service,
+  })));
+  assert.ok(h.calls.every(call => call.options.credentials === "omit" && call.options.referrerPolicy === "no-referrer"));
+});
 
 test("inquiries count only after provider success and measurement never receives form values", async () => {
   const failed = formHarness(false);

@@ -3,7 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
-import { exportJWK, generateKeyPair, SignJWT } from "jose";
+import { exportJWK, exportPKCS8, generateKeyPair, jwtVerify, SignJWT } from "jose";
 import worker from "../dist/server/index.js";
 
 const origin = "https://randallautomationworks.com";
@@ -19,6 +19,7 @@ const schemas = [
 ];
 const context = { waitUntil() {}, passThroughOnException() {} };
 const googleFixtureKeys = await generateKeyPair("RS256");
+const portalFixtureKeys = await generateKeyPair("RS256", { extractable: true });
 
 function fixture(schema) {
   const raw = new DatabaseSync(":memory:");
@@ -100,7 +101,18 @@ async function environment(t, portalReports = false) {
     if (portalReports && url.href === accessIssuer + "/cdn-cgi/access/certs") return Response.json({ keys: [jwk] });
     if (portalReports && url.href === "https://sts.googleapis.com/v1/token") {
       reportRequests.push("federation");
-      assert.equal(init.body.get("audience"), env.GA4_REPORTING_WIF_PROVIDER);
+      if (env.GA4_PORTAL_WIF_PROVIDER) {
+        const provider = env.GA4_PORTAL_WIF_PROVIDER;
+        assert.equal(init.body.get("audience"), provider);
+        const { payload, protectedHeader } = await jwtVerify(init.body.get("subject_token"), portalFixtureKeys.publicKey, {
+          algorithms: ["RS256"], issuer: origin, subject: "raw-portal-owner", audience: "https:" + provider,
+          requiredClaims: ["exp", "iat"], maxTokenAge: "2m",
+        });
+        assert.equal(protectedHeader.kid, "raw-portal-ga4-v1");
+        assert.equal(payload.exp - payload.iat, 120);
+      } else {
+        assert.equal(init.body.get("audience"), env.GA4_REPORTING_WIF_PROVIDER);
+      }
       return Response.json({ access_token: "fixture-federation" });
     }
     if (portalReports && url.origin === "https://iamcredentials.googleapis.com") {
@@ -232,6 +244,49 @@ test("native portal GA4 requires both owner sessions and preserves separate tota
   assert.doesNotMatch(html, /fixture-reporting|fixture-federation|googletagmanager/);
   assert.equal((await request(other.cookie, valid)).status, 404);
   assert.doesNotMatch(await (await request(owner.cookie, "invalid")).text(), /<dt>Sessions<\/dt>/);
+});
+
+test("GA4 reports render with only the verified Google owner session when portal federation is configured", async t => {
+  const f = await environment(t, true);
+  f.env.GA4_PORTAL_WIF_PROVIDER = "//iam.googleapis.com/projects/1/locations/global/workloadIdentityPools/test/providers/google-only";
+  f.env.GA4_PORTAL_WIF_PRIVATE_KEY = await exportPKCS8(portalFixtureKeys.privateKey);
+  const owner = await f.signup("owner-google-subject", ownerEmail);
+  const other = await f.signup("applicant-subject", "applicant@example.invalid");
+  const wrongSubject = await f.signup("wrong-subject", ownerEmail);
+  assert.equal((await f.visit("/portal/analytics")).status, 401);
+  assert.equal((await f.visit("/portal/analytics", other.cookie)).status, 404);
+  assert.equal((await f.visit("/portal/analytics", wrongSubject.cookie)).status, 401);
+  const enrollment = randomUUID();
+  await f.success(await f.action("apply", other.cookie, { name: "Approved partner fixture", terms: "1.0" }, enrollment));
+  await f.success(await f.action("participation", owner.cookie, {
+    id: enrollment, version: "1", status: "approved", written: "yes", note: "Approved in fixture.",
+  }));
+  assert.equal((await f.visit("/portal/referrals", other.cookie)).status, 200);
+  assert.equal((await f.visit("/portal/analytics", other.cookie)).status, 404);
+  assert.equal((await f.visit("/portal/analytics", owner.cookie, { method: "HEAD" })).status, 200);
+  const retired = await f.visit("/owner/analytics?days=7");
+  assert.equal(retired.status, 302);
+  assert.equal(retired.headers.get("Location"), "/portal/analytics?days=7");
+  assert.equal((await f.visit("/owner/analytics?portal_setup=1", owner.cookie)).status, 404);
+  assert.equal((await f.visit("/owner/analytics", owner.cookie, { method: "POST" })).status, 405);
+  assert.deepEqual(f.reportRequests, []);
+
+  const page = await f.visit("/portal/analytics?days=7", owner.cookie);
+  assert.equal(page.status, 200);
+  assert.match(page.headers.get("Cache-Control"), /private, no-store/);
+  const report = await page.text();
+  assert.match(report, /<dt>Sessions<\/dt><dd>41<\/dd>/);
+  assert.match(report, /Randall Automation Works/);
+  assert.match(report, /Connected Frontiers/);
+  assert.doesNotMatch(report, /fixture-reporting|fixture-federation|PRIVATE KEY|googletagmanager/);
+  assert.ok(f.reportRequests.includes("federation"));
+
+  const before = f.reportRequests.length;
+  f.env.GA4_PORTAL_WIF_PRIVATE_KEY = "invalid key";
+  const degraded = await (await f.visit("/portal/analytics", owner.cookie)).text();
+  assert.match(degraded, /Connected Frontiers/);
+  assert.doesNotMatch(degraded, /<dt>Sessions<\/dt>/);
+  assert.equal(f.reportRequests.length, before);
 });
 
 test("Google authorization and portal sessions enforce owner identity and callback integrity", async t => {

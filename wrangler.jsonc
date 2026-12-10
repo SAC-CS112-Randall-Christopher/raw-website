@@ -35,6 +35,7 @@
     "ANALYTICS_ACCESS_AUDIENCE": "2816ebd560914ab77eb45d67e6812bb6b9a9319e4da76eaf07e4f516b3f44105",
     "ANALYTICS_OWNER_EMAIL": "chris@randallautomationworks.com",
     "GA4_REPORTING_WIF_PROVIDER": "//iam.googleapis.com/projects/726794214970/locations/global/workloadIdentityPools/raw-owner-analytics/providers/cloudflare-access",
+    "GA4_PORTAL_WIF_PROVIDER": "//iam.googleapis.com/projects/726794214970/locations/global/workloadIdentityPools/raw-portal-ga4/providers/raw-portal-worker",
     "RAW_PORTAL_ORIGIN": "https://randallautomationworks.com"
   },
   "triggers": { "crons": ["*/5 * * * *"] },

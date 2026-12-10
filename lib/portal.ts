@@ -2,7 +2,7 @@ import { affiliateProgramPath } from "./affiliate-program";
 import { hasOwnerAnalyticsAccess, loadOwnerAnalyticsPair, type OwnerAnalyticsEnv } from "./owner-analytics";
 import { analyticsPeriod } from "./owner-analytics-data";
 import { ownerAnalyticsReport } from "./owner-analytics-page";
-import { loadOwnerGa4 } from "./owner-ga4";
+import { loadOwnerGa4, loadPortalGa4 } from "./owner-ga4";
 import { beginLogin, canShowReceipt, clearReceipt, endSession, finishLogin, googleCallback, portalActor, portalPath,
   portalRoot, privateResponse, receiptRedirect, sameOriginPost, type Actor, type PortalConfig } from "./portal-auth";
 import { addQuestion, applyForAffiliate, correctCredit, idPattern, PortalProblem, recordEffort, recordPayment, recordPayout,
@@ -21,6 +21,8 @@ export type PortalEnv = OwnerAnalyticsEnv & {
   RAW_PORTAL_CRM_ORIGIN?: string;
   RAW_PORTAL_PUBLIC?: string;
   RAW_PORTAL_TEST_EMAIL?: string;
+  GA4_PORTAL_WIF_PROVIDER?: string;
+  GA4_PORTAL_WIF_PRIVATE_KEY?: string;
 };
 const production = "https://randallautomationworks.com";
 const cfOrigin = "https://app.connectedfrontiers.com";
@@ -232,9 +234,17 @@ export async function handlePortal(request: Request, env: PortalEnv) {
         if (actor.role !== "owner") return denied(actor);
         if (request.method === "HEAD") return privateResponse(null, 200);
         const period = analyticsPeriod(url);
-        const safeGoogleReport = async () => url.origin === production && await hasOwnerAnalyticsAccess(request, env)
-          ? loadOwnerGa4(env.GA4_REPORTING_WIF_PROVIDER, request.headers.get("Cf-Access-Jwt-Assertion"), period.days)
-          : { configured: false, live: null, history: null };
+        const safeGoogleReport = async () => {
+          if (url.origin === production) {
+            if (env.GA4_PORTAL_WIF_PROVIDER && env.GA4_PORTAL_WIF_PRIVATE_KEY) {
+              return loadPortalGa4(env.GA4_PORTAL_WIF_PROVIDER, env.GA4_PORTAL_WIF_PRIVATE_KEY, period.days);
+            }
+            if (await hasOwnerAnalyticsAccess(request, env)) {
+              return loadOwnerGa4(env.GA4_REPORTING_WIF_PROVIDER, request.headers.get("Cf-Access-Jwt-Assertion"), period.days);
+            }
+          }
+          return { configured: false, live: null, history: null };
+        };
         const [{ raw, cf }, ga4] = await Promise.all([
           loadOwnerAnalyticsPair(url, env, period),
           safeGoogleReport(),

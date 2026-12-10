@@ -119,6 +119,9 @@ function siteCard(name: string, id: string, data: OwnerAnalyticsSite | null) {
       <div><dt>Contact actions</dt><dd>${formatter.format(totals.actions)}</dd></div>
       <div><dt>Form inquiries</dt><dd>${formatter.format(totals.inquiries)}</dd></div>
     </dl>` : '<p class="message">This site’s report is temporarily unavailable. Refresh to try again.</p>'}
+    ${data?.demoPlays ? `<h3>Vendor demo plays</h3>
+      ${table(data.demoPlays, "Demo", [["count", "Plays"]], label => label)}
+      <p class="message">Counts the first playback of each embedded demo during a page visit with analytics allowed. Direct YouTube views are separate.</p>` : ""}
     ${data?.sources.length ? siteReport(data, id === "connected-frontiers") : ""}
     ${data && !data.sources.length ? '<p class="message">No measured activity in this period.</p>' : ""}
   </section>`;

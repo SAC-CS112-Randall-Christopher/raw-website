@@ -1,13 +1,15 @@
 import { publicServices } from "./discovery";
 import { contactServiceOptions } from "./contact-services";
+import { analyticsPreferenceKey, googleAnalyticsPreference, saveAnalyticsPreference } from "./analytics-preference";
 import { marketingContext, marketingTestSession, measurementAllowed } from "./marketing-client";
 import { acquisitionCampaigns, marketingCampaign, publicMarketingPath } from "./marketing-events";
+
+export { googleAnalyticsPreference } from "./analytics-preference";
 
 const containerId = "GTM-KGVBPGTB";
 const measurementId = "G-SDD366LEYM";
 const legacyDisableKey = "ga-disable-G-RM5TK39Z4D";
 const enabled = process.env.NEXT_PUBLIC_RAW_GOOGLE_ANALYTICS_ENABLED === "true";
-const preferenceKey = "raw-google-analytics-v1";
 const preferenceEvent = "raw-google-analytics-preference";
 const disableKey = `ga-disable-${measurementId}` as const;
 const googleWindow = () => window as Window & { dataLayer?: unknown[]; [disableKey]?: boolean; [legacyDisableKey]?: boolean };
@@ -22,8 +24,6 @@ const referralOrigins = [
 export type GoogleEvent = "page_view" | "service_page_view" | "generate_lead" | "booking_click"
   | "phone_click" | "email_click" | "connected_frontiers_click";
 
-type Preference = "allowed" | "declined" | "unselected";
-let temporaryPreference: Preference | undefined;
 let started = false;
 let lastPage: string | undefined;
 let pageReferrer = "";
@@ -41,18 +41,9 @@ export function crossesGoogleAnalyticsBoundary(target: URL): boolean {
     && !!publicMarketingPath(window.location.pathname) !== !!publicMarketingPath(target.pathname);
 }
 
-export function googleAnalyticsPreference(): Preference {
-  if (temporaryPreference) return temporaryPreference;
-  try {
-    const value = localStorage.getItem(preferenceKey);
-    if (value === "allowed" || value === "declined") return value;
-  } catch { /* Keep the default when browser storage is unavailable. */ }
-  return "unselected";
-}
-
 export function subscribeToGoogleAnalyticsPreference(onChange: () => void) {
   function onStorage(event: StorageEvent) {
-    if (event.key !== preferenceKey && event.key !== null) return;
+    if (event.key !== analyticsPreferenceKey && event.key !== null) return;
     // Re-check even if the page does not currently show the preference control.
     if (googleAnalyticsPreference() !== "allowed") stopGoogleAnalytics();
     onChange();
@@ -66,12 +57,7 @@ export function subscribeToGoogleAnalyticsPreference(onChange: () => void) {
 }
 
 export function chooseGoogleAnalytics(preference: "allowed" | "declined") {
-  temporaryPreference = undefined;
-  try {
-    localStorage.setItem(preferenceKey, preference);
-  } catch {
-    temporaryPreference = preference;
-  }
+  saveAnalyticsPreference(preference);
   if (preference === "declined") {
     stopGoogleAnalytics();
     try {

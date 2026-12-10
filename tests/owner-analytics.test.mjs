@@ -43,6 +43,9 @@ test("the real Worker verifies Access and reads both D1 reports only after autho
     add.run(dateAgo(28), "page_view", "/", "/", "social", "none", "production", "desktop", "none", 8888);
     add.run(dateAgo(1), "inquiry_success", "/contact", "/website-design", "social", "none", "test", "mobile", "none", 9999);
     add.run(dateAgo(-1), "booking_click", "/", "/", "direct", "none", "production", "desktop", "none", 7777);
+    add.run(dateAgo(1), "demo_play", "/demos", "/demos", "direct", "none", "production", "unknown", "huntress", 3);
+    add.run(dateAgo(10), "demo_play", "/demos", "/demos", "direct", "none", "production", "unknown", "huntress", 7);
+    add.run(dateAgo(1), "demo_play", "/demos", "/demos", "direct", "none", "test", "unknown", "huntress", 9997);
   });
   const cf = fixtureDb(`CREATE TABLE marketing_daily (
     day TEXT, event TEXT, page TEXT, landing TEXT, channel TEXT, topic TEXT,
@@ -115,12 +118,17 @@ test("the real Worker verifies Access and reads both D1 reports only after autho
       assert.match(card, /Landing pages before contact[\s\S]*<\/details>/);
     }
     assert.match(html, /<th scope="row">Google<\/th>\s*<td>12<\/td><td>0<\/td><td>2<\/td>/);
+    assert.equal(html.match(/Vendor demo plays/g)?.length, 1);
+    assert.match(html, /<th scope="row">Huntress<\/th>\s*<td>3<\/td>/);
+    assert.match(html, /<th scope="row">Veeam<\/th>\s*<td>0<\/td>/);
+    assert.doesNotMatch(html, /9,997|<th scope="row">Direct \/ unknown<\/th>/);
     assert.match(html, /Build a customer’s equipment quote<\/th>\s*<td>5<\/td><td>3<\/td><td>2<\/td><td>1<\/td>/);
     assert.doesNotMatch(html, /9999|9,999|owner@example|<script/);
     const wide = await (await visit(path + "/?days=28", { auth: good })).text();
     assert.match(wide, /aria-current="page">28 days/);
     assert.match(wide, /<dt>Page views<\/dt><dd>82<\/dd>/);
     assert.match(wide, /Social<\/th>\s*<td>0<\/td><td>4<\/td><td>0<\/td>/);
+    assert.match(wide, /<th scope="row">Huntress<\/th>\s*<td>10<\/td>/);
     assert.doesNotMatch(wide, /8,888|7,777|9,999/);
     const partial = await visit(path, { auth: good, environment: { ...env, CONNECTED_FRONTIERS_METRICS: undefined } });
     assert.equal(partial.status, 200);
