@@ -90,6 +90,45 @@ test("shows trusted providers with their actual relationship, artwork and servic
 });
 
 
+test("renders all published partner slides with text, individually downloadable assets and the original archive", async () => {
+  const [gallery, partners, sitemap] = await Promise.all(
+    ["/partner-graphics", "/partners", "/sitemap.xml"].map(renderReviewPage),
+  );
+  assert.match(gallery, /<h1>Partner graphics<\/h1>/);
+  assert.equal(metaContent(gallery, "robots"), "noindex, follow");
+  assert.equal(canonicalUrl(gallery), "https://randallautomationworks.com/partner-graphics");
+  assert.doesNotMatch(partners, /Partner graphics|partner-graphics|partner-series|partner-slide/);
+  assert.doesNotMatch(sitemap, /https:\/\/randallautomationworks\.com\/partner-graphics<\/loc>/);
+  const panels = gallery.match(/<details class="partner-series">[\s\S]*?<\/details>/g) ?? [];
+  assert.equal(panels.length, 5);
+  const folders = ["DigitalOcean", "Google-Cloud", "Fortinet", "Veeam", "Backblaze"];
+  const files = ["01-What-it-offers.png", "02-What-stands-out.png", "03-Small-business-example.png", "04-How-it-fits-with-RAW.png"];
+  for (const [position, panel] of panels.entries()) {
+    assert.match(panel, /<summary>[\s\S]*?<\/summary>/);
+    assert.ok(panel.includes(folders[position].replaceAll("-", " ")));
+    const slides = panel.match(/<figure class="partner-slide">[\s\S]*?<\/figure>/g) ?? [];
+    assert.equal(slides.length, 4);
+    for (const [index, slide] of slides.entries()) {
+      const asset = "affiliate-kit/partner-graphics/" + folders[position] + "/" + files[index];
+      assert.ok(slide.includes('src="/' + asset + '"'), asset);
+      assert.match(slide, /<img[^>]*alt="[^"]{50,}"[^>]*>/);
+      assert.match(slide, /<figcaption>[\s\S]*<h2>[^<]+<\/h2>[\s\S]*<dl>[\s\S]*<dt>[^<]+<\/dt><dd>[^<]+<\/dd>/);
+      assert.ok(slide.includes('href="/' + asset + '"'), asset);
+      assert.ok(slide.includes('download="' + folders[position] + "-" + files[index] + '"'), asset);
+      const bytes = await readFile(new URL("../dist/client/" + asset, import.meta.url));
+      assert.equal(bytes.subarray(1, 4).toString(), "PNG");
+      assert.equal(bytes.readUInt32BE(16), 1280);
+      assert.equal(bytes.readUInt32BE(20), 720);
+      assert.deepEqual(bytes, await readFile(new URL("../public/" + asset, import.meta.url)));
+    }
+  }
+  const archive = "affiliate-kit/partner-graphics/RAW-Partner-Marketing-Graphics.zip";
+  assert.match(gallery, /<a(?=[^>]*href="\/affiliate-kit\/partner-graphics\/RAW-Partner-Marketing-Graphics\.zip")(?=[^>]*download="")[^>]*>/);
+  const archiveBytes = await readFile(new URL("../dist/client/" + archive, import.meta.url));
+  assert.equal(archiveBytes.readUInt32LE(0), 0x04034b50);
+  assert.deepEqual(archiveBytes, await readFile(new URL("../public/" + archive, import.meta.url)));
+});
+
 test("shows the founder's verified credentials on About with their original badges and verification links", async () => {
   const [about, partners] = await Promise.all(["/about", "/partners"].map(renderReviewPage));
   const credentials = about.match(/<section\b[^>]*\bid="credentials"[^>]*>[\s\S]*?<\/section>/)?.[0];
