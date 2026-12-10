@@ -1,6 +1,8 @@
 import { affiliateProgramPath } from "./affiliate-program";
 import { hasOwnerAnalyticsAccess, loadOwnerAnalyticsPair, type OwnerAnalyticsEnv } from "./owner-analytics";
+import { analyticsPeriod } from "./owner-analytics-data";
 import { ownerAnalyticsReport } from "./owner-analytics-page";
+import { loadOwnerGa4 } from "./owner-ga4";
 import { beginLogin, canShowReceipt, clearReceipt, endSession, finishLogin, googleCallback, portalActor, portalPath,
   portalRoot, privateResponse, receiptRedirect, sameOriginPost, type Actor, type PortalConfig } from "./portal-auth";
 import { addQuestion, applyForAffiliate, correctCredit, idPattern, PortalProblem, recordEffort, recordPayment, recordPayout,
@@ -227,16 +229,25 @@ export async function handlePortal(request: Request, env: PortalEnv) {
     const crm = httpsOrigin(env.RAW_PORTAL_CRM_ORIGIN) ?? cfOrigin;
     switch (tab) {
       case "analytics": {
-        const { period, raw, cf } = await loadOwnerAnalyticsPair(url, env);
+        if (actor.role !== "owner") return denied(actor);
+        if (request.method === "HEAD") return privateResponse(null, 200);
+        const period = analyticsPeriod(url);
+        const safeGoogleReport = async () => url.origin === production && await hasOwnerAnalyticsAccess(request, env)
+          ? loadOwnerGa4(env.GA4_REPORTING_WIF_PROVIDER, request.headers.get("Cf-Access-Jwt-Assertion"), period.days)
+          : { configured: false, live: null, history: null };
+        const [{ raw, cf }, ga4] = await Promise.all([
+          loadOwnerAnalyticsPair(url, env, period),
+          safeGoogleReport(),
+        ]);
         let conversions: string | null = null;
         try {
           conversions = await referralConversionView(db, period.days);
         } catch {
           // Aggregate website data remains readable if the operational store is unavailable.
         }
-        body = ownerAnalyticsReport(period, raw, cf) + (conversions ??
+        body = ownerAnalyticsReport(period, raw, cf, ga4) + (conversions ??
           '<section class="panel"><h2>Inquiry outcomes</h2><p>Referral reporting is temporarily unavailable.</p></section>');
-        if (!raw && !cf && conversions === null) status = 503;
+        if (!raw && !cf && !ga4.live && !ga4.history && conversions === null) status = 503;
         break;
       }
       case "affiliates": body = await affiliateView(db, url, id); break;

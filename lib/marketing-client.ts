@@ -1,4 +1,4 @@
-import { contactLinkService, marketingCampaign, marketingChannel, marketingChannels, publicMarketingPath, publicMarketingService, type MarketingContext, type MarketingEvent } from "./marketing-events";
+import { acquisitionCampaigns, contactLinkService, marketingAcquisition, marketingCampaign, marketingChannel, marketingChannels, publicMarketingPath, publicMarketingService, type MarketingContext, type MarketingEvent } from "./marketing-events";
 
 const contextKey = "raw-marketing-context-v1";
 
@@ -20,17 +20,18 @@ export function marketingContext(): MarketingContext | null {
   const query = new URLSearchParams(window.location.search);
   const testChoice = query.get("measurement_test");
   const service = landing === "/contact" ? contactLinkService(window.location.search) : publicMarketingService(landing);
-  const businessProfile = query.get("utm_source") === "google" && query.get("utm_medium") === "organic"
-    && query.get("utm_campaign") === "business-profile";
   try {
     const saved = JSON.parse(sessionStorage.getItem(contextKey) ?? "null");
     const previousLanding = typeof saved?.landing === "string" ? publicMarketingPath(saved.landing) : null;
     const previousChannel = marketingChannels.find(channel => channel === saved?.channel);
+    const incomingCampaign = marketingAcquisition(query);
+    const firstCampaign = incomingCampaign ?? acquisitionCampaigns.find(campaign => campaign.name === saved?.acquisitionCampaign);
     const context = {
-      landing: previousLanding ?? landing,
-      channel: previousChannel ?? (businessProfile ? "google" : marketingChannel(document.referrer)),
+      landing: incomingCampaign ? landing : previousLanding ?? landing,
+      channel: firstCampaign?.channel ?? previousChannel ?? marketingChannel(document.referrer),
       test: testChoice === "1" || (testChoice !== "0" && saved?.test === true),
-      service: service ?? publicMarketingService(saved?.service) ?? "none",
+      service: service ?? (incomingCampaign ? null : publicMarketingService(saved?.service)) ?? "none",
+      acquisitionCampaign: firstCampaign?.name ?? null,
     };
     sessionStorage.setItem(contextKey, JSON.stringify(context));
     return context;
@@ -47,7 +48,13 @@ export function recordMarketingEvent(event: MarketingEvent, linkedService?: stri
     if (!context || !page) return;
     const compactTouch = window.matchMedia?.("(pointer: coarse) and (max-width: 1024px)");
     const device = compactTouch ? (compactTouch.matches ? "mobile" : "desktop") : "unknown";
-    const body = { event, page, ...context, service: publicMarketingService(linkedService) ?? context.service, device, campaign: marketingCampaign(window.location.search) };
+    const campaign = marketingCampaign(window.location.search);
+    const body = {
+      event, page, landing: context.landing, channel: context.channel, test: context.test,
+      service: linkedService === null ? "none" : publicMarketingService(linkedService) ?? context.service, device,
+      campaign: event === "inquiry_success" && context.acquisitionCampaign
+        ? context.acquisitionCampaign : campaign === "none" ? context.acquisitionCampaign ?? "none" : campaign,
+    };
     void fetch("/api/marketing-events", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body), keepalive: true, credentials: "omit", referrerPolicy: "no-referrer",

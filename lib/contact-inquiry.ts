@@ -2,7 +2,7 @@ import { contactLocation, contactServiceLabel, deliveryOption, engagementLabel, 
 import { billingTerm, currency, formatCents, launchOffer, monthlyBilling, separateChargeNote } from "./launch-offer";
 import { needsQuantityQuote, quantityLabel, quotePricing, validQuantity } from "./quote-pricing";
 import { monthlyMinimum, quoteOptionById } from "./service-catalog";
-import { marketingCampaigns, marketingChannels, publicMarketingPath } from "./marketing-events";
+import { acquisitionCampaigns, marketingCampaigns, marketingChannels, publicMarketingPath } from "./marketing-events";
 import { handleWebsiteSubmission, submissionText, type WebsiteIntake } from "./website-submission";
 
 const quoteOverrideFields = [
@@ -45,6 +45,7 @@ function inquiryPayload(fields: Record<string, unknown>) {
   const landing = publicMarketingPath(text("website_landing_page", 160));
   const channel = marketingChannels.find(item => item === fields.website_source);
   const campaign = marketingCampaigns.find(item => item === fields.website_service_link);
+  const acquisition = acquisitionCampaigns.find(item => item.name === fields.website_campaign);
   return {
     _subject: "New Randall Automation Works website inquiry",
     name, email, organization, phone, message, location,
@@ -83,6 +84,7 @@ function inquiryPayload(fields: Record<string, unknown>) {
       ...(!amount && option && "items" in option && { package_components: JSON.stringify(option.items) }),
     }),
     ...(landing && channel && { website_landing_page: landing, website_source: channel, website_service_link: campaign ?? "none" }),
+    ...(landing && channel === acquisition?.channel && acquisition && { website_campaign: acquisition.name }),
   };
 }
 

@@ -6,7 +6,7 @@ The current site sends visitors to Connected Frontiers for its publicly publishe
 
 ## Owner dashboard
 
-Bookmark `https://randallautomationworks.com/owner/analytics`. Cloudflare Access signs in the approved owner. The page reads both sites’ production aggregates for the last 7 or 28 UTC days, including the current day. Form inquiry counts are provider acknowledgments. Contact actions include clicks to get in touch or schedule. Landing pages show where a measured session began. The latest measured service, topic, or recording supplies additional context when available.
+Open Analytics in the [RAW affiliate portal](https://randallautomationworks.com/portal/analytics). The Google portal owner account and existing Cloudflare Access verification are required for GA4. Both sites’ production aggregates cover the last 7 or 28 UTC days, including the current day. Form inquiry counts here are provider acknowledgments. RAW's portal also stores public inquiries before Formspree delivery and records partner applications and referrals directly. See Referrals and Campaign results for qualified inquiries, held consultations and recorded payments.
 
 The Worker validates the Cloudflare Access application token for the canonical RAW hostname, using the configured Access issuer, application audience, and exact owner email. The separately managed Access application policy restricts sign-in to the approved owner. Its scope is the dashboard path. The page is uncached and uses the existing RAW D1 binding plus `CONNECTED_FRONTIERS_METRICS` for read-only queries. The `ANALYTICS_ACCESS_ISSUER`, `ANALYTICS_ACCESS_AUDIENCE` and `ANALYTICS_OWNER_EMAIL` settings in Wrangler must match the Access app and policy. A missing binding degrades the corresponding report to an unavailable message.
 
@@ -79,6 +79,14 @@ The Worker sets a content security policy on measured public HTML that permits c
 | `phone_click`, `email_click` | A click to open the phone or email app. |
 | `connected_frontiers_click` | A click to the Connected Frontiers site. |
 
-Acquisition uses allowlisted referring sites plus the broad source category. For a Google Business Profile link, the accepted campaign is `utm_source=google&utm_medium=organic&utm_campaign=business-profile`. The site maps this exact combination into GA4 campaign fields and drops other UTM text. The profile itself has not been changed.
+Acquisition uses allowlisted referring sites plus the broad source category. Only these exact UTM combinations are recognized. The accepted campaign follows the visitor through internal navigation. Other UTM values and personal information are excluded. An accepted tagged campaign identifies a marketing source and does not assign commission credit.
+
+| Source | Query |
+| --- | --- |
+| Google Business Profile | `utm_source=google&utm_medium=organic&utm_campaign=business-profile` |
+| Business card QR | `utm_source=business-card&utm_medium=qr&utm_campaign=raw-business-card` |
+| Partner website link | `utm_source=partner&utm_medium=referral&utm_campaign=raw-partner-referral` |
+
+Register an event-scoped GA4 custom dimension named **RAW service** with event parameter `service`. The contact form measures the allowlisted service selected in a successful submission. The portal joins it with GA4 session source, medium and campaign. New custom dimensions may take time to become available. Existing GA4 and RAW/CF reports remain usable during that period.
 
 See [Google consent mode](https://developers.google.com/tag-platform/security/concepts/consent-mode), [GA4 page views](https://developers.google.com/analytics/devguides/collection/ga4/views), and [Next.js third-party integration guidance](https://nextjs.org/docs/app/guides/third-party-libraries).

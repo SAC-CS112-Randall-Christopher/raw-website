@@ -12,7 +12,7 @@ import { studioGateway } from "../lib/dmph-gateway.mjs";
 import { publicDemoVideo } from "../lib/public-demo-video.mjs";
 import { ownerAnalytics } from "../lib/owner-analytics";
 import { deliverPortalMail, type PortalMailEnv } from "../lib/portal-mail";
-import { handlePortal, portalOwnerSetup, publicPortalEnabled, type PortalEnv } from "../lib/portal";
+import { handlePortal, portalConfig, portalOwnerSetup, publicPortalEnabled, type PortalEnv } from "../lib/portal";
 import { durableWebsiteIntake } from "../lib/portal-public-intake";
 
 interface Env extends PortalEnv, PortalMailEnv {
@@ -61,7 +61,7 @@ const worker = {
     const url = new URL(request.url);
     if (url.pathname === "/owner/analytics" || url.pathname === "/owner/analytics/") {
       if (url.searchParams.get("portal_setup") === "1") return portalOwnerSetup(request, env);
-      return ownerAnalytics(request, env);
+      return ownerAnalytics(request, env, Boolean(portalConfig(env, url)?.ownerSubject && env.GA4_REPORTING_WIF_PROVIDER));
     }
     const portal = await handlePortal(request, env);
     if (portal) {

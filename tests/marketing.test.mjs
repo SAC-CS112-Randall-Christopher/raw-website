@@ -77,10 +77,12 @@ function formHarness(providerOk, { googleEnabled = true } = {}) {
   };
   const client = loadTs("lib/marketing-client.ts", context, { "./marketing-events": definitions });
   const discovery = loadTs("lib/discovery.ts", context);
-  const google = loadTs("lib/google-analytics.ts", context, { "./discovery": discovery, "./marketing-client": client, "./marketing-events": definitions });
   const quotePricing = loadTs("lib/quote-pricing.ts", context, { "./launch-offer": launch, "./service-catalog": catalog });
   const contactServices = loadTs("lib/contact-services.ts", context, {
     "./discovery": discovery, "./launch-offer": launch, "./quote-pricing": quotePricing, "./service-catalog": catalog,
+  });
+  const google = loadTs("lib/google-analytics.ts", context, {
+    "./discovery": discovery, "./marketing-client": client, "./marketing-events": definitions, "./contact-services": contactServices,
   });
   const component = loadTs("components/contact-form.tsx", context, {
     react: { useState: value => [value, next => statuses.push(next)], useRef: value => ({ current: value }), useEffect() {}, useSyncExternalStore: (_subscribe, read) => read() },
@@ -88,7 +90,7 @@ function formHarness(providerOk, { googleEnabled = true } = {}) {
     "../lib/launch-offer": launch, "../lib/quote-pricing": quotePricing, "./recurring-price": { RecurringPrice() { return null; } },
     "./affiliate-portal-sign-in": { useAffiliatePortalEnabled: () => false },
   });
-  const form = { fields: { name: "Test only", email: "test@example.invalid", message: "Private message", consent: "on" }, reportValidity: () => true, resets: 0, reset() { this.resets++; } };
+  const form = { fields: { name: "Test only", email: "test@example.invalid", message: "Private message", consent: "on", service: "gis" }, reportValidity: () => true, resets: 0, reset() { this.resets++; } };
   return { context, client, google, scripts, reloads: () => reloads, form, calls, statuses, submit: component.ContactForm().props.onSubmit };
 }
 
@@ -118,6 +120,7 @@ test("inquiries count only after provider success and measurement never receives
   assert.equal(JSON.parse(event.options.body).service, "/gis-and-field-operations");
   assert.doesNotMatch(event.options.body, /example.invalid|Private message|never-measure|Test only/);
   assert.deepEqual(googleEvents(success).map(event => event.raw_event_name), ["page_view", "generate_lead"]);
+  assert.equal(googleEvents(success).at(-1).raw_service, "gis");
   assert.doesNotMatch(JSON.stringify(googleEvents(success)), /example.invalid|Private message|never-measure|Test only/);
 });
 
@@ -266,6 +269,32 @@ test("Google campaign attribution accepts the Business Profile campaign and disc
     assert.equal(payload.find(item => item[1] === "campaign_name")?.[2], campaign === "business-profile" ? campaign : undefined);
     assert.equal(googleEvents(h)[0].raw_traffic_channel, campaign === "business-profile" ? "google" : "direct");
   }
+});
+
+test("approved campaign survives navigation and a form uses the submitted service only", async () => {
+  const h = formHarness(true);
+  const { location } = h.context.window;
+  location.pathname = "/website-design";
+  location.search = "";
+  h.client.recordMarketingEvent("page_view");
+  location.pathname = "/it-services";
+  location.search = "?utm_source=partner&utm_medium=referral&utm_campaign=raw-partner-referral&utm_content=never-measure";
+  h.client.recordMarketingEvent("page_view");
+  location.pathname = "/contact";
+  location.search = "?service=it&from=website-design";
+  h.form.fields.service = "";
+  h.google.chooseGoogleAnalytics("allowed");
+  h.google.updateGoogleAnalytics();
+  await h.submit({ preventDefault() {}, currentTarget: h.form });
+  const sent = JSON.parse(h.calls.find(call => call.url === "/api/contact").options.body);
+  assert.equal(sent.website_landing_page, "/it-services");
+  assert.equal(sent.website_service_link, "website-design");
+  assert.equal(sent.website_campaign, "raw-partner-referral");
+  const aggregate = JSON.parse(h.calls.at(-1).options.body);
+  assert.equal(aggregate.campaign, "raw-partner-referral");
+  assert.equal(aggregate.service, "none");
+  assert.equal(googleEvents(h).at(-1).raw_service, "none");
+  assert.doesNotMatch(JSON.stringify(h.context.window.dataLayer), /never-measure|Private message|example.invalid/);
 });
 
 test("privacy preferences, blocked storage and failed analytics do not break the inquiry", async () => {

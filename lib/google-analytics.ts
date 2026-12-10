@@ -1,6 +1,7 @@
 import { publicServices } from "./discovery";
+import { contactServiceOptions } from "./contact-services";
 import { marketingContext, marketingTestSession, measurementAllowed } from "./marketing-client";
-import { marketingCampaign, publicMarketingPath } from "./marketing-events";
+import { acquisitionCampaigns, marketingCampaign, publicMarketingPath } from "./marketing-events";
 
 const containerId = "GTM-KGVBPGTB";
 const measurementId = "G-SDD366LEYM";
@@ -18,10 +19,6 @@ const referralOrigins = [
   "https://www.instagram.com", "https://x.com", "https://t.co",
 ];
 
-const approvedCampaigns = [
-  { source: "google", medium: "organic", name: "business-profile", channel: "google" },
-] as const;
-
 export type GoogleEvent = "page_view" | "service_page_view" | "generate_lead" | "booking_click"
   | "phone_click" | "email_click" | "connected_frontiers_click";
 
@@ -31,7 +28,7 @@ let started = false;
 let lastPage: string | undefined;
 let pageReferrer = "";
 let documentIsPublic: boolean | undefined;
-let acquisitionCampaign: typeof approvedCampaigns[number] | undefined;
+let acquisitionCampaign: typeof acquisitionCampaigns[number] | undefined;
 
 export function googleAnalyticsAvailable() {
   return enabled && measurementAllowed() && !!publicMarketingPath(window.location.pathname)
@@ -130,9 +127,8 @@ export function updateGoogleAnalytics() {
     target.dataLayer.push({ raw_analytics_allowed: true });
     googleCommand("set", "allow_google_signals", false);
     googleCommand("set", "allow_ad_personalization_signals", false);
-    const query = new URLSearchParams(window.location.search);
-    acquisitionCampaign = approvedCampaigns.find(campaign => campaign.source === query.get("utm_source")
-      && campaign.medium === query.get("utm_medium") && campaign.name === query.get("utm_campaign"));
+    const campaignName = marketingContext()?.acquisitionCampaign;
+    acquisitionCampaign = acquisitionCampaigns.find(campaign => campaign.name === campaignName);
     if (acquisitionCampaign) {
       googleCommand("set", "campaign_source", acquisitionCampaign.source);
       googleCommand("set", "campaign_medium", acquisitionCampaign.medium);
@@ -158,7 +154,7 @@ function stopGoogleAnalytics() {
   if (started) googleWindow()[disableKey] = true;
 }
 
-export function recordGoogleEvent(event: GoogleEvent) {
+export function recordGoogleEvent(event: GoogleEvent, selectedService?: unknown) {
   try {
     if (!started || !googleAnalyticsAvailable() || googleAnalyticsPreference() !== "allowed") return;
     const target = googleWindow();
@@ -171,7 +167,9 @@ export function recordGoogleEvent(event: GoogleEvent) {
       raw_page_referrer: pageReferrer,
       raw_traffic_channel: acquisitionCampaign?.channel ?? marketingContext()?.channel ?? "direct",
       raw_service_link: marketingCampaign(window.location.search),
-      raw_service: publicServices.find(service => service.href === page)?.contact ?? "none",
+      raw_service: (event === "generate_lead"
+        ? contactServiceOptions.find(option => option.value === selectedService)?.value
+        : publicServices.find(service => service.href === page)?.contact) ?? "none",
     });
   } catch { /* Measurement must never block an inquiry or navigation. */ }
 }

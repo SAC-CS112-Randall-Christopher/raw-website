@@ -3,11 +3,14 @@ import { digest, idPattern, randomToken, type Actor } from "./portal-auth";
 
 export const portalChannels = {
   google: "Google profile / search",
+  google_profile: "Google Business Profile link",
   linkedin: "LinkedIn Services",
   group: "Owner communities",
   alignable: "Alignable",
   nextdoor: "Nextdoor",
   local: "Local networking",
+  business_card: "Business card QR",
+  partner_link: "Partner website link",
   clutch: "Clutch",
   affiliate: "Affiliate introduction",
   direct: "Direct / unknown",
