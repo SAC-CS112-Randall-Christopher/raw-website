@@ -135,6 +135,12 @@ test("website design shows the public portfolio and routes visitors to a website
   const html = await render(path);
   assert.ok(html.includes(`rel="canonical" href="https://randallautomationworks.com${path}"`));
   assert.match(html, /<h1>I built the website you’re on right now\.<\/h1>/);
+  assert.ok(html.includes('href="#jbi-construction-case-study"'));
+  const caseStudy = html.match(/<article[^>]+id="jbi-construction-case-study"[^>]*>([\s\S]*?)<\/article>/)?.[1];
+  assert.ok(caseStudy?.includes('id="jbi-case-study-heading"'));
+  assert.ok(caseStudy.includes('href="/case-studies/jbi-construction.pdf"'));
+  assert.ok(caseStudy.includes('href="https://jbiconstructionoc.com/"'));
+  assert.ok(caseStudy.includes('href="/contact?service=website&amp;from=website-design"'));
   assert.ok(html.includes('href="/contact?service=website&amp;from=website-design"'));
   for (const image of ["raw", "jbi-construction", "true-to-plan", "connected-frontiers"]) {
     assert.ok(html.includes(`src="/images/website-design/${image}.webp"`), image);
