@@ -58,6 +58,7 @@ test("shows trusted providers with their actual relationship, artwork and servic
   const cards = main.match(/<li class="partner-profile">[\s\S]*?<\/li>/g);
   const expected = [
     ["DigitalOcean", "Registered Channel Partner", "digitalocean.png", "/cloud-backups"],
+    ["Google Cloud", "Member of the Google Cloud Partner Network", null, "/it-services"],
     ["Veeam", "Member of the Veeam Value-Added Reseller and Veeam Cloud &amp; Service Provider programs", null, "/cloud-backups"],
     ["Backblaze", "Backblaze B2 Cloud Storage MSP", "backblaze.png", "/cloud-backups"],
     ["Level.io", "Endpoint management platform", "level.png", "/it-services"],
