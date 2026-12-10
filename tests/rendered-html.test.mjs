@@ -233,8 +233,9 @@ test("renders production branding without staging metadata", async () => {
   for (const path of ["/it-services", "/ai-services", "/cloud-backups", "/business-software"]) assert.ok(html.includes(`href="${path}"`));
   const nav = html.match(/<nav class="desktop-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert.ok(nav);
-  assert.equal((nav.match(/<a /g) ?? []).length, 7, "Six primary pages and one contact link");
-  for (const path of ["/it-services", "/pricing#monthly-it-care", "/services", "/pricing", "/service-area", "/about", "/contact"]) assert.ok(nav.includes(`href="${path}"`));
+  const navPaths = ["/it-services", "/pricing#monthly-it-care", "/services", "/pricing", "/demos", "/service-area", "/about", "/contact"];
+  assert.equal((nav.match(/<a /g) ?? []).length, navPaths.length);
+  for (const path of navPaths) assert.ok(nav.includes(`href="${path}"`));
   assert.match(html, /href="\/responsible-ai-and-security"/i);
   assert.match(html, /free 30-minute consultation/i);
   assert.match(html, /paid assessment/i);
