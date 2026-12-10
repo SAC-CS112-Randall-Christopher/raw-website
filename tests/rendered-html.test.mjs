@@ -104,8 +104,9 @@ test("renders all published partner slides with text, individually downloadable 
   const folders = ["DigitalOcean", "Google-Cloud", "Fortinet", "Veeam", "Backblaze"];
   const files = ["01-What-it-offers.png", "02-What-stands-out.png", "03-Small-business-example.png", "04-How-it-fits-with-RAW.png"];
   for (const [position, panel] of panels.entries()) {
-    assert.match(panel, /<summary>[\s\S]*?<\/summary>/);
-    assert.ok(panel.includes(folders[position].replaceAll("-", " ")));
+    const summary = panel.match(/<summary>([\s\S]*?)<\/summary>/)?.[1];
+    assert.ok(summary?.includes(folders[position].replaceAll("-", " ")));
+    assert.doesNotMatch(summary, /<img\b/);
     const slides = panel.match(/<figure class="partner-slide">[\s\S]*?<\/figure>/g) ?? [];
     assert.equal(slides.length, 4);
     for (const [index, slide] of slides.entries()) {

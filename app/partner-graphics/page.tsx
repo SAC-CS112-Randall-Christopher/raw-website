@@ -38,18 +38,8 @@ export default function PartnerGraphicsPage() {
           <details key={partner.folder} className="partner-series">
             <summary>
               <span className="partner-series-heading">
-                <span>
-                  <strong>{partner.name}</strong>
-                  <span>{partner.category} · View four slides</span>
-                </span>
-                <Image
-                  src={assetRoot + "/" + partnerGraphicsSlideFiles[0]}
-                  alt=""
-                  width={1280}
-                  height={720}
-                  loading="lazy"
-                  unoptimized
-                />
+                <strong>{partner.name}</strong>
+                <span>{partner.category}</span>
               </span>
             </summary>
             <p className="partner-series-relationship">{partner.relationship}</p>
