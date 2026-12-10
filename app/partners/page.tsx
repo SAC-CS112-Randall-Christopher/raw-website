@@ -48,8 +48,8 @@ const providers = [
     description: "We help you choose backup coverage for workstations and servers, plan retention, and test that you can restore what matters.",
     href: "/cloud-backups",
     linkLabel: "Explore backup and recovery",
-    // The ProPartner branding guide limits company-logo use for VCSP listings.
-    logo: null,
+    // Unmodified RGB wordmark from the official Veeam logo kit.
+    logo: { src: "/partners/veeam.png", width: 1737, height: 787, includesName: true },
   },
   {
     name: "Backblaze",
@@ -121,7 +121,7 @@ export default function PartnersPage() {
             </li>
           ))}
         </ul>
-        <p className="partner-trademark">Fortinet® and FortiGate® are trademarks of Fortinet, Inc.</p>
+        <p className="partner-trademark">Fortinet® and FortiGate® are trademarks of Fortinet, Inc. Veeam is a registered trademark of Veeam Software.</p>
 
         <section className="partner-project" aria-labelledby="partner-project-heading">
           <div>
