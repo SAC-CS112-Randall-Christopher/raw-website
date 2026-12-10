@@ -231,4 +231,53 @@ export const partnerGraphicsSeries = [
       ],
     ],
   },
+  {
+    name: "Huntress",
+    folder: "Huntress",
+    category: "Managed endpoint detection and response",
+    relationship: "Managed endpoint security",
+    service: "/cybersecurity",
+    callToAction: "Request endpoint security setup",
+    slides: [
+      [
+        "Threat monitoring for work computers",
+        "Huntress Managed EDR watches for suspicious activity on supported, enrolled computers. Huntress analysts investigate threats around the clock.",
+        [
+          ["Monitor enrolled devices", "Collect endpoint activity that can help identify a threat."],
+          ["Investigate suspicious activity", "Huntress analysts review activity and report confirmed incidents."],
+        ],
+      ],
+      [
+        "Get an incident report with next steps",
+        "A Huntress incident report explains what its analysts found and recommends actions. The response options depend on the device and the configured permissions.",
+        [
+          ["What happened", "See the affected endpoint and the activity Huntress investigated."],
+          ["What to do next", "Use the recommended actions to plan containment and cleanup."],
+        ],
+      ],
+      [
+        "A test computer isolated in the RAW lab",
+        "In a controlled RAW lab exercise, Huntress issued an incident report and isolated the enrolled test computer.",
+        [
+          ["Test device", "RAW ran the exercise on an enrolled lab computer."],
+          ["Incident report", "Huntress explained its findings and recommended actions."],
+          ["Containment", "RAW confirmed the test computer was isolated."],
+        ],
+      ],
+      [
+        "How Huntress works with RAW",
+        "Huntress monitors enrolled computers 24/7 and investigates threats. RAW handles setup and coordinates follow-up during your agreed support hours.",
+        [
+          ["Enrolled computer", "Supply endpoint activity"],
+          ["Huntress", "Investigate and report findings"],
+          ["RAW", "Set up coverage and coordinate follow-up"],
+        ],
+      ],
+    ],
+  },
 ] as const;
+
+export const partnerGraphicsCount = partnerGraphicsSeries.reduce(
+  (count, { slides }) => count + slides.length,
+  0,
+);

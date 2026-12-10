@@ -406,6 +406,7 @@ test("ordinary partner and owner actions isolate referrals and return accurate c
     assert.equal(resourcePage.status, 200);
     const resourcePageHtml = await resourcePage.text();
     assert.match(resourcePageHtml, /Affiliate marketing kit/);
+    assert.match(resourcePageHtml, /Get all 24 shareable PNGs/);
     for (const href of graphicsLinks) assert.ok(resourcePageHtml.includes('href="' + href + '"'), href);
     for (const asset of ["copy-and-share.html", "raw-affiliate-marketing-kit.zip", "copy-and-captions.txt"]) {
       assert.ok(resourcePageHtml.includes('href="/affiliate-kit/' + asset + '"'), asset);

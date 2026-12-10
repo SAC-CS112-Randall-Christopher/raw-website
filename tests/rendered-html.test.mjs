@@ -62,7 +62,7 @@ test("shows trusted providers with their actual relationship, artwork and servic
     ["Veeam", "Member of the Veeam Value-Added Reseller and Veeam Cloud &amp; Service Provider programs", "veeam.png", "/cloud-backups"],
     ["Backblaze", "Backblaze B2 Cloud Storage MSP", "backblaze.png", "/cloud-backups"],
     ["Level.io", "Endpoint management platform", "level.png", "/it-services"],
-    ["Huntress", "Managed endpoint security pilot in preparation", null, "/cybersecurity"],
+    ["Huntress", "Managed endpoint security", null, "/cybersecurity"],
     ["Fortinet", "Fortinet Engage Advocate Partner · Integrator", "fortinet.png", "/cybersecurity"],
   ];
   assert.equal(cards?.length, expected.length);
@@ -81,6 +81,8 @@ test("shows trusted providers with their actual relationship, artwork and servic
     }
   }
 
+  assert.match(main, /RAW sets up Huntress Managed EDR for supported business computers/);
+  assert.doesNotMatch(main, /pilot in preparation|preparing a pilot of Huntress/);
   assert.match(main, /<a\b[^>]*\bhref="\/contact"[^>]*>Talk to Chris<\/a>/);
   assert.ok(main.includes("Fortinet® and FortiGate® are trademarks of Fortinet, Inc."));
   assert.ok(main.includes("Veeam is a registered trademark of Veeam Software."));
@@ -100,8 +102,11 @@ test("renders all published partner slides with text, individually downloadable 
   assert.doesNotMatch(partners, /Partner graphics|partner-graphics|partner-series|partner-slide/);
   assert.doesNotMatch(sitemap, /https:\/\/randallautomationworks\.com\/partner-graphics<\/loc>/);
   const panels = gallery.match(/<details class="partner-series">[\s\S]*?<\/details>/g) ?? [];
-  assert.equal(panels.length, 5);
-  const folders = ["DigitalOcean", "Google-Cloud", "Fortinet", "Veeam", "Backblaze"];
+  const folders = ["DigitalOcean", "Google-Cloud", "Fortinet", "Veeam", "Backblaze", "Huntress"];
+  assert.equal(panels.length, folders.length);
+  assert.match(gallery, /Download all 24 graphics \(ZIP\)/);
+  assert.match(panels.at(-1), /In a controlled RAW lab exercise/);
+  assert.doesNotMatch(panels.at(-1), /pilot|Official Huntress Partner/i);
   const files = ["01-What-it-offers.png", "02-What-stands-out.png", "03-Small-business-example.png", "04-How-it-fits-with-RAW.png"];
   for (const [position, panel] of panels.entries()) {
     const summary = panel.match(/<summary>([\s\S]*?)<\/summary>/)?.[1];
@@ -127,6 +132,12 @@ test("renders all published partner slides with text, individually downloadable 
   assert.match(gallery, /<a(?=[^>]*href="\/affiliate-kit\/partner-graphics\/RAW-Partner-Marketing-Graphics\.zip")(?=[^>]*download="")[^>]*>/);
   const archiveBytes = await readFile(new URL("../dist/client/" + archive, import.meta.url));
   assert.equal(archiveBytes.readUInt32LE(0), 0x04034b50);
+  for (const folder of folders) {
+    for (const file of files) {
+      const entry = folder + "/" + file;
+      assert.ok(archiveBytes.includes(Buffer.from(entry)), entry);
+    }
+  }
   assert.deepEqual(archiveBytes, await readFile(new URL("../public/" + archive, import.meta.url)));
 });
 
