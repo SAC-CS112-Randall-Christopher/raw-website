@@ -35,6 +35,15 @@
   margin-block-end: 6px;
 }
 
+.partner-profile:has(> .partner-identity:only-child) {
+  justify-content: center;
+}
+
+.partner-profile .partner-identity:only-child {
+  justify-content: center;
+  margin-block-end: 0;
+}
+
 .partner-identity img {
   display: block;
   width: auto;
@@ -74,6 +83,12 @@
 
 .partner-profile .text-link {
   margin-top: auto;
+}
+
+.partner-trademark {
+  margin: 14px 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
 }
 
 .partner-project {
