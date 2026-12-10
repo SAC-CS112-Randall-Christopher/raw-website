@@ -35,15 +35,6 @@
   margin-block-end: 6px;
 }
 
-.partner-profile:has(> .partner-identity:only-child) {
-  justify-content: center;
-}
-
-.partner-profile .partner-identity:only-child {
-  justify-content: center;
-  margin-block-end: 0;
-}
-
 .partner-identity img {
   display: block;
   width: auto;

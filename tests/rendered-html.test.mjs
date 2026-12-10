@@ -62,20 +62,15 @@ test("shows trusted providers with their actual relationship, artwork and servic
     ["Backblaze", "Backblaze B2 Cloud Storage MSP", "backblaze.png", "/cloud-backups"],
     ["Level.io", "Endpoint management platform", "level.png", "/it-services"],
     ["Huntress", "Managed endpoint security pilot in preparation", null, "/cybersecurity"],
-    ["Fortinet", null, "fortinet.png", null],
+    ["Fortinet", "Fortinet Engage Advocate Partner · Integrator", "fortinet.png", "/cybersecurity"],
   ];
   assert.equal(cards?.length, expected.length);
   for (const [index, [name, relationship, image, href]] of expected.entries()) {
     const card = cards[index];
     const heading = card.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/)?.[1];
     assert.ok(heading?.includes(name), name);
-    if (relationship) {
-      assert.ok(card.includes(relationship), relationship);
-      assert.ok(card.includes('href="' + href + '"'), href);
-    } else {
-      assert.doesNotMatch(card, /partner-relationship|partner-description|<a\b/);
-      assert.ok(heading.includes('alt="' + name + '"'), name);
-    }
+    assert.ok(card.includes(relationship), relationship);
+    assert.ok(card.includes('href="' + href + '"'), href);
     if (image) {
       assert.ok(card.includes('src="/partners/' + image + '"'), image);
       const bytes = await readFile(new URL("../dist/client/partners/" + image, import.meta.url));
@@ -86,7 +81,7 @@ test("shows trusted providers with their actual relationship, artwork and servic
   }
 
   assert.match(main, /<a\b[^>]*\bhref="\/contact"[^>]*>Talk to Chris<\/a>/);
-  assert.ok(main.includes("Fortinet® is a trademark of Fortinet, Inc."));
+  assert.ok(main.includes("Fortinet® and FortiGate® are trademarks of Fortinet, Inc."));
   assert.equal(canonicalUrl(page), "https://randallautomationworks.com/partners");
   assert.match(home, /href="\/partners">Trusted partners<\/a>/);
   assert.match(sitemap, /https:\/\/randallautomationworks\.com\/partners<\/loc>/);

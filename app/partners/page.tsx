@@ -71,6 +71,10 @@ const providers = [
   },
   {
     name: "Fortinet",
+    relationship: "Fortinet Engage Advocate Partner · Integrator",
+    description: "We help small businesses choose, configure, and maintain FortiGate® firewalls, including secure remote access and guest Wi-Fi separation.",
+    href: "/cybersecurity",
+    linkLabel: "Explore firewall and network security",
     // Fortinet’s official black-and-red RGB wordmark, supplied by Chris.
     logo: { src: "/partners/fortinet.png", width: 2421, height: 667, includesName: true },
   },
@@ -103,13 +107,13 @@ export default function PartnersPage() {
                 )}
                 {!provider.logo?.includesName && provider.name}
               </h2>
-              {provider.relationship && <p className="partner-relationship">{provider.relationship}</p>}
-              {provider.description && <p className="partner-description">{provider.description}</p>}
-              {provider.href && <Link className="text-link" href={provider.href}>{provider.linkLabel}</Link>}
+              <p className="partner-relationship">{provider.relationship}</p>
+              <p className="partner-description">{provider.description}</p>
+              <Link className="text-link" href={provider.href}>{provider.linkLabel}</Link>
             </li>
           ))}
         </ul>
-        <p className="partner-trademark">Fortinet® is a trademark of Fortinet, Inc.</p>
+        <p className="partner-trademark">Fortinet® and FortiGate® are trademarks of Fortinet, Inc.</p>
 
         <section className="partner-project" aria-labelledby="partner-project-heading">
           <div>
