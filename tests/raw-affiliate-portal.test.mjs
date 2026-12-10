@@ -370,6 +370,15 @@ test("portal mail follows saved events to the correct inbox once, including an i
 test("ordinary partner and owner actions isolate referrals and return accurate cash and commission evidence", async t => {
   const f = await environment(t);
   const owner = (await f.signup("owner-google-subject", ownerEmail)).cookie;
+  const graphicsLinks = ["/partners#partner-graphics", "/partners/graphics/RAW-Partner-Marketing-Graphics.zip"];
+  const ownerResources = await f.visit("/portal/resources", owner);
+  assert.equal(ownerResources.status, 200);
+  const ownerResourcesHtml = await ownerResources.text();
+  const guestResourcesHtml = await (await f.visit("/portal/resources")).text();
+  for (const href of graphicsLinks) {
+    assert.ok(ownerResourcesHtml.includes('href="' + href + '"'), href);
+    assert.ok(!guestResourcesHtml.includes('href="' + href + '"'), href);
+  }
   const affiliate = async (label) => {
     const login = await f.signup("partner-" + label, label.toLowerCase() + "@example.invalid");
     const key = randomUUID();
@@ -378,7 +387,9 @@ test("ordinary partner and owner actions isolate referrals and return accurate c
     await f.success(await f.action("apply", login.cookie, { name: "Partner " + label, terms: "1.0" }, key));
     assert.equal((await f.visit("/portal/resources/quick-start", login.cookie)).status, 404);
     const pendingResources = await f.visit("/portal/resources", login.cookie);
-    assert.doesNotMatch(await pendingResources.text(), /Affiliate marketing kit/);
+    const pendingResourcesHtml = await pendingResources.text();
+    assert.doesNotMatch(pendingResourcesHtml, /Affiliate marketing kit/);
+    for (const href of graphicsLinks) assert.ok(!pendingResourcesHtml.includes('href="' + href + '"'), href);
     assert.match(await (await f.visit("/portal", login.cookie)).text(), /Application received/);
     assert.equal((await f.action("refer", login.cookie, {})).status, 403);
     const decision = { id: key, version: "1", status: "approved", written: "yes", note: "Test enrollment recorded separately." };
@@ -395,6 +406,7 @@ test("ordinary partner and owner actions isolate referrals and return accurate c
     assert.equal(resourcePage.status, 200);
     const resourcePageHtml = await resourcePage.text();
     assert.match(resourcePageHtml, /Affiliate marketing kit/);
+    for (const href of graphicsLinks) assert.ok(resourcePageHtml.includes('href="' + href + '"'), href);
     for (const asset of ["copy-and-share.html", "raw-affiliate-marketing-kit.zip", "copy-and-captions.txt"]) {
       assert.ok(resourcePageHtml.includes('href="/affiliate-kit/' + asset + '"'), asset);
     }
@@ -481,6 +493,8 @@ test("ordinary partner and owner actions isolate referrals and return accurate c
   assert.equal(f.portal.raw.prepare("SELECT classification FROM portal_payments WHERE reference = 'care-month-five'").get().classification, "service-only");
 
   await f.success(await f.action("participation", owner, { id: a.id, version: "2", status: "suspended", note: "Temporary suspension." }));
+  const suspendedResourcesHtml = await (await f.visit("/portal/resources", a.cookie)).text();
+  for (const href of graphicsLinks) assert.ok(!suspendedResourcesHtml.includes('href="' + href + '"'), href);
   assert.equal((await f.action("refer", a.cookie, {})).status, 403);
   assert.match(await (await f.visit("/portal/commissions", a.cookie)).text(), /\$37\.50/);
   await f.success(await f.action("affiliate-access", owner, { id: a.id, version: "3", access: "revoke", note: "Fixture account revocation." }));

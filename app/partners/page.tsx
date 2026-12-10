@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { publicSearchRobots } from "../../lib/discovery";
+import { partnerGraphicsAnchor } from "../../lib/partner-graphics";
+import { PartnerGraphics } from "./partner-graphics";
 import "./partners.css";
 
 const title = "Trusted Partners";
@@ -95,6 +97,7 @@ export default function PartnersPage() {
         <div className="shell page-hero-inner">
           <h1>Trusted partners</h1>
           <p className="lead">Meet our technology partners and providers for cloud hosting, backup, cybersecurity, and day-to-day IT support.</p>
+          <a className="text-link partner-graphics-jump" href={"#" + partnerGraphicsAnchor}>Browse partner graphics</a>
         </div>
       </section>
 
@@ -122,6 +125,8 @@ export default function PartnersPage() {
           ))}
         </ul>
         <p className="partner-trademark">Fortinet® and FortiGate® are trademarks of Fortinet, Inc. Veeam is a registered trademark of Veeam Software.</p>
+
+        <PartnerGraphics />
 
         <section className="partner-project" aria-labelledby="partner-project-heading">
           <div>
