@@ -17,6 +17,7 @@ export const primaryNav = [
   { href: "/pricing#monthly-it-care", label: "Monthly IT Care" },
   { href: "/services", label: "All Services" },
   { href: "/pricing", label: "Pricing" },
+  { href: "/demos", label: "Demos" },
   { href: "/service-area", label: "Areas We Serve" },
   { href: "/about", label: "About" },
 ];
@@ -84,6 +85,7 @@ export function Footer() {
           <TermLink href="/pricing">Pricing</TermLink>
           <Link href="/frequently-asked-questions">Common questions</Link>
           <Link href="/workflow-automation-examples">Examples</Link>
+          <Link href="/demos">Demos</Link>
           <Link href="/insights">Insights</Link>
           <TermLink href="/contact">Contact</TermLink>
           <Link href="/contact#existing-client-help">Existing-client help</Link>

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 
-const publishedRouteCount = 53;
+const publishedRouteCount = 54;
 const productionTitle = /<title>Small Business IT, AI &amp; Cybersecurity \| RAW<\/title>/i;
 const developmentPreviewMeta = /<meta(?=[^>]*\bname=["']codex-preview["'])[^>]*>/i;
 const productionCanonical = /<link(?=[^>]*\brel=["']canonical["'])(?=[^>]*\bhref=["']https:\/\/randallautomationworks\.com\/?["'])[^>]*>/i;
@@ -22,6 +22,31 @@ test("public analytics permits GA4 and Cloudflare while excluding advertising ho
   const privatePage = await worker.fetch(new Request(origin + "/owner/analytics"), {}, context);
   assert.match(privatePage.headers.get("Content-Security-Policy"), /default-src 'none'/);
   await privatePage.body?.cancel();
+});
+
+test("Demos hosts click-to-play vendor videos with direct fallbacks and scoped framing", async () => {
+  const { default: worker } = await import("../dist/server/index.js");
+  const origin = "https://randallautomationworks.com";
+  const context = { waitUntil() {} };
+  const [response, home] = await Promise.all([
+    worker.fetch(new Request(origin + "/demos"), {}, context),
+    renderReviewPage("/"),
+  ]);
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("Content-Security-Policy"), /frame-src https:\/\/www\.youtube-nocookie\.com(?:;|$)/);
+  const html = await response.text();
+  assert.match(html, /<h1[^>]*>Demos<\/h1>/);
+  assert.equal(canonicalUrl(html), origin + "/demos");
+  assert.match(home, /<nav[^>]*aria-label="Primary navigation"[\s\S]*?href="\/demos"[^>]*>Demos<\/a>[\s\S]*?<\/nav>/);
+  assert.equal((html.match(/class="demo-play"/g) ?? []).length, 4);
+  assert.doesNotMatch(html, /<iframe\b|<link[^>]*youtube-nocookie|<img[^>]*ytimg/);
+  for (const id of ["FiGnykYVkQE", "D-64xfl4b18", "TMtvQD1nUS4", "1yBEK7Eb_i8"]) {
+    assert.ok(html.includes(`href="https://www.youtube.com/watch?v=${id}`), id);
+  }
+  assert.match(html, /href="https:\/\/tour\.huntress\.com\/share\/stut8x6fkiyn"/);
+  const contact = await worker.fetch(new Request(origin + "/contact"), {}, context);
+  assert.doesNotMatch(contact.headers.get("Content-Security-Policy"), /youtube-nocookie/);
+  await contact.body?.cancel();
 });
 
 test("serves the current RAW favicon through explicit and default icon URLs", async () => {
