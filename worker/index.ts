@@ -106,11 +106,15 @@ const worker = {
     }
 
     const response = await handler.fetch(request, env, ctx);
-    if (!publicMarketingPath(url.pathname) || !response.headers.get("Content-Type")?.startsWith("text/html")) {
+    const publicPath = publicMarketingPath(url.pathname);
+    if (!publicPath || !response.headers.get("Content-Type")?.startsWith("text/html")) {
       return response;
     }
     const headers = new Headers(response.headers);
-    headers.append("Content-Security-Policy", publicMeasurementPolicy);
+    const policy = publicPath === "/demos"
+      ? publicMeasurementPolicy + "; frame-src https://www.youtube-nocookie.com"
+      : publicMeasurementPolicy;
+    headers.append("Content-Security-Policy", policy);
     return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
   },
 };

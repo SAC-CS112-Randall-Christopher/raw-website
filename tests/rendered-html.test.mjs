@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 
-const publishedRouteCount = 53;
+const publishedRouteCount = 54;
 const productionTitle = /<title>Small Business IT, AI &amp; Cybersecurity \| RAW<\/title>/i;
 const developmentPreviewMeta = /<meta(?=[^>]*\bname=["']codex-preview["'])[^>]*>/i;
 const productionCanonical = /<link(?=[^>]*\brel=["']canonical["'])(?=[^>]*\bhref=["']https:\/\/randallautomationworks\.com\/?["'])[^>]*>/i;
@@ -22,6 +22,31 @@ test("public analytics permits GA4 and Cloudflare while excluding advertising ho
   const privatePage = await worker.fetch(new Request(origin + "/owner/analytics"), {}, context);
   assert.match(privatePage.headers.get("Content-Security-Policy"), /default-src 'none'/);
   await privatePage.body?.cancel();
+});
+
+test("Demos hosts click-to-play vendor videos with direct fallbacks and scoped framing", async () => {
+  const { default: worker } = await import("../dist/server/index.js");
+  const origin = "https://randallautomationworks.com";
+  const context = { waitUntil() {} };
+  const [response, home] = await Promise.all([
+    worker.fetch(new Request(origin + "/demos"), {}, context),
+    renderReviewPage("/"),
+  ]);
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("Content-Security-Policy"), /frame-src https:\/\/www\.youtube-nocookie\.com(?:;|$)/);
+  const html = await response.text();
+  assert.match(html, /<h1[^>]*>Demos<\/h1>/);
+  assert.equal(canonicalUrl(html), origin + "/demos");
+  assert.match(home, /<nav[^>]*aria-label="Primary navigation"[\s\S]*?href="\/demos"[^>]*>Demos<\/a>[\s\S]*?<\/nav>/);
+  assert.equal((html.match(/class="demo-play"/g) ?? []).length, 4);
+  assert.doesNotMatch(html, /<iframe\b|<link[^>]*youtube-nocookie|<img[^>]*ytimg/);
+  for (const id of ["FiGnykYVkQE", "D-64xfl4b18", "TMtvQD1nUS4", "1yBEK7Eb_i8"]) {
+    assert.ok(html.includes(`href="https://www.youtube.com/watch?v=${id}`), id);
+  }
+  assert.match(html, /href="https:\/\/tour\.huntress\.com\/share\/stut8x6fkiyn"/);
+  const contact = await worker.fetch(new Request(origin + "/contact"), {}, context);
+  assert.doesNotMatch(contact.headers.get("Content-Security-Policy"), /youtube-nocookie/);
+  await contact.body?.cancel();
 });
 
 test("serves the current RAW favicon through explicit and default icon URLs", async () => {
@@ -208,8 +233,9 @@ test("renders production branding without staging metadata", async () => {
   for (const path of ["/it-services", "/ai-services", "/cloud-backups", "/business-software"]) assert.ok(html.includes(`href="${path}"`));
   const nav = html.match(/<nav class="desktop-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert.ok(nav);
-  assert.equal((nav.match(/<a /g) ?? []).length, 7, "Six primary pages and one contact link");
-  for (const path of ["/it-services", "/pricing#monthly-it-care", "/services", "/pricing", "/service-area", "/about", "/contact"]) assert.ok(nav.includes(`href="${path}"`));
+  const navPaths = ["/it-services", "/pricing#monthly-it-care", "/services", "/pricing", "/demos", "/service-area", "/about", "/contact"];
+  assert.equal((nav.match(/<a /g) ?? []).length, navPaths.length);
+  for (const path of navPaths) assert.ok(nav.includes(`href="${path}"`));
   assert.match(html, /href="\/responsible-ai-and-security"/i);
   assert.match(html, /free 30-minute consultation/i);
   assert.match(html, /paid assessment/i);
@@ -517,7 +543,7 @@ test("preserves unique indexable metadata for every sitemap route", async () => 
     assert.doesNotMatch(metaContent(html, "robots") ?? "", /noindex/, path);
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1, path);
   }
-  for (const [path, date] of [["pricing", "2026-12-07"], ["workflow-automation-examples", "2026-12-06"], ["insights", "2026-12-07"], ["insights/business-email-domain-handoff-checklist", "2026-12-06"], ["small-businesses", "2026-12-07"], ["insights/quote-to-job-handoff-checklist", "2026-11-29"], ["gis-and-field-operations", "2026-12-07"], ["insights/offline-field-inspection-sync-checklist", "2026-11-22"], ["services", "2026-12-07"], ["cybersecurity", "2026-12-07"], ["it-services", "2026-12-07"], ["ai-services", "2026-12-07"], ["cloud-backups", "2026-12-07"], ["business-software", "2026-12-07"], ["insights/ai-assistant-pilot-acceptance-tests", "2026-11-15"], ["insights/ai-assistant-action-approval", "2026-12-01"], ["insights/ai-integration-readiness-checklist", "2026-10-18"], ["local-ai-deployments", "2026-12-07"], ["insights/local-vs-hosted-ai-assistants", "2026-10-11"], ["insights/prepare-sops-for-ai-assistant", "2026-10-04"], ["privacy", "2026-12-09"], ["terms", "2026-09-30"]]) {
+  for (const [path, date] of [["pricing", "2026-12-07"], ["workflow-automation-examples", "2026-12-06"], ["insights", "2026-12-07"], ["insights/business-email-domain-handoff-checklist", "2026-12-06"], ["small-businesses", "2026-12-07"], ["insights/quote-to-job-handoff-checklist", "2026-11-29"], ["gis-and-field-operations", "2026-12-07"], ["insights/offline-field-inspection-sync-checklist", "2026-11-22"], ["services", "2026-12-07"], ["cybersecurity", "2026-12-07"], ["it-services", "2026-12-07"], ["ai-services", "2026-12-07"], ["cloud-backups", "2026-12-07"], ["business-software", "2026-12-07"], ["insights/ai-assistant-pilot-acceptance-tests", "2026-11-15"], ["insights/ai-assistant-action-approval", "2026-12-01"], ["insights/ai-integration-readiness-checklist", "2026-10-18"], ["local-ai-deployments", "2026-12-07"], ["insights/local-vs-hosted-ai-assistants", "2026-10-11"], ["insights/prepare-sops-for-ai-assistant", "2026-10-04"], ["privacy", "2026-12-10"], ["demos", "2026-12-10"], ["terms", "2026-09-30"]]) {
     assert.match(sitemap, new RegExp(`<loc>https://randallautomationworks\\.com/${path}</loc>\\s*<lastmod>${date}</lastmod>`), path);
   }
 });

@@ -17,6 +17,7 @@ export const primaryNav = [
   { href: "/pricing#monthly-it-care", label: "Monthly IT Care" },
   { href: "/services", label: "All Services" },
   { href: "/pricing", label: "Pricing" },
+  { href: "/demos", label: "Demos", fullDocument: true },
   { href: "/service-area", label: "Areas We Serve" },
   { href: "/about", label: "About" },
 ];
@@ -33,9 +34,10 @@ export function Header() {
           <Mark />
         </Link>
         <nav className="desktop-nav" aria-label="Primary navigation">
-          {primaryNav.map((item) => (
-            <TermLink key={item.href} href={item.href}>{item.label}</TermLink>
-          ))}
+          {primaryNav.map((item) => item.fullDocument
+            ? <a key={item.href} href={item.href}>{item.label}</a>
+            : <TermLink key={item.href} href={item.href}>{item.label}</TermLink>
+          )}
           <TermLink className="nav-contact" href="/contact">Contact Chris</TermLink>
         </nav>
         <MobileNav items={primaryNav} bookingLink={bookingLink} />
@@ -84,6 +86,8 @@ export function Footer() {
           <TermLink href="/pricing">Pricing</TermLink>
           <Link href="/frequently-asked-questions">Common questions</Link>
           <Link href="/workflow-automation-examples">Examples</Link>
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- The Demos document supplies its iframe security policy. */}
+          <a href="/demos">Demos</a>
           <Link href="/insights">Insights</Link>
           <TermLink href="/contact">Contact</TermLink>
           <Link href="/contact#existing-client-help">Existing-client help</Link>

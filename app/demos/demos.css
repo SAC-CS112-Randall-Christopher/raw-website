@@ -1,0 +1,155 @@
+.demos-hero {
+  padding-block: clamp(48px, 7vw, 102px);
+  color: #f8f3ed;
+  background: linear-gradient(90deg, #101617 8%, #101617ed 40%, #1016175c 100%),
+    #101617 url("/brand/raw-terrain.webp") center 54% / cover no-repeat;
+}
+
+.demos-hero h1 {
+  color: inherit;
+  font-size: clamp(3rem, 8vw, 5.25rem);
+  line-height: 1;
+  margin: 0 0 14px;
+}
+
+.demos-hero p {
+  color: #ede5de;
+  max-width: 48ch;
+  font-size: clamp(1rem, 2.4vw, 1.25rem);
+  margin: 0;
+}
+
+.demos-content {
+  padding-block: clamp(28px, 4vw, 56px) clamp(42px, 7vw, 94px);
+}
+
+.demos-video-note {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: .9375rem;
+}
+
+.demos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: clamp(16px, 3vw, 32px);
+}
+
+.demo-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: var(--raw-radius-card);
+}
+
+.demo-card-intro, .demo-card-body {
+  padding: clamp(16px, 2.5vw, 28px);
+}
+
+.demo-card-intro {
+  flex-grow: 1;
+}
+
+.demo-card h2 {
+  color: var(--blue-dark);
+  font-size: clamp(1.375rem, 3vw, 1.875rem);
+  line-height: 1.2;
+  margin: 0 0 8px;
+}
+
+.demo-card p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.demo-card .demo-vendor {
+  margin: 0 0 6px;
+  color: #8d422a;
+  font-weight: 750;
+}
+
+.demo-video {
+  aspect-ratio: 16 / 9;
+  min-height: 200px;
+  display: grid;
+  background: #101617;
+}
+
+.demo-video iframe {
+  align-self: stretch;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.demo-play {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 15px;
+  padding: 16px;
+  border: 0;
+  background: radial-gradient(ellipse at 50% 25%, #214756, #101617 80%);
+  color: #fff6ed;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.demo-card:nth-child(2n) .demo-play {
+  background: radial-gradient(ellipse at 50% 25%, #493528, #101617 80%);
+}
+
+.demo-play-icon {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #dfad86;
+  border-radius: 50%;
+  background: #dfad86;
+  color: #101617;
+}
+
+.demo-play-icon::after {
+  content: "";
+  margin-left: 3px;
+  border-left: 13px solid currentColor;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+}
+
+.demo-play:hover .demo-play-icon {
+  background: #fff6ed;
+}
+
+.demo-video :focus-visible {
+  outline: 3px solid #dfad86;
+  outline-offset: -4px;
+}
+
+.demo-card-body > a, .demo-external-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.demo-card-body > a {
+  margin-top: 6px;
+}
+
+.demo-external-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  font-size: .9375rem;
+}
+
+.demo-external-links a {
+  color: var(--blue-dark);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
