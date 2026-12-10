@@ -356,6 +356,7 @@ h1, h2 { font-family: var(--font-sans), sans-serif; font-weight: 600; letter-spa
   .mobile-nav summary { cursor: pointer; padding: 10px 14px; border: 1px solid var(--blue); border-radius: 8px; color: var(--blue); font-weight: 750; list-style: none; }
   .mobile-nav summary::-webkit-details-marker { display: none; }
   .mobile-nav nav { position: absolute; right: 0; top: 54px; width: min(320px, calc(100vw - 36px)); padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--warm-white); box-shadow: 0 18px 40px rgba(12,45,58,.16); }
+  .mobile-nav > nav { max-height: calc(100vh - 100px); max-height: calc(100dvh - 100px); overflow-y: auto; }
   .mobile-nav nav a { display: block; padding: 12px; border-bottom: 1px solid var(--line); font-weight: 700; }
   .mobile-nav .nav-tree > summary { padding: 12px; border-bottom: 1px solid var(--line); color: var(--blue); font-weight: 700; }
   .mobile-nav .nav-submenu { position: static; width: auto; padding: 0 0 0 12px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: var(--paper); box-shadow: none; }
