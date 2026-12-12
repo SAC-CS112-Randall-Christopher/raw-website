@@ -4,6 +4,12 @@ import { digest, idPattern, randomToken, type Actor } from "./portal-auth";
 export const portalChannels = {
   google: "Google profile / search",
   google_profile: "Google Business Profile link",
+  bing: "Bing",
+  other_search: "Other search",
+  ai_assistant: "AI assistant",
+  connected_frontiers: "Connected Frontiers",
+  social: "Social media",
+  referral: "Other website",
   linkedin: "LinkedIn Services",
   group: "Owner communities",
   alignable: "Alignable",
@@ -248,7 +254,13 @@ type NewIntake = {
 };
 
 async function receive(db: D1Database, data: NewIntake) {
-  const hash = await digest(JSON.stringify(data));
+  // Keep the pre-attribution request identity across rollouts. The original website
+  // payload still includes the measured source, and explicit source links retain their channel.
+  const request = data.source !== "website" ? data
+    : data.method === "website source (unverified)" ? { ...data, channel: "direct", method: "unknown" }
+    : data.method === "website source link" ? { ...data, method: "prospect supplied" }
+    : data;
+  const hash = await digest(JSON.stringify(request));
   const result = await statement(db, `INSERT INTO portal_intake (
       id, affiliate_id, source, channel, source_method, supplied_code, attribution, name, email, business, message,
       permission, original_json, received_at, received_day, request_hash, delivery
