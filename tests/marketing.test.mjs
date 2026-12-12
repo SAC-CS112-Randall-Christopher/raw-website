@@ -323,6 +323,39 @@ test("Google measurement requires a fresh document across the review boundary", 
   assert.equal(publicPage.reloads(), 1);
 });
 
+test("assistant visits keep a broad source through the inquiry and never copy conversation details", async () => {
+  for (const [referrer, search, channel, origin] of [
+    ["https://chatgpt.com/c/never-measure?q=private", "", "ai_assistant", "https://chatgpt.com/"],
+    ["https://www.perplexity.ai/search/never-measure", "", "ai_assistant", "https://www.perplexity.ai/"],
+    ["https://gemini.google.com/app/never-measure", "", "ai_assistant", "https://gemini.google.com/"],
+    ["https://chatgpt.com.example.invalid/never-measure", "", "referral", ""],
+    ["", "?utm_source=chatgpt.com&utm_content=never-measure", "ai_assistant", ""],
+    ["", "?utm_source=chatgpt.com.evil", "direct", ""],
+    ["https://www.google.com/", "?utm_source=chatgpt.com", "google", "https://www.google.com/"],
+  ]) {
+    const h = formHarness(true);
+    const location = h.context.window.location;
+    h.context.document.referrer = referrer;
+    location.pathname = "/small-businesses";
+    location.search = search;
+    h.client.recordMarketingEvent("page_view");
+    assert.equal(JSON.parse(h.calls[0].options.body).channel, channel);
+    assert.equal(h.scripts.length, 0);
+    h.google.chooseGoogleAnalytics("allowed");
+    h.google.updateGoogleAnalytics();
+    assert.equal(googleEvents(h)[0].raw_page_referrer, origin);
+    assert.equal(googleEvents(h)[0].raw_traffic_channel, channel);
+    location.pathname = "/contact";
+    location.search = "";
+    h.context.document.referrer = "https://randallautomationworks.com/small-businesses";
+    await h.submit({ preventDefault() {}, currentTarget: h.form });
+    const form = JSON.parse(h.calls.find(call => call.url === "/api/contact").options.body);
+    assert.equal(form.website_source, channel);
+    assert.equal(form.website_landing_page, "/small-businesses");
+    assert.doesNotMatch(JSON.stringify([h.calls, googleEvents(h)]), /never-measure|chatgpt\.com\.evil/);
+  }
+});
+
 test("Google campaign attribution accepts the Business Profile campaign and discards arbitrary tags", () => {
   for (const campaign of ["business-profile", "never-measure"]) {
     const h = formHarness(true);

@@ -35,7 +35,13 @@ export function contactLinkService(search: string): string | null {
 export function contactMarketingService(code: unknown): string | null {
   return serviceLinks.find(service => service.contact === code)?.href ?? null;
 }
-export const marketingChannels = ["google", "bing", "other_search", "connected_frontiers", "social", "referral", "direct"] as const;
+export const contactLinkSources = ["google", "linkedin", "group", "alignable", "nextdoor", "local", "clutch", "other"] as const;
+export const aiReferralOrigins = [
+  "https://chatgpt.com", "https://chat.openai.com", "https://claude.ai",
+  "https://perplexity.ai", "https://www.perplexity.ai", "https://gemini.google.com",
+  "https://copilot.microsoft.com", "https://grok.com",
+];
+export const marketingChannels = ["google", "bing", "other_search", "ai_assistant", "connected_frontiers", "social", "referral", "direct"] as const;
 export const acquisitionCampaigns = [
   { source: "google", medium: "organic", name: "business-profile", channel: "google", intakeChannel: "google_profile" },
   { source: "business-card", medium: "qr", name: "raw-business-card", channel: "direct", intakeChannel: "business_card" },
@@ -61,7 +67,8 @@ export function publicMarketingPath(path: string): string | null {
 
 export function marketingChannel(referrer: string): MarketingContext["channel"] {
   try {
-    const host = new URL(referrer).hostname.toLowerCase();
+    const { origin, hostname: host } = new URL(referrer);
+    if (aiReferralOrigins.includes(origin)) return "ai_assistant";
     if (/^(www\.)?google\.(com|ca|co\.uk)$/.test(host)) return "google";
     if (/^(www\.)?bing\.com$/.test(host)) return "bing";
     if (/(^|\.)(duckduckgo\.com|search\.yahoo\.com|search\.brave\.com)$/.test(host)) return "other_search";

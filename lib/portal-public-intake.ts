@@ -1,5 +1,5 @@
-import { acquisitionCampaigns } from "./marketing-events";
-import { channelValue, PortalProblem, receiveWebsiteInquiry, record, referralCode, requestId, statement } from "./portal-store";
+import { acquisitionCampaigns, contactLinkSources, marketingChannels } from "./marketing-events";
+import { PortalProblem, receiveWebsiteInquiry, record, referralCode, requestId, statement } from "./portal-store";
 import type { WebsiteIntake } from "./website-submission";
 
 const headers = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
@@ -11,17 +11,18 @@ export function durableWebsiteIntake(db: D1Database): WebsiteIntake {
     // the same form identity recovers the saved intake and never sends a second email.
     let key: string;
     const suppliedCode = typeof fields.referral_code === "string" ? fields.referral_code.trim().slice(0, 32) : "";
-    const statedChannel = channelValue(typeof fields.contact_source === "string" ? fields.contact_source : null);
-    const campaignChannel = !suppliedCode && statedChannel === "direct"
-      ? acquisitionCampaigns.find(campaign => campaign.name === payload.website_campaign)?.intakeChannel
-      : undefined;
-    const channel = campaignChannel ?? statedChannel;
+    // Attribution hints are unverified. Only the referral-code lookup can link an affiliate.
+    const sourceLink = contactLinkSources.find(value => value === fields.contact_source);
+    const campaign = acquisitionCampaigns.find(item => item.name === payload.website_campaign);
+    const websiteSource = marketingChannels.find(value => value === payload.website_source);
+    const channel = sourceLink ?? (suppliedCode ? "direct" : campaign?.intakeChannel ?? websiteSource ?? "direct");
     try {
       key = requestId(typeof fields.submission_id === "string" ? fields.submission_id : "");
       if (typeof payload.name !== "string" || typeof payload.email !== "string" ||
         typeof payload.organization !== "string" || typeof payload.message !== "string") return failure(400, "Check the inquiry fields.");
       const original = { ...payload, name: payload.name, email: payload.email, organization: payload.organization, message: payload.message };
-      const method = campaignChannel ? "website campaign" : channel === "direct" ? "unknown" : "prospect supplied";
+      const method = sourceLink ? "website source link" : channel === "direct" ? "unknown"
+        : campaign ? "website campaign" : "website source (unverified)";
       await receiveWebsiteInquiry(db, original, key, suppliedCode, channel, method);
     } catch (error) {
       if (error instanceof PortalProblem) return failure(error.status, error.message);

@@ -16,6 +16,8 @@ export type OwnerAnalyticsSite = {
   landings: ReportRow[];
   topics: ReportRow[];
   recordings: ReportRow[];
+  pages?: ReportRow[];
+  contactClicks?: Array<{ label: string; count: number }>;
   demoPlays?: Array<{ label: string; count: number }>;
 };
 
@@ -30,6 +32,13 @@ export function analyticsPeriod(url: URL, now = new Date()): AnalyticsPeriod {
   start.setUTCDate(start.getUTCDate() - days + 1);
   return { days, start: start.toISOString().slice(0, 10), end: now.toISOString().slice(0, 10) };
 }
+
+const contactLinks = {
+  contact_click: "Contact page",
+  phone_click: "Phone",
+  email_click: "Email",
+  booking_click: "Booking calendar",
+} as const;
 
 const stats = `
   COALESCE(SUM(CASE WHEN event = 'page_view' THEN count END), 0) AS views,
@@ -66,8 +75,16 @@ export async function loadOwnerAnalytics(
       AND event = 'demo_play' AND page = '/demos' GROUP BY service`).bind(period.start, period.end));
   }
 
-  const [totals, sources, landings, topics, videoActivity] = await db.batch<ReportRow>(queries);
-  if (!totals.results[0] || [totals, sources, landings, topics, videoActivity].some(result => result && !result.success)) {
+  if (site.table === ownerSites.raw.table) {
+    queries.push(
+      statement("page", "GROUP BY page HAVING views > 0 ORDER BY views DESC, actions DESC, label LIMIT 10"),
+      statement("event", "GROUP BY event HAVING actions > 0"),
+    );
+  }
+
+  const results = await db.batch<ReportRow>(queries);
+  const [totals, sources, landings, topics, videoActivity, pages, clicks] = results;
+  if (!totals.results[0] || results.some(result => !result.success)) {
     throw new Error("Marketing report query failed");
   }
   return {
@@ -75,6 +92,10 @@ export async function loadOwnerAnalytics(
     sources: sources.results,
     landings: landings.results,
     topics: topics.results,
+    pages: pages?.results,
+    contactClicks: clicks && Object.entries(contactLinks).map(([event, label]) => ({
+      label, count: clicks.results.find(row => row.label === event)?.actions ?? 0,
+    })),
     recordings: site.hasRecordings ? videoActivity.results : [],
     demoPlays: site.hasRecordings ? undefined : vendorDemos.map(demo => ({
       label: demo.vendor,

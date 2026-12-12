@@ -3,13 +3,13 @@ import Link from "next/link";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://randallautomationworks.com";
 const canonicalPath = "/insights/ai-assistant-action-approval";
-const title = "AI Assistant Approvals: Decide What It Can Do Before It Acts";
-const description = "Set clear approval rules for a business AI assistant: separate drafts from actions, review the exact change, and handle uncertain results without duplicates.";
+const title = "Which AI Assistant Actions Need Human Approval?";
+const description = "Decide when a business AI assistant can draft a reply, update a job or book a visit. Try five checks before letting it act on behalf of your team.";
 const publicationDate = "2026-10-25";
-const modificationDate = "2026-12-01";
+const modificationDate = "2026-12-11";
 
 export const metadata: Metadata = {
-  title: { absolute: "AI Assistant Action Approvals | Randall Automation Works" }, description,
+  title: { absolute: `${title} | RAW` }, description,
   alternates: { canonical: canonicalPath }, robots: { index: true, follow: true },
   openGraph: { type: "article", locale: "en_US", siteName: "Randall Automation Works", title, description, url: canonicalPath,
     publishedTime: publicationDate, modifiedTime: modificationDate, authors: ["Chris Randall"],
@@ -42,7 +42,7 @@ export default function ActionApprovalGuide() {
           <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/insights">Insights</Link></nav>
           <p className="eyebrow">Business assistants &amp; action approval</p>
           <h1>{title}</h1>
-          <p className="article-deck">A useful assistant can prepare the next step. Your business still needs a clear rule for who can approve it, what that approval covers and how to confirm the result.</p>
+          <p className="article-deck">Require approval before an assistant sends a customer a message, promises a price or changes a booking. Let it prepare a draft first. The reviewer should see the exact recipient, wording and proposed change.</p>
           <div className="article-byline"><span>By Chris Randall</span><span aria-hidden="true">&bull;</span><time dateTime={publicationDate}>October 25, 2026</time></div>
         </div></header>
         <div className="shell article-layout">
@@ -50,7 +50,7 @@ export default function ActionApprovalGuide() {
             <a href="#boundaries">Choose the action boundary</a><a href="#approval">Review the exact change</a><a href="#example">Follow a synthetic handoff</a><a href="#uncertain">Handle uncertain results</a><a href="#evaluation">Test the demonstration</a><a href="#next-step">Bring one workflow</a>
           </nav></aside>
           <div className="article-body">
-            <p className="article-intro">For a Western Colorado business owner comparing AI assistants, the buying question is specific: can the assistant help the office and field team move work forward without making a commitment nobody reviewed?</p>
+            <p className="article-intro">Say a customer asks if your crew can come back Tuesday. An assistant can look up the job and draft a reply. Who checks the schedule, reserves the slot and tells the customer? Those are three separate decisions.</p>
             <p>Reading a job note, drafting a reply, saving an internal task and confirming an appointment are four different permissions. Ask the vendor to demonstrate each boundary. A general promise that a person stays in control does not explain what happens after someone presses Approve.</p>
             <section id="boundaries"><h2>1. Give each action its own rule</h2>
               <p>Start with a short action list for one workflow. Name the allowed records, the person responsible and what happens when that person is unavailable. Keep existing account permissions in force; an assistant should not expose a record that the employee cannot otherwise access.</p>
@@ -111,7 +111,7 @@ export default function ActionApprovalGuide() {
             </section>
           </div>
         </div>
-        <section className="cta-section"><div className="shell cta-inner"><div><p className="eyebrow eyebrow-light">A clear next step</p><h2>Define the action before connecting the assistant.</h2><p>Bring one office or field workflow and the decision you want to keep under review.</p></div><Link className="button button-sand" href="/contact">Discuss your workflow</Link></div></section>
+        <section className="cta-section"><div className="shell cta-inner"><div><p className="eyebrow eyebrow-light">A clear next step</p><h2>Define the action before connecting the assistant.</h2><p>Bring one office or field workflow and the decision you want to keep under review.</p></div><Link className="button button-sand" href="/contact?service=ai&amp;engagement=project#inquiry">Discuss your AI workflow</Link></div></section>
       </article>
     </main>
   );

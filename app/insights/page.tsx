@@ -66,8 +66,8 @@ export default function InsightsPage() {
             <div className="article-card-number" aria-hidden="true">09</div>
             <div>
               <p className="article-kicker"><time dateTime="2026-10-25">October 25, 2026</time></p>
-              <h2>AI Assistant Approvals: Decide What It Can Do Before It Acts</h2>
-              <p>Use a synthetic office-to-field handoff to review action boundaries, changed proposals and uncertain outcomes before accepting an assistant workflow.</p>
+              <h2>Which AI Assistant Actions Need Human Approval?</h2>
+              <p>See who should approve a booking and what to check before a draft becomes a commitment to a customer.</p>
               <span className="article-card-link">Read the article <span aria-hidden="true">&rarr;</span></span>
             </div>
           </Link>
@@ -126,8 +126,8 @@ export default function InsightsPage() {
             <div className="article-card-number" aria-hidden="true">03</div>
             <div>
               <p className="article-kicker"><time dateTime="2026-08-30">August 30, 2026</time> · 11 minute read</p>
-              <h2>Workflow Automation Audit: How to Find the Bottlenecks Worth Fixing First</h2>
-              <p>Map handoffs, score recurring bottlenecks, choose the right level of technology and baseline the measures that will prove whether a pilot actually improved the work.</p>
+              <h2>Workflow Automation Audit for Small Businesses</h2>
+              <p>Use a 30-minute worksheet to find delays and decide whether a change in responsibilities or a software connection would help.</p>
               <span className="article-card-link">Read the guide <span aria-hidden="true">→</span></span>
             </div>
           </Link>
@@ -136,8 +136,8 @@ export default function InsightsPage() {
             <div className="article-card-number" aria-hidden="true">02</div>
             <div>
               <p className="article-kicker"><time dateTime="2026-08-16">August 16, 2026</time> · 10 minute read</p>
-              <h2>AI Automation for Small Business: 7 Workflows Worth Automating First</h2>
-              <p>Evaluate seven practical workflow categories, decide where AI is justified, measure the real ROI and keep consequential decisions accountable.</p>
+              <h2>7 Small Business Tasks to Automate With or Without AI</h2>
+              <p>Compare lead follow-up, scheduling, document processing and field reports. Learn how to measure time spent fixing errors.</p>
               <span className="article-card-link">Read the guide <span aria-hidden="true">→</span></span>
             </div>
           </Link>

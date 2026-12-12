@@ -1,4 +1,14 @@
-# AI & IT search discovery — December 1, 2026
+# AI & IT search discovery
+
+## Organic search and inquiry review — December 11, 2026
+
+Compare complete 28-day windows for service and guide URLs in the domain Search Console property. Separate business-name searches from service queries when query data is available. Google AI feature traffic is a subset of search totals. Check canonical selection, indexing, impressions and clicks before drawing conclusions about titles or content.
+
+The small-business page connects automation questions to a project inquiry. The IT page links to email ownership, device protection and office network management. The security page connects scope questions to vendor demos. Three guides give a practical first answer and preserve the project and service in the contact form. Keep article metadata, visible headings, index links and sitemap changes aligned.
+
+Use the owner portal to compare contact choices, acknowledged forms and actual qualified or paid work by source. See [measurement boundaries](MARKETING-MEASUREMENT.md). Search Console queries cannot identify an individual customer. Review pages with useful impressions and few clicks, then pages with visits and few contact actions.
+
+## December 1, 2026
 
 ## Website design service — December 3, 2026
 

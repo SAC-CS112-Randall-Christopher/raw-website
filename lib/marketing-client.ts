@@ -28,9 +28,12 @@ export function marketingContext(): MarketingContext | null {
     const previousChannel = marketingChannels.find(channel => channel === saved?.channel);
     const incomingCampaign = marketingAcquisition(query);
     const firstCampaign = incomingCampaign ?? acquisitionCampaigns.find(campaign => campaign.name === saved?.acquisitionCampaign);
-    const context = {
+    // Some apps omit the referrer. Accept only the fixed source hint on an untagged first visit.
+    const channel = !document.referrer && query.get("utm_source") === "chatgpt.com"
+      ? "ai_assistant" : marketingChannel(document.referrer);
+    const context: MarketingContext = {
       landing: incomingCampaign ? landing : previousLanding ?? landing,
-      channel: firstCampaign?.channel ?? previousChannel ?? marketingChannel(document.referrer),
+      channel: firstCampaign?.channel ?? previousChannel ?? channel,
       test: testChoice === "1" || (testChoice !== "0" && saved?.test === true),
       service: service ?? (incomingCampaign ? null : publicMarketingService(saved?.service)) ?? "none",
       acquisitionCampaign: firstCampaign?.name ?? null,

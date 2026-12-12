@@ -9,7 +9,7 @@ const escape = (text: string) => text.replace(/[&<>"']/g, character => ({
 const channels: Record<string, string> = {
   direct: "Direct / unknown", google: "Google", bing: "Bing", other_search: "Other search",
   search: "Search", connected_frontiers: "Connected Frontiers", raw: "Randall Automation Works",
-  social: "Social", referral: "Other website",
+  social: "Social", referral: "Other website", ai_assistant: "AI assistant",
 };
 const recordings: Record<string, string> = {
   "tasks-calendar": "Give a task time in your day",
@@ -133,6 +133,12 @@ function siteReport(data: OwnerAnalyticsSite, connectedFrontiers: boolean) {
       <summary>See sources and inquiries</summary>
       <h3>Traffic sources</h3>
       ${table(sources, "Source", [["views", "Views"], ...actionColumns], key => Object.hasOwn(channels, key) ? channels[key] : key)}
+      ${data.contactClicks ? `<h3>Contact links clicked</h3>
+        ${table(data.contactClicks, "Link", [["count", "Clicks"]], label => label)}
+        <p class="source-note">A click can open the form, dialer, email app or calendar. It does not confirm a call, message or appointment.</p>` : ""}
+      ${data.pages?.length ? `<h3>Most viewed pages</h3>
+        ${table(data.pages, "Page", [["views", "Views"], ["actions", "Contact clicks"]], pageName)}
+        <p class="source-note">Clicks count on the page where they happened. The next table groups later actions by the first page visited.</p>` : ""}
       <h3>Landing pages before contact</h3>
       ${landings.length ? table(landings, "Landing page", actionColumns, pageName) : '<p class="message">No contact actions or form inquiries yet.</p>'}
       ${topics.length ? `<h3>${connectedFrontiers ? "Topics before contact" : "Services before contact"}</h3>
@@ -216,5 +222,5 @@ export function ownerAnalyticsReport(
     </nav>
     ${ga4 ? `${ga4Report(ga4, period.days)}<h2 class="site-totals-title">Website activity totals</h2>` : ""}
     <div class="sites">${siteCard("Randall Automation Works", "raw", raw)}${siteCard("Connected Frontiers", "connected-frontiers", cf)}</div>
-    <p class="notes">Contact actions count clicks to reach out or schedule. Form inquiries count provider acknowledgments. A person can take several actions. Services, topics, and recordings reflect the most recent tracked item in the same browsing session. Direct / unknown includes visits without an identifiable source. Test activity is excluded.</p>`;
+    <p class="notes">Contact actions count clicks to reach out or schedule. Form inquiries count provider acknowledgments. A person can take several actions. Services, topics, and recordings reflect the most recent tracked item in the same browsing session. RAW’s AI assistant category uses known referring sites and ChatGPT source tags. Google search includes AI results. GA4 classifies sources separately and can show a tagged visit as direct. Direct / unknown includes visits without an identifiable source. Test activity is excluded.</p>`;
 }

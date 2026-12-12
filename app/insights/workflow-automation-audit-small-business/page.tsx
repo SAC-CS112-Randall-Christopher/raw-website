@@ -3,11 +3,11 @@ import Link from "next/link";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://randallautomationworks.com";
 const canonicalPath = "/insights/workflow-automation-audit-small-business";
-const title = "Workflow Automation Audit: How to Find the Bottlenecks Worth Fixing First";
-const description = "A practical workflow automation audit for small organizations: map handoffs, score bottlenecks, choose the right fix, baseline ROI, and avoid automating a broken process.";
+const title = "Workflow Automation Audit for Small Businesses";
+const description = "Find the handoff slowing down quotes, follow-up or scheduling. Use a 30-minute worksheet to compare a manual fix with software automation.";
 
 export const metadata: Metadata = {
-  title: { absolute: `${title} | Randall Automation Works` },
+  title: { absolute: `${title} | RAW` },
   description,
   keywords: [
     "workflow automation audit",
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     description,
     url: canonicalPath,
     publishedTime: "2026-08-30T00:00:00-06:00",
-    modifiedTime: "2026-12-01",
+    modifiedTime: "2026-12-11",
     authors: ["Chris Randall"],
     images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "Randall Automation Works" }],
   },
@@ -45,7 +45,7 @@ const articleData = {
   headline: title,
   description,
   datePublished: "2026-08-30",
-  dateModified: "2026-12-01",
+  dateModified: "2026-12-11",
   mainEntityOfPage: `${siteUrl}${canonicalPath}`,
   image: `${siteUrl}/opengraph-image.png`,
   author: {
@@ -116,7 +116,7 @@ export default function WorkflowAutomationAuditArticle() {
             </nav>
             <p className="eyebrow">Workflow assessment</p>
             <h1>{title}</h1>
-            <p className="article-deck">Before buying another platform or adding AI, map the work that is actually slow, fragile or repetitive. A good automation audit separates process problems from technology problems and turns vague frustration into a prioritized improvement plan.</p>
+            <p className="article-deck">Follow one recent job from request to completion. Mark where it waited, where someone typed the same information twice and where a correction sent it back. Use the 30-minute worksheet below to pick one fix.</p>
             <div className="article-byline">
               <span>By Chris Randall</span>
               <span aria-hidden="true">•</span>
@@ -143,8 +143,9 @@ export default function WorkflowAutomationAuditArticle() {
           </aside>
 
           <div className="article-body">
-            <p className="article-intro">Most organizations do not experience “an automation problem.” They experience late follow-up, repeated data entry, reports rebuilt by hand, documents that have to be renamed and routed, approvals that live in inboxes, and information that is correct in one system but stale in another.</p>
-            <p><strong>A workflow automation audit turns those symptoms into a map of where work is breaking down, how often it happens, what it costs, and which intervention is proportionate.</strong> The result should not be a shopping list of AI products. It should be a prioritized set of operational improvements that the team can understand and measure.</p>
+            <h2>Can a manual review find a bottleneck, or do you need software?</h2>
+            <p className="article-intro">Start with a manual review of a few recent jobs. Ask staff to show you where an approved quote waits for scheduling. If nobody owns that handoff, name an owner first. If staff copy the same six fields on every job, check whether the two systems can share those fields.</p>
+            <p>Use software logs when you need to check how often a delay happens. Compare approval and scheduling times across a typical week. Ask the people doing the work which delays were intentional, such as a customer choosing a later date.</p>
             <p>That distinction matters because automating a poorly defined process usually makes the confusion move faster. The best first step is to observe the workflow as it exists today, including the workarounds employees have created to keep it functioning.</p>
 
             <section id="what-an-audit-does">
@@ -219,8 +220,8 @@ export default function WorkflowAutomationAuditArticle() {
                 <li><strong>Reviewability:</strong> Can uncertain or consequential outputs be checked before they create harm?</li>
                 <li><strong>Integration feasibility:</strong> Can the existing systems exchange data through supported APIs, exports, databases or controlled files?</li>
               </ul>
-              <p>A strong candidate is usually frequent, measurable and bounded. It has enough business impact to justify improvement, but not so much ambiguity or consequence that the first pilot becomes a risky transformation project.</p>
-              <p>If you are still deciding which process deserves the first pilot, the related guide on <Link href="/insights/first-ai-automation-project">choosing a practical first AI automation project</Link> provides a complementary screening framework.</p>
+              <p>A strong candidate is usually frequent, measurable and bounded. It has enough business impact to justify improvement, but not so much ambiguity or consequence that the first project becomes a risky transformation project.</p>
+              <p>If you are still deciding which process deserves the first project, the related guide on <Link href="/insights/first-ai-automation-project">choosing a practical first AI automation project</Link> provides a complementary screening framework.</p>
             </section>
 
             <section id="choose-the-fix">
@@ -241,10 +242,10 @@ export default function WorkflowAutomationAuditArticle() {
 
             <section id="baseline">
               <h2>Step 4: Baseline the workflow before you build</h2>
-              <p>Without a baseline, an automation project can feel impressive while producing little measurable improvement. Record the current state before implementation so the pilot has something honest to compare against.</p>
+              <p>Without a baseline, an automation project can feel impressive while producing little measurable improvement. Record the current state before implementation so the team has something honest to compare against.</p>
               <p>Useful measures include employee minutes per transaction, elapsed turnaround, number of handoffs, incomplete submissions, correction rate, dropped requests, exception volume, customer response time and the cost of current software or outsourced processing.</p>
               <p>Do not count only the happy path. Include the time employees spend recovering from bad data, locating the right version, checking whether another person completed a step, and reconciling systems that disagree. Those are often the hours an automation project is really trying to remove.</p>
-              <p>After the pilot, compare the same measures and include the new review burden. A system that saves ten minutes but creates fifteen minutes of exception cleanup is not an operational improvement.</p>
+              <p>After the change, compare the same measures and include the new review burden. A system that saves ten minutes but creates fifteen minutes of exception cleanup is not an operational improvement.</p>
             </section>
 
             <section id="risk">
@@ -295,7 +296,7 @@ export default function WorkflowAutomationAuditArticle() {
               <p className="eyebrow">The practical next step</p>
               <h2>Bring one workflow that keeps causing friction.</h2>
               <p>A focused assessment can map the current process, identify the highest-value bottleneck and determine whether the right answer is a better procedure, a direct integration, a small automation or a bounded AI-assisted workflow.</p>
-              <Link className="button button-primary" href="/contact">Start a conversation</Link>
+              <Link className="button button-primary" href="/contact?service=automation&amp;engagement=project&amp;from=small-business-guide#inquiry">Discuss a workflow audit</Link>
             </section>
           </div>
         </div>

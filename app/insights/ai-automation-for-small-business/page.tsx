@@ -3,11 +3,11 @@ import Link from "next/link";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://randallautomationworks.com";
 const canonicalPath = "/insights/ai-automation-for-small-business";
-const title = "AI Automation for Small Business: 7 Workflows Worth Automating First";
-const description = "A practical guide to AI automation for small business: seven workflows worth automating first, how to measure ROI, what to keep human, and how to run a safe pilot.";
+const title = "7 Small Business Tasks to Automate With or Without AI";
+const description = "See where small businesses can use AI for intake, scheduling and reports, when a simple rule is enough, and how to check whether the change saves time.";
 
 export const metadata: Metadata = {
-  title: { absolute: `${title} | Randall Automation Works` },
+  title: { absolute: `${title} | RAW` },
   description,
   keywords: [
     "AI automation for small business",
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     description,
     url: canonicalPath,
     publishedTime: "2026-08-16T00:00:00-06:00",
-    modifiedTime: "2026-11-12T00:00:00-06:00",
+    modifiedTime: "2026-12-11",
     authors: ["Chris Randall"],
     images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "Randall Automation Works" }],
   },
@@ -45,7 +45,7 @@ const articleData = {
   headline: title,
   description,
   datePublished: "2026-08-16",
-  dateModified: "2026-12-07",
+  dateModified: "2026-12-11",
   mainEntityOfPage: `${siteUrl}${canonicalPath}`,
   image: `${siteUrl}/opengraph-image.png`,
   author: {
@@ -85,7 +85,7 @@ const faqItems = [
   },
   {
     "question": "How do you measure ROI from workflow automation?",
-    "answer": "Measure the current workflow before building. Compare employee time, turnaround, rework, dropped handoffs, error rates and total operating cost before and during the pilot. Include the cost of ongoing review and maintenance."
+    "answer": "Measure the current workflow before building. Compare employee time, turnaround, rework, dropped handoffs, error rates and total operating cost before and after the change. Include the cost of ongoing review and maintenance."
   },
   {
     "question": "Can a small business start without replacing its current software?",
@@ -116,7 +116,7 @@ export default function SmallBusinessAutomationArticle() {
             </nav>
             <p className="eyebrow">Small business automation</p>
             <h1>{title}</h1>
-            <p className="article-deck">The useful question is not “Where can we add AI?” It is “Which recurring work is consuming time, delaying customers, or creating avoidable mistakes—and what is the smallest reliable system that can improve it?”</p>
+            <p className="article-deck">Use a simple rule for predictable work like copying an approved quote number into a job. AI can help when the input varies, such as turning a customer email into a draft work order. Have a person confirm the details before scheduling.</p>
             <div className="article-byline">
               <span>By Chris Randall</span>
               <span aria-hidden="true">•</span>
@@ -136,14 +136,14 @@ export default function SmallBusinessAutomationArticle() {
               <a href="#ai-or-rules">AI or ordinary automation?</a>
               <a href="#measure-roi">Measure ROI honestly</a>
               <a href="#keep-human">What should stay human</a>
-              <a href="#pilot">A practical pilot</a>
+              <a href="#pilot">Plan the first change</a>
               <a href="#choose-your-start">Choose a starting point</a>
               <a href="#faq">Common questions</a>
             </nav>
           </aside>
 
           <div className="article-body">
-            <p className="article-intro">Small businesses rarely suffer from a shortage of software. The more common problem is that important work still depends on copy-and-paste, inbox memory, duplicated data entry, manual follow-up, disconnected spreadsheets and reports that have to be rebuilt every week.</p>
+            <p className="article-intro">Which job should you try first? Choose a repeated task with an easy way to check the result. For example, compare a draft work order with the original request. Count missing details and minutes spent fixing the draft before deciding whether to keep it.</p>
             <p><strong>AI automation for small business is most valuable when it removes those repeated handoffs without removing accountability.</strong> The goal is not to automate everything. The goal is to make a specific workflow faster, more consistent and easier to inspect.</p>
             <p>That distinction matters because a business can buy a sophisticated AI product and still leave the underlying process untouched. A good automation project starts with the work itself: what triggers it, which information it needs, who makes decisions, what output is required and where the current process breaks down.</p>
 
@@ -228,7 +228,7 @@ export default function SmallBusinessAutomationArticle() {
                 <li>Current software and outsourced-service costs</li>
                 <li>Time required to review exceptions</li>
               </ul>
-              <p>Then compare the same measures during a pilot. If a workflow saves 20 minutes of entry but adds 25 minutes of exception cleanup, it did not improve the process. If it saves a modest amount of time but materially shortens customer response or prevents missed work, the business value may still be significant.</p>
+              <p>Then compare the same measures after the change. If a workflow saves 20 minutes of entry but adds 25 minutes of exception cleanup, it did not improve the process. If it saves a modest amount of time but materially shortens customer response or prevents missed work, the business value may still be significant.</p>
               <p>Good automation economics include ongoing hosting, software subscriptions, monitoring, support and employee review—not only the exciting part of the demo.</p>
             </section>
 
@@ -236,17 +236,17 @@ export default function SmallBusinessAutomationArticle() {
               <h2>What should stay human?</h2>
               <p>Automation should concentrate judgment where it matters, not make accountability disappear. Keep explicit human review when a decision is safety-critical, legally consequential, financially material, highly sensitive or dependent on context the system cannot reliably observe.</p>
               <p>Useful controls include approval thresholds, confidence or exception flags, source links, read-only access where possible, audit logs and a clear path back to the original process. Those controls are part of implementation, which is why <Link href="/responsible-ai-and-security">responsible AI and security</Link> should be considered while the workflow is being designed—not after launch.</p>
-              <p>For a first project, avoid a workflow where a single bad automated decision can create an irreversible consequence. A pilot should be important enough to matter and contained enough to stop.</p>
+              <p>For a first project, avoid a workflow where a single bad automated decision can create an irreversible consequence. The first change should be important enough to matter and contained enough to stop.</p>
             </section>
 
             <section id="pilot">
-              <h2>A practical small business automation pilot</h2>
+              <h2>How to test your first automation</h2>
               <p>You do not need an “AI transformation” program to learn whether automation can help. One well-chosen workflow is enough.</p>
               <div className="pilot-brief">
                 <dl>
                   <div><dt>1. Map</dt><dd>Document the current trigger, people, systems, inputs, outputs and exceptions.</dd></div>
                   <div><dt>2. Baseline</dt><dd>Measure the current time, turnaround, corrections and failure points.</dd></div>
-                  <div><dt>3. Bound</dt><dd>Choose exactly what the pilot will automate and what remains manual.</dd></div>
+                  <div><dt>3. Bound</dt><dd>Choose exactly what the system will automate and what remains manual.</dd></div>
                   <div><dt>4. Build</dt><dd>Use the simplest reliable combination of rules, integrations and AI.</dd></div>
                   <div><dt>5. Review</dt><dd>Make uncertain or consequential outputs easy for employees to inspect and correct.</dd></div>
                   <div><dt>6. Compare</dt><dd>Measure the same metrics and decide whether to expand, revise or stop.</dd></div>
@@ -261,7 +261,7 @@ export default function SmallBusinessAutomationArticle() {
               <div className="article-callout">
                 <h3>Choose the starting point that fits your team</h3>
                 <p>For a shared place to manage client work, explore <a href="https://connectedfrontiers.com/industries/professional-services/">Connected Frontiers for client delivery and approvals</a>. For service visits and office follow-up, review the <a href="https://connectedfrontiers.com/industries/field-service/">field-service workspace</a>. We’ll confirm the available modules and connections against your actual needs.</p>
-                <p>Already have software that works? A focused report, spreadsheet improvement or integration may be enough. <Link href="/contact?service=automation&amp;from=small-business-guide">Discuss one workflow with Chris</Link> before choosing a platform.</p>
+                <p>Already have software that works? A focused report, spreadsheet improvement or integration may be enough. <Link href="/contact?service=automation&amp;engagement=project&amp;from=small-business-guide#inquiry">Discuss one workflow with Chris</Link> before choosing a platform.</p>
               </div>
               <p>When location and mapped assets are part of the work, see <Link href="/gis-and-field-operations">ArcGIS Field Maps, Survey123, QGIS and GPS/GNSS services</Link>.</p>
             </section>
@@ -291,9 +291,9 @@ export default function SmallBusinessAutomationArticle() {
           <div>
             <p className="eyebrow eyebrow-light">Have one workflow that keeps eating time?</p>
             <h2>Map it before you buy another tool.</h2>
-            <p>Bring the current process, the systems involved and the result you need. We can determine whether automation is justified and what the smallest reliable pilot should look like.</p>
+            <p>Bring the current process, the systems involved and the result you need. We can determine whether automation is justified and what the first working version should look like.</p>
           </div>
-          <Link className="button button-sand" href="/contact?service=automation&amp;from=small-business-guide">Discuss your first workflow</Link>
+          <Link className="button button-sand" href="/contact?service=automation&amp;engagement=project&amp;from=small-business-guide#inquiry">Discuss your first workflow</Link>
         </div>
       </section>
     </main>

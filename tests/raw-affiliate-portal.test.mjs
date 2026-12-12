@@ -568,11 +568,30 @@ test("ordinary partner and owner actions isolate referrals and return accurate c
   const intake = f.portal.raw.prepare("SELECT affiliate_id, channel FROM portal_intake WHERE id = ?").get(submitted.submission_id);
   assert.equal(intake.affiliate_id, b.id);
   assert.equal(intake.channel, "google");
+  // Simulate a retry of an inquiry that reached the prior Worker but lost its response.
+  for (const link of ["", "linkedin"]) {
+    const form = { ...submitted, referral_code: "", submission_id: randomUUID(), contact_source: link,
+      website_landing_page: "/it-services", website_source: "google" };
+    const sent = f.captured.length;
+    assert.equal((await contact(form)).status, 200);
+    const row = f.portal.raw.prepare("SELECT * FROM portal_intake WHERE id = ?").get(form.submission_id);
+    const previous = {
+      key: row.id, source: "website", channel: link || "direct", method: link ? "prospect supplied" : "unknown",
+      code: null, reportedCode: null, affiliate: null, principal: "", name: row.name, email: row.email, business: row.business,
+      message: row.message, permission: row.permission, original: row.original_json, delivery: "portal",
+    };
+    const previousHash = createHash("sha256").update(JSON.stringify(previous)).digest("hex");
+    assert.equal(row.request_hash, previousHash);
+    assert.equal((await contact(form)).status, 200);
+    assert.equal((await contact({ ...form, message: "Change this request" })).status, 409);
+    assert.equal((await contact({ ...form, website_source: "bing" })).status, 409);
+    assert.equal(f.captured.length, sent + 1);
+  }
   f.breakEmail();
   const interrupted = { ...submitted, organization: "Interrupted Company", submission_id: randomUUID(), referral_code: "unknown" };
   assert.deepEqual(await (await contact(interrupted)).json(), { ok: true, providerAcknowledged: false, codeProvided: true });
   assert.equal((await contact(interrupted)).status, 200);
-  assert.equal(f.captured.length, 2);
+  assert.equal(f.captured.length, 4);
   assert.equal(f.portal.raw.prepare("SELECT delivery FROM portal_intake WHERE id = ?").get(interrupted.submission_id).delivery, "uncertain");
   assert.equal((await f.visit("/portal/referrals/" + interrupted.submission_id, b.cookie)).status, 404);
   const tracked = { ...submitted, submission_id: randomUUID(), referral_code: "", contact_source: "",
@@ -583,5 +602,22 @@ test("ordinary partner and owner actions isolate referrals and return accurate c
   assert.equal(trackedIntake.affiliate_id, null);
   assert.equal(trackedIntake.channel, "partner_link");
   assert.equal(trackedIntake.source_method, "website campaign");
+
+  for (const [source, changes, expected] of [
+    ["google", {}, "google"], ["bing", {}, "bing"], ["ai_assistant", {}, "ai_assistant"],
+    ["referral", {}, "referral"], ["other_search", {}, "other_search"],
+    ["google", { website_campaign: "business-profile" }, "google_profile"],
+    ["google", { contact_source: "linkedin" }, "linkedin"],
+    ["google", { website_landing_page: "/portal" }, "direct"],
+    ["affiliate", { contact_source: "affiliate" }, "direct"],
+    ["ai_assistant", { referral_code: b.code }, "affiliate"],
+  ]) {
+    const input = { ...tracked, submission_id: randomUUID(), website_source: source, website_campaign: "", ...changes };
+    assert.equal((await contact(input)).status, 200);
+    const row = f.portal.raw.prepare("SELECT affiliate_id, channel, source_method FROM portal_intake WHERE id = ?").get(input.submission_id);
+    assert.equal(row.channel, expected);
+    assert.equal(row.affiliate_id, changes.referral_code ? b.id : null);
+    if (source === expected) assert.equal(row.source_method, "website source (unverified)");
+  }
   assert.match(await (await f.visit("/portal/analytics", owner)).text(), /Partner website link/);
 });

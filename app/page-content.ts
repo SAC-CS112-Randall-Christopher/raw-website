@@ -115,9 +115,9 @@ export const pages: PageContent[] = [
         heading: "Know who can get in and how you’ll recover",
         cards: [
           { title: "Accounts and sign-ins", text: "Set up multi-factor authentication, review who has administrator access, and make a plan for removing access when someone leaves." },
-          { title: "Computers and networks", text: "Review software updates, device settings, and remote access. Agree on when to apply changes and how to check that everyday tools still work." },
+          { title: "Computers and networks", text: "Review software updates, device settings, and remote access. Agree on when to apply changes and how to check that everyday tools still work.", href: "/demos#fortinet", linkLabel: "Watch the office network demo" },
           { title: "Backups and recovery", text: "Check what’s backed up, what needs to come back first, and how to test a restore. Leave clear steps for the person who will handle recovery.", href: "/cloud-backups", linkLabel: "Explore backup and recovery help" },
-          { title: "Ongoing maintenance", text: "Document who owns updates, access reviews, and follow-up. If you need continuing help, we can agree on the systems and responsibilities to cover." },
+          { title: "Ongoing maintenance", text: "Document who owns updates, access reviews, and follow-up. If you need continuing help, we can agree on the systems and responsibilities to cover.", href: "/demos#huntress", linkLabel: "Watch a security alert investigation" },
         ],
       },
       {
@@ -126,6 +126,14 @@ export const pages: PageContent[] = [
       }
     ],
     faqs: [
+      {
+        question: "What should a small business protect first?",
+        answer: "Start with the accounts and equipment you need to take orders, schedule work and get paid. Check who can sign in, which computers have protection and whether you can restore the records you rely on. Chris can help you prioritize the gaps."
+      },
+      {
+        question: "Does a firewall protect our Microsoft 365 accounts?",
+        answer: "A firewall controls network traffic. Staff may sign in from home or a phone outside that network. Account protection covers those sign-ins, while a backup helps recover lost files or mail. We can review the coverage you already have before you add a service."
+      },
       { question: "Can we start with one concern?", answer: "Yes. We can start with business email, remote access, or whether your backups can be restored. We’ll agree on the scope before work begins." },
       { question: "Can you work with my current IT provider?", answer: "Yes. We can agree on who is responsible for each system, share findings with your permission, and coordinate any changes your provider needs to make." },
       { question: "What should I bring to the first conversation?", answer: "A general description of the tools your team depends on and what you’re concerned about is enough to start. Keep credentials and sensitive configuration details out of the contact form." },
@@ -486,15 +494,21 @@ export const pages: PageContent[] = [
           },
           {
             "title": "Networks and Wi-Fi",
-            "text": "Troubleshoot connection problems, review coverage and configure network equipment around your office and devices. Discuss equipment and installation needs before making changes."
+            "text": "Troubleshoot connection problems, review coverage and configure network equipment around your office and devices. Discuss equipment and installation needs before making changes.",
+            "href": "/packages/office-network-care",
+            "linkLabel": "See ongoing firewall management"
           },
           {
             "title": "Business email and shared files",
-            "text": "Configure Microsoft 365 or Google Workspace, business mailboxes, calendars and shared files. Set up staff access and help people use the tools consistently."
+            "text": "Configure Microsoft 365 or Google Workspace, business mailboxes, calendars and shared files. Set up staff access and help people use the tools consistently.",
+            "href": "/insights/business-email-domain-handoff-checklist",
+            "linkLabel": "Check who controls your email and domain"
           },
           {
             "title": "New staff and changing access",
-            "text": "Prepare accounts and devices for a new employee, adjust permissions when roles change and document account ownership and recovery contacts."
+            "text": "Prepare accounts and devices for a new employee, adjust permissions when roles change and document account ownership and recovery contacts.",
+            "href": "/cybersecurity",
+            "linkLabel": "Review account and device security"
           },
           {
             "title": "Recover a file or check your backups",
@@ -978,11 +992,11 @@ export const pages: PageContent[] = [
   {
     "slug": "small-businesses",
     "navLabel": "Small Businesses",
-    "metaTitle": "IT, AI & Cybersecurity for Small Teams | RAW",
+    "metaTitle": "Small Business IT Support & Workflow Automation | RAW",
     "eyebrow": "Owner-operated businesses and small teams",
     "title": "Practical technology help for your small business.",
     "lead": "When you’re running a small business without a dedicated IT person, work directly with Chris on the computer, email account, security concern or recurring task holding up your day. Remote appointments are available across the United States, with on-site visits in Western Colorado.",
-    "metaDescription": "Personal IT, practical AI and cybersecurity for owner-operated businesses and small teams. Remote support nationwide and on-site visits in Western Colorado.",
+    "metaDescription": "Get help with office IT, cybersecurity and business automation. Connect quotes, scheduling and reports with the software you use. Remote or in Western Colorado.",
     "aside": "Tell Chris what is happening and what you need to get done. You’ll agree on the right service, timing and price together.",
     "sections": [
       {
@@ -1045,16 +1059,20 @@ export const pages: PageContent[] = [
         ]
       },
       {
-        "heading": "Examples from an ordinary working day",
-        "intro": "These are examples of work we can scope together. The right setup depends on your team, software and information.",
+        "heading": "What can you automate in a small business?",
+        "intro": "Start where someone copies the same details into two places. For example, an accepted quote can start a draft job with the address and approved work already filled in. Your scheduler checks the details and confirms the date. Chris can check what your current tools support and compare time and corrections before and after a change.",
         "cards": [
           {
             "title": "Bring a new employee on board",
-            "text": "Prepare the email account, computer and shared-file access the employee needs. Leave a clear record of which accounts belong to the business."
+            "text": "Prepare the email account, computer and shared-file access the employee needs. Leave a clear record of which accounts belong to the business.",
+            "href": "/insights/ai-automation-for-small-business",
+            "linkLabel": "Compare seven automation ideas"
           },
           {
             "title": "Stop entering the same details twice",
-            "text": "Check the information arriving in a form or inbox and prepare the next record or task. Keep missing details and duplicates visible for staff review."
+            "text": "Tell Chris which two tools you use, what gets copied and where work gets held up. A made-up example is enough to discuss the project.",
+            "href": "/contact?service=automation&engagement=project&from=small-business#inquiry",
+            "linkLabel": "Ask about automating a task"
           },
           {
             "title": "Get an approved quote to the right people",
@@ -1064,7 +1082,9 @@ export const pages: PageContent[] = [
           },
           {
             "title": "Prepare the recurring report",
-            "text": "Bring approved spreadsheet or database exports together, check totals and exceptions, and give the responsible employee a report they can review."
+            "text": "Bring approved spreadsheet or database exports together, check totals and exceptions, and give the responsible employee a report they can review.",
+            "href": "/insights/workflow-automation-audit-small-business",
+            "linkLabel": "Find the step worth automating"
           }
         ]
       },
@@ -1873,7 +1893,7 @@ export const pages: PageContent[] = [
     title: "How RAW uses your information",
     lead: "Randall Automation Works LLC handles information you give us when you ask for help, book a consultation or use our referral partner portal. Chris Randall is the contact for privacy requests.",
     metaDescription: "How RAW handles website inquiries, affiliate applications, referrals, messages and analytics, and how to request access, correction or deletion.",
-    aside: "Effective December 10, 2026. RAW posts material changes on this page with a new effective date. This policy covers RAW’s website and referral program. The data a customer asks RAW to manage as an IT provider is governed by the service agreement.",
+    aside: "Effective December 11, 2026. RAW posts material changes on this page with a new effective date. This policy covers RAW’s website and referral program. The data a customer asks RAW to manage as an IT provider is governed by the service agreement.",
     sections: [
       { heading: "Inquiries and bookings", intro: "The contact form asks for your name, email, message and permission to reply. You can also give your organization, phone, location, service choices or a referral code. RAW saves the inquiry in its private intake on Cloudflare and sends a copy through Formspree so Chris can follow up. An inquiry can include the public page where your visit started and a broad traffic source. Booking a consultation opens Google Calendar. You can also email or call Chris directly." },
       { heading: "Applying to the affiliate program", id: "affiliate-portal", intro: "Google sign-in gives RAW a verified email address and an account identifier. Google handles your password. If you apply, RAW records the name you enter, your optional note, the terms version you accepted, the application date and Chris’s decision. RAW uses affiliate application details to review your application and contact you about participation. An application sent directly to Chris by email is also held in business correspondence." },
@@ -1892,7 +1912,7 @@ export const pages: PageContent[] = [
         "Applications, inquiries, conversations, referral histories, notification records and financial records have no automatic deletion date in the portal. Ending participation or revoking sign-in leaves these records in place.",
         "When reviewing a deletion request, Chris considers whether information is still needed for an open inquiry, earned or unpaid commissions, accounting, a legal obligation or a dispute. Copies in email, service-provider systems and backups have separate retention arrangements.",
       ] },
-      { heading: "Website analytics", intro: "Cloudflare Web Analytics measures website traffic and page performance. Separate aggregate counts record public page views, contact-link clicks, successful contact inquiry acknowledgments, booking-link clicks and Connected Frontiers link clicks. Reports group counts by public page, broad source and broad device category. These event counts do not include form contents, names, email addresses, IP addresses, full referral URLs, search queries or visitor identifiers. During your browser session, the site remembers the public landing page, broad source category and most recent public service page or service link so we can understand which pages lead to contact. Global Privacy Control and Do Not Track preferences disable these separate event counts. Booking-link clicks do not confirm an appointment. Test events are kept separate from ordinary traffic.", cards: [
+      { heading: "Website analytics", intro: "Cloudflare Web Analytics measures website traffic and page performance. Separate aggregate counts record public page views, contact-link clicks, successful contact inquiry acknowledgments, booking-link clicks and Connected Frontiers link clicks. Reports group counts by public page, broad source and broad device category. When you submit an inquiry, we may save its public landing page and broad source, such as Google or an AI assistant, with your inquiry to see which visits lead to work. These event counts do not include form contents, names, email addresses, IP addresses, full referral URLs, search queries or visitor identifiers. During your browser session, the site remembers the public landing page, broad source category and most recent public service page or service link so we can understand which pages lead to contact. Global Privacy Control and Do Not Track preferences disable these separate event counts. Booking-link clicks do not confirm an appointment. Test events are kept separate from ordinary traffic.", cards: [
         { title: "Cloudflare Web Analytics data collection", text: "Details from the analytics provider about the information its beacon collects.", href: "https://developers.cloudflare.com/web-analytics/data-metrics/data-origin-and-collection/", linkLabel: "Read the data-collection documentation" },
       ] },
       { heading: "Optional Google Analytics", intro: "When the Google Analytics choice appears in the footer, you can allow analytics cookies to help us understand how visitors find the website and which services interest them. Google Tag Manager loads Google Analytics only after you choose Allow Google Analytics. Google receives approved public page addresses, broad traffic sources, and events for service visits, successful contact submissions and clicks to call, email, book a consultation or visit Connected Frontiers. We send the action only for contact and booking links. The events contain no contact-form answers, destination phone numbers, email addresses, appointment details or private-page activity. Google may process device and browser information and use cookies to distinguish visits. RAW keeps advertising and ad personalization off. When the preference appears, choose Keep Google Analytics off in the footer to withdraw consent. Global Privacy Control and Do Not Track disable it. You can still use the contact form and schedule a consultation with analytics off.", cards: [

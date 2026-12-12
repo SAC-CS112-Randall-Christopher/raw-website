@@ -156,6 +156,38 @@ test("website design shows the public portfolio and routes visitors to a website
   }
 });
 
+test("search guides offer a relevant project inquiry and consistent article metadata", async () => {
+  const sitemap = await render("/sitemap.xml");
+  for (const [slug, service] of [
+    ["ai-assistant-action-approval", "ai"],
+    ["ai-automation-for-small-business", "automation"],
+    ["workflow-automation-audit-small-business", "automation"],
+  ]) {
+    const html = await render("/insights/" + slug);
+    const article = schemas(html).find(item => item["@type"] === "Article");
+    assert.ok(html.includes("<h1>" + article.headline + "</h1>"));
+    const entry = sitemap.split("/insights/" + slug + "</loc>")[1].split("</url>")[0];
+    assert.ok(entry.includes("<lastmod>" + article.dateModified));
+    const href = html.match(/href="(\/contact\?[^"]*engagement=project[^"]*)"/)[1].replaceAll("&amp;", "&");
+    const target = new URL(href, "https://randallautomationworks.com");
+    assert.equal(target.searchParams.get("service"), service);
+    assert.equal(target.hash, "#inquiry");
+    assert.ok((await render(target.pathname + target.search)).includes('id="inquiry"'));
+  }
+  const cyber = await render("/cybersecurity");
+  const faq = schemas(cyber).find(item => item["@type"] === "FAQPage").mainEntity;
+  for (const question of ["What should a small business protect first?", "Can we start with one concern?"]) {
+    assert.ok(cyber.includes("<h3>" + question + "</h3>"));
+    assert.ok(faq.some(entry => entry.name === question));
+  }
+  const demos = await render("/demos");
+  for (const id of ["huntress", "fortinet"]) {
+    assert.ok(cyber.includes('href="/demos#' + id + '"'));
+    assert.ok(demos.includes('id="' + id + '"'));
+  }
+  assert.match(await render("/it-services"), /href="\/packages\/office-network-care"/);
+});
+
 test("Website Design and Cybersecurity are featured services with a focused cybersecurity inquiry", async () => {
   const home = await render("/");
   const grid = home.match(/<div class="raw-service-grid">([\s\S]*?)<\/div>/)?.[1];

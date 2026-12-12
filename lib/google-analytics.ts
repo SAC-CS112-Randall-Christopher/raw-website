@@ -2,7 +2,7 @@ import { publicServices } from "./discovery";
 import { contactServiceOptions } from "./contact-services";
 import { analyticsPreferenceKey, googleAnalyticsPreference, saveAnalyticsPreference } from "./analytics-preference";
 import { marketingContext, marketingTestSession, measurementAllowed } from "./marketing-client";
-import { acquisitionCampaigns, marketingCampaign, publicMarketingPath } from "./marketing-events";
+import { acquisitionCampaigns, aiReferralOrigins, marketingCampaign, publicMarketingPath } from "./marketing-events";
 
 export { googleAnalyticsPreference } from "./analytics-preference";
 
@@ -15,6 +15,7 @@ const disableKey = `ga-disable-${measurementId}` as const;
 const googleWindow = () => window as Window & { dataLayer?: unknown[]; [disableKey]?: boolean; [legacyDisableKey]?: boolean };
 
 const referralOrigins = [
+  ...aiReferralOrigins,
   "https://www.google.com", "https://google.com", "https://www.bing.com", "https://bing.com",
   "https://duckduckgo.com", "https://search.yahoo.com", "https://search.brave.com",
   "https://connectedfrontiers.com", "https://www.linkedin.com", "https://www.facebook.com",

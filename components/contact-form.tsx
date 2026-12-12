@@ -9,7 +9,7 @@ import { RecurringPrice } from "./recurring-price";
 import { useAffiliatePortalEnabled } from "./affiliate-portal-sign-in";
 import { recordGoogleEvent } from "../lib/google-analytics";
 import { marketingContext, recordMarketingEvent } from "../lib/marketing-client";
-import { contactMarketingService, marketingCampaign } from "../lib/marketing-events";
+import { contactLinkSources, contactMarketingService, marketingCampaign } from "../lib/marketing-events";
 
 const empty = inquirySelection(new URLSearchParams());
 const serverSearch = () => null;
@@ -64,7 +64,7 @@ export function ContactForm() {
       const data = Object.fromEntries(new FormData(form));
       if (referral) data.referral_code = referral;
       const source = new URLSearchParams(search).get("source");
-      if (source && ["google", "linkedin", "group", "alignable", "nextdoor", "local", "clutch", "other"].includes(source)) {
+      if (source && contactLinkSources.some(value => value === source)) {
         data.contact_source = source;
       }
       const input = JSON.stringify(data);

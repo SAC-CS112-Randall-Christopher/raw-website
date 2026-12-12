@@ -1,6 +1,6 @@
 # RAW inquiry and booking measurement
 
-The public site records aggregate page views, contact-page, phone and email clicks, browser-acknowledged Formspree submissions, Google Calendar booking-link clicks and outbound Connected Frontiers clicks. Source is a broad category (Google, Bing, other search, Connected Frontiers, social, referral, direct). The report includes the public landing page, most recent approved service page or service selected by a public link, approved contact-link campaign and broad device category. The mobile category approximates phone and tablet use from a coarse pointer and compact viewport. Historical rows show unknown device and no service attribution.
+The public site records aggregate page views, contact-page, phone and email clicks, browser-acknowledged Formspree submissions, Google Calendar booking-link clicks and outbound Connected Frontiers clicks. Source is a broad category (Google, Bing, other search, AI assistant, Connected Frontiers, social, referral, direct). The report includes the public landing page, most recent approved service page or service selected by a public link, approved contact-link campaign and broad device category. The mobile category approximates phone and tablet use from a coarse pointer and compact viewport. Historical rows show unknown device and no service attribution.
 
 The current site sends visitors to Connected Frontiers for its publicly published product recordings and walkthroughs. The RAW report counts that outbound click. Connected Frontiers reports activity on its own site.
 
@@ -9,6 +9,10 @@ On /demos, the first confirmed start of each embedded vendor video per page load
 ## Owner dashboard
 
 Open Analytics in the [RAW affiliate portal](https://randallautomationworks.com/portal/analytics). The report is available to the pinned Google portal owner account. A production deployment can use portal federation to retrieve GA4 with the same Google session. During the rollout, deployments without the new reporting configuration still require Cloudflare Access for GA4. Both sites’ production aggregates cover the last 7 or 28 UTC days, including the current day. Form inquiry counts here are provider acknowledgments. RAW's portal also stores public inquiries before Formspree delivery and records partner applications and referrals directly. See Referrals and Campaign results for qualified inquiries, held consultations and recorded payments.
+
+In RAW’s source details, compare contact-page, phone, email and calendar clicks separately. Most viewed pages includes pages with no contact clicks. The landing-page table credits the entry page for later activity. Counts can include repeat visits and automated traffic. A calendar click does not verify an appointment.
+
+New website inquiries keep the validated, broad website source when there is no explicit source link, referral code or recognized campaign. The owner can correct it. These are unverified hints and cannot assign affiliate credit. The AI assistant category uses exact known HTTPS origins or an exact ChatGPT source hint with no referrer. Google search features remain in Google. GA4 session groups are separate. Without a referrer, a tagged visit can still be direct in GA4. Use Search Console for Google AI feature visibility. No historical records are reclassified.
 
 The Worker validates the Cloudflare Access application token for the canonical RAW hostname, using the configured Access issuer, application audience, and exact owner email. The separately managed Access application policy restricts sign-in to the approved owner. Its scope is the dashboard path. The page is uncached and uses the existing RAW D1 binding plus `CONNECTED_FRONTIERS_METRICS` for read-only queries. The `ANALYTICS_ACCESS_ISSUER`, `ANALYTICS_ACCESS_AUDIENCE` and `ANALYTICS_OWNER_EMAIL` settings in Wrangler must match the Access app and policy. A missing binding degrades the corresponding report to an unavailable message.
 
@@ -45,7 +49,7 @@ Dates use UTC. Compare with Search Console over matching complete dates, allowin
 
 ## Information boundaries and testing
 
-Only approved public paths and fixed event/category values are accepted. No raw visitor IDs, IP addresses, form contents, email addresses or full referrer URLs are stored in these counters. The public endpoint has no read API; reports require existing Cloudflare account access. The existing Cloudflare hosting and request-log behavior is unchanged. See the published privacy page for the visitor-facing explanation.
+Only approved public paths and fixed event/category values are accepted. No raw visitor IDs, IP addresses, form contents, email addresses or full referrer URLs are stored in these counters. The public endpoint has no read API. Owner reports are available through the signed-in portal. The existing Cloudflare hosting and request-log behavior is unchanged. See the published privacy page for the visitor-facing explanation.
 
 The browser uses session storage for a public landing path, broad source category and most recent approved public service path. Global Privacy Control, Do Not Track and unavailable session storage disable these counts and the extra inquiry-attribution fields. The service recorded for a public link comes from its fixed destination code. Changes to the form selection stay in the form provider. Public preview hosts do not generate events. The collector accepts same-origin production-host JSON only, limits payload size, rejects extra fields, and keeps test counters in a separate environment.
 

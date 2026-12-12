@@ -39,6 +39,10 @@ test("the real Worker verifies Access and reads both D1 reports only after autho
     const add = db.prepare("INSERT INTO marketing_daily_v2 VALUES(?,?,?,?,?,?,?,?,?,?)");
     add.run(dateAgo(1), "page_view", "/", "/website-design", "google", "none", "production", "mobile", "/website-design", 12);
     add.run(dateAgo(2), "inquiry_success", "/contact", "/website-design", "google", "none", "production", "mobile", "/website-design", 2);
+    add.run(dateAgo(12), "page_view", "/cybersecurity", "/", "ai_assistant", "none", "production", "mobile", "none", 6);
+    for (const [event, count] of [["contact_click", 3], ["phone_click", 2], ["email_click", 1]]) {
+      add.run(dateAgo(12), event, "/it-services", "/", "ai_assistant", "none", "production", "mobile", "none", count);
+    }
     add.run(dateAgo(27), "booking_click", "/", "/", "social", "none", "production", "desktop", "none", 4);
     add.run(dateAgo(28), "page_view", "/", "/", "social", "none", "production", "desktop", "none", 8888);
     add.run(dateAgo(1), "inquiry_success", "/contact", "/website-design", "social", "none", "test", "mobile", "none", 9999);
@@ -126,7 +130,13 @@ test("the real Worker verifies Access and reads both D1 reports only after autho
     assert.doesNotMatch(html, /9999|9,999|owner@example|<script/);
     const wide = await (await visit(path + "/?days=28", { auth: good })).text();
     assert.match(wide, /aria-current="page">28 days/);
-    assert.match(wide, /<dt>Page views<\/dt><dd>82<\/dd>/);
+    assert.match(wide, /<dt>Page views<\/dt><dd>88<\/dd>/);
+    assert.match(wide, /AI assistant<\/th><td>6<\/td><td>6<\/td><td>0<\/td>/);
+    assert.match(wide, /Most viewed pages[\s\S]*Cybersecurity<\/th><td>6<\/td><td>0<\/td>/);
+    assert.equal(wide.match(/Contact links clicked/g)?.length, 1);
+    for (const [label, clicks] of [["Contact page", 3], ["Phone", 2], ["Email", 1], ["Booking calendar", 4]]) {
+      assert.ok(wide.includes(label + "</th><td>" + clicks + "</td>"));
+    }
     assert.match(wide, /Social<\/th>\s*<td>0<\/td><td>4<\/td><td>0<\/td>/);
     assert.match(wide, /<th scope="row">Huntress<\/th>\s*<td>10<\/td>/);
     assert.doesNotMatch(wide, /8,888|7,777|9,999/);
