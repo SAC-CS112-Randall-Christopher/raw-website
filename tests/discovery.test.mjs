@@ -289,3 +289,15 @@ test("public discovery permits useful previews while review-only demos remain no
   assert.match(robots, /Disallow: \/admin\//i);
   assert.doesNotMatch(robots, /OAI-SearchBot|GPTBot|Google-Extended/);
 });
+
+test("Microsoft 365 offboarding guide reflects approved access and is reachable from the related guide", async () => {
+  const route = "/insights/microsoft-365-employee-offboarding-checklist";
+  const html = await render(route);
+  const article = schemas(html).find(node => node["@type"] === "Article");
+  assert.equal(article.datePublished, "2026-12-13");
+  assert.equal(article.mainEntityOfPage, `https://randallautomationworks.com${route}`);
+  assert.match(html, /Synthetic example, not a client result/);
+  assert.match(html, /retention policy/);
+  for (const link of ["/it-services", "/contact?service=it", "/insights/business-email-domain-handoff-checklist"]) assert.ok(html.includes(`href="${link}"`));
+  for (const page of ["/insights", "/insights/business-email-domain-handoff-checklist"]) assert.ok((await render(page)).includes(`href="${route}"`));
+});

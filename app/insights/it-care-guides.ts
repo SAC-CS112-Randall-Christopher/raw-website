@@ -2,9 +2,19 @@ import { launchOffer } from "../../lib/launch-offer";
 import { backupScope, corePlans, monthlyPrice, recoveryScope, supportScope } from "../../lib/service-catalog";
 
 export const itCareGuides = {
+  offboarding: {
+    slug: "microsoft-365-employee-offboarding-checklist",
+    date: "2026-12-13",
+    category: "Microsoft 365 and IT support",
+    title: "Microsoft 365 Employee Offboarding Checklist for Small Businesses",
+    description: "Plan a Microsoft 365 offboarding that blocks former access while preserving business email, active work and the right people’s access to shared files.",
+    sections: [],
+    next: { href: "/it-services", label: "Explore small-business IT support" },
+  },
   emailHandoff: {
     slug: "business-email-domain-handoff-checklist",
     date: "2026-12-06",
+    dateModified: "2026-12-13",
     category: "Business email and IT support",
     title: "Business Email and Domain Handoff Checklist",
     description: "Before changing IT providers, prove who controls your domain, DNS and business email, then test the office workflow that must keep working.",
