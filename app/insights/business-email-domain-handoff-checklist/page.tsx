@@ -19,7 +19,7 @@ export default function Page() {
     headline: guide.title,
     description: guide.description,
     datePublished: published,
-    dateModified: published,
+    dateModified: guide.dateModified,
     author: { "@id": siteUrl + "/about#chris-randall" },
     publisher: { "@id": siteUrl + "/#business" },
   };
@@ -64,7 +64,7 @@ export default function Page() {
           <h2>Ask for a handoff receipt, not a list of passwords</h2>
           <p>A useful handoff records the system and business owner, confirmed access, who can make future changes, what was tested and the date, and any remaining item with an owner and deadline. If only the outgoing provider can sign in, or nobody has tested the main shared mailbox from outside the company, record that as open rather than calling the handoff complete.</p>
           <p>When comparing quotes, ask which account ownership checks and functional tests are included. Review RAW’s <Link href="/it-services">small-business IT support</Link> or <Link href="/contact?service=it">ask Chris about your handoff</Link> before scheduling any changes.</p>
-          <p>Related guide: <Link href="/insights/small-business-it-support-plans">How to choose a small-business IT support plan</Link>.</p>
+          <p>Related guides: <Link href="/insights/small-business-it-support-plans">choose a small-business IT support plan</Link> or <Link href="/insights/microsoft-365-employee-offboarding-checklist">hand off work when a Microsoft 365 employee leaves</Link>.</p>
         </section>
           </div>
         </div>
