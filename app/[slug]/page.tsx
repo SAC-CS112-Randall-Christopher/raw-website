@@ -70,7 +70,7 @@ export default async function InteriorPage({ params, searchParams }: InteriorPro
   const isWebsiteDesign = slug === "website-design";
   const isCybersecurity = slug === "cybersecurity";
   const term = billingTerm(inquiryQuery(await searchParams).get("term"))?.id ?? monthlyBilling.id;
-  const pricedLink = (href: string) => /^\/(?:pricing|packages|service-area)(?:[?#/]|$)/.test(href)
+  const pricedLink = (href: string) => /^\/(?:pricing|packages|build-your-plan|service-area)(?:[?#/]|$)/.test(href)
     || servicePages.some(item => item.href === href)
     || aiSystemPages.some(item => item.href === href)
     || (href.startsWith("/contact?") && href.includes("engagement=ongoing"))
@@ -168,9 +168,10 @@ export default async function InteriorPage({ params, searchParams }: InteriorPro
               <div className="raw-inline-links"><Link className="button button-primary" href={contactHref}>Discuss your security setup</Link></div>
             ) : servicePage && <div className="raw-inline-links"><Link className="text-link" href={contactHref}>Ask Chris about this service</Link><Link className="text-link" href={pricedLink("/pricing")}>View pricing</Link></div>}
             {slug === "contact" && <a className="button button-primary" href="#inquiry">Send an inquiry</a>}
-            {isPricing && <p>Remote support and supported care plans are available to small businesses across the United States. On-site appointments are available in Western Colorado, with travel and any additional costs agreed before booking. <Link className="text-link" href={pricedLink("/service-area")}>See service coverage</Link></p>}
+            {isPricing && <p>Remote support and supported care plans are available to individuals and small businesses across the United States. On-site appointments are available in Western Colorado, with travel and any additional costs agreed before booking. <Link className="text-link" href={pricedLink("/service-area")}>See service coverage</Link></p>}
             {(isPricing || isIt) && <nav className="pricing-jumps raw-inline-links" aria-label="Pricing sections">
               <a className="text-link" href="#monthly-it-care">Monthly IT care</a>
+              <Link className="text-link" href={pricedLink("/build-your-plan")}>Build your own package</Link>
               <Link className="text-link" href={isPricing ? "#specialized-care" : pricedLink("/pricing#specialized-care")}>Specialized care</Link>
               <Link className="text-link" href={isPricing ? "#hourly-rates" : "/pricing#hourly-rates"}>One-time rates</Link>
             </nav>}
@@ -197,7 +198,7 @@ export default async function InteriorPage({ params, searchParams }: InteriorPro
                 <h3 id="existing-client-help">Existing-client help</h3>
                 <p>Use the support method and hours in your agreement. If you can’t reach that channel, email or call Chris through RAW’s business contact below.</p>
                 <p>A few useful details:</p>
-                <ul><li>What needs fixing, setting up or improving</li><li>The computers, software or tools involved</li><li><Link href="/service-area">Your business location</Link></li><li>Your preferred times and time zone</li></ul>
+                <ul><li>What needs fixing, setting up or improving</li><li>The computers, software or tools involved</li><li><Link href="/service-area">Your location</Link></li><li>Your preferred times and time zone</li></ul>
                 <div className="contact-details">
                   <a href={contactEmailLink}>{contactEmail}</a>
                   <a href={contactPhoneLink}>{contactPhone}</a>

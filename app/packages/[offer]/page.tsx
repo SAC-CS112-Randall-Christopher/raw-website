@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { inquiryHref, inquiryQuery, inquirySelection, type InquirySearchParams } from "../../../lib/contact-services";
+import { builderQuery, configHref, customizeHref, readBuilderQuery } from "../../../lib/plan-builder";
 import { BillingTermSelector } from "../../../components/launch-promotion";
 import { RecurringPrice } from "../../../components/recurring-price";
 import { billingHref, launchOffer, serviceCadenceNote } from "../../../lib/launch-offer";
@@ -9,8 +10,8 @@ import { TerrainPreload } from "../../../components/terrain-preload";
 import { CoreCoverageDetails, packageStructuredOffer } from "../../../components/service-packages";
 import { publicSearchRobots, serializeStructuredData, siteUrl } from "../../../lib/discovery";
 import {
-  backupScope, corePlans, dollars, monitoringScope, monthlyMinimum, monthlyPrice, offerById,
-  offers, packageHref, recoveryScope, recurringScope, rolloverDetail, storageLabel, supportScope,
+  backupScope, computerCoverage, corePlans, customPackageHref, onboardingLabel, monitoringScope, monthlyMinimum, monthlyPrice, offerById,
+  offers, packageHref, platformScope, recoveryScope, recurringScope, rolloverDetail, retainedStorage, supportScope,
 } from "../../../lib/service-catalog";
 
 type Props = { params: Promise<{ offer: string }>; searchParams: Promise<InquirySearchParams> };
@@ -23,10 +24,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const offer = offerById((await params).offer);
   if (!offer) return {};
   const plan = corePlans.find(item => item.id === offer.id);
-  const title = `${offer.name}${plan ? " Small Business IT Plan" : ""} | RAW`;
+  const title = `${offer.name}${plan?.computers === 1 ? " for One Computer" : plan ? " Small Business IT Plan" : ""} | RAW`;
   const minimum = monthlyMinimum(offer);
   const details = plan
-    ? `${monthlyPrice(offer)} for up to ${plan.computers} Windows workstations. Includes managed threat protection and ${storageLabel(plan.storageGB)} of pooled off-site backup storage with a ${plan.historyDays}-day recovery-history policy.`
+    ? `${monthlyPrice(offer)} · ${computerCoverage(plan)} on Windows, macOS or Linux. Includes ${retainedStorage(plan)} with a ${plan.historyDays}-day history policy.`
     : `${monthlyPrice(offer)}${minimum ? `, ${minimum}` : ""}. ${offer.summary}`;
   const description = details + " Remote care across the United States. Monthly or discounted six- and twelve-month prepayment.";
   const url = packageHref(offer);
@@ -40,14 +41,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PackagePage({ params, searchParams }: Props) {
   const offer = offerById((await params).offer);
   if (!offer) notFound();
-  const query = inquiryQuery(await searchParams);
+  const paramsQuery = await searchParams;
+  const query = inquiryQuery(paramsQuery);
+  const built = paramsQuery.config !== undefined ? readBuilderQuery(builderQuery(paramsQuery)) : undefined;
+  if (paramsQuery.config !== undefined && !built) return <main id="main-content" className="shell plan-page">
+    <p role="alert">We couldn’t read your selections. <Link className="text-link" href={customPackageHref}>Start a new package</Link></p>
+  </main>;
   query.set("offer", offer.id);
   const selection = inquirySelection(query);
-  const contactHref = inquiryHref("/contact", selection, "#inquiry");
+  const contactHref = built ? configHref("/contact", built.config, built.term, built.visit) + "#inquiry" : inquiryHref("/contact", selection, "#inquiry");
   const customHref = inquiryHref("/contact", { ...selection, custom: true }, "#inquiry");
-  const termHref = inquiryHref(packageHref(offer), { ...selection, offer: "", service: "", engagement: "" }, "#billing-term");
+  const termHref = built ? configHref(packageHref(offer), built.config, built.term, built.visit) + "#billing-term" : inquiryHref(packageHref(offer), { ...selection, offer: "", service: "", engagement: "" }, "#billing-term");
   const plan = corePlans.find(item => item.id === offer.id);
   const quantity = selection.quantity ? Number(selection.quantity) : undefined;
+  const builder = built ? configHref(customPackageHref, built.config, built.term, built.visit) : customizeHref(offer, quantity, selection.term, selection);
   const comparison = billingHref(plan ? "/pricing#monthly-it-care" : "/pricing#specialized-care", selection.term);
   return <main id="main-content">
     <TerrainPreload />
@@ -57,16 +64,18 @@ export default async function PackagePage({ params, searchParams }: Props) {
     <header className="raw-hero care-hero"><div className="shell care-hero-grid">
       <div><Link className="raw-hero-link" href={comparison}>← Compare {plan ? "monthly IT plans" : "specialized services"}</Link>
         <h1>{offer.name}</h1><p className="raw-hero-intro">{offer.summary}</p>
+        {plan && <p className="raw-hero-scope">{platformScope}</p>}
         <p className="raw-hero-scope">Remote care for supported setups across the United States. RAW schedules any agreed on-site work in Western Colorado.</p>
-        <Link className="raw-hero-link" href={inquiryHref("/service-area", selection, "#remote")}>See remote and on-site coverage</Link>
+        {!built && <Link className="raw-hero-link" href={inquiryHref("/service-area", selection, "#remote")}>See remote and on-site coverage</Link>}
       </div>
       <div className="care-quote">
         <BillingTermSelector href={termHref} term={selection.term} />
         <RecurringPrice option={offer} term={selection.term} quantity={quantity} custom={selection.custom} className="care-rate" />
-        {plan && <><p>Threat protection for up to {plan.computers} Windows workstations<br />{storageLabel(plan.storageGB)} of off-site backup · {plan.historyDays}-day history</p><p>Separate onboarding from {dollars(plan.onboarding)}</p></>}
+        {plan && <><p>{computerCoverage(plan)}<br />{retainedStorage(plan)} · {plan.historyDays}-day history</p><p>Separate setup · {onboardingLabel(plan)}</p></>}
         {offer.id === "critical-workstation-recovery" && <p>Add to a core plan for each selected PC.</p>}
-        <Link className="button button-primary" href={contactHref}>{launchOffer.quote}</Link>
-        <Link className="raw-hero-link" href={customHref}>Customize this package</Link>
+        {built && <p>This page shows the individual service rate. Review your complete package before sending.</p>}
+        <Link className="button button-primary" href={contactHref}>{built ? "Review my package request" : launchOffer.quote}</Link>
+        <Link className="raw-hero-link" href={builder ?? customHref}>{built ? "Return to your package" : builder ? "Customize this package" : "Customize standalone backup"}</Link>
       </div>
     </div></header>
     <div className="shell care-body">
@@ -74,7 +83,7 @@ export default async function PackagePage({ params, searchParams }: Props) {
         {plan && <CoreCoverageDetails plan={plan} />}
         {offer.included.length > 0 && <ul className="care-inclusions">{offer.included.map(item => <li key={item}>{item}</li>)}</ul>}
         <h3>Scope and extra costs</h3><p>{offer.extra}</p>
-        <Link className="text-link" href={customHref}>Ask for a custom scope and price</Link>
+        <Link className="text-link" href={built && builder ? builder : customHref}>{built ? "Return to your selections" : "Ask for a custom scope and price"}</Link>
       </section>
       <section className="content-section care-explainer">
         <h2>{offer.approachTitle}</h2><p>{offer.approach}</p>

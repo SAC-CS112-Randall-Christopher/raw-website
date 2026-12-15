@@ -70,6 +70,10 @@ Never place passwords, API secrets or private tokens in variables prefixed with 
 
 Recurring-service quotes use the catalog prices and the integer-cent term calculation in `lib/launch-offer.ts`. The inquiry forwards the selected billing term, published pricing basis and calculated recurring-service totals and line allocations when scope is priced. Custom or quote-only requests forward the chosen term for a written quote. Separately quoted charges are listed outside the recurring-service calculation.
 
+The `/build-your-plan` route uses one core plan and selected add-ons from `lib/service-catalog.ts`. `lib/plan-builder.ts` validates the shared configuration, including counts and catalog IDs. The Worker recalculates the priced portion from the same inputs. When `pricing_status` is `scope_quote_required`, any amounts are **known subtotals only**. Review `requested_services` and `unresolved_scope` for the remaining quantities and coverage. Setup is separate. Personal Care has no approved numeric setup fee.
+
+Only package choices and existing service-area preferences travel in links. Keep customer notes and personal contact fields in the form. The form can edit a package in place before submitting it. Use `node --test tests/pricing.test.mjs` after building to exercise the rendered offers, Worker validation and captured inquiry transport.
+
 The browser submits to `/api/contact`. The Worker validates the selections in `lib/contact-inquiry.ts` and forwards valid live inquiries to Formspree. Inquiry delivery tests use a capture transport and fixture data.
 
 Keep the honeypot, consent language and warning against submitting sensitive information. Add Cloudflare Turnstile if automated spam becomes material.

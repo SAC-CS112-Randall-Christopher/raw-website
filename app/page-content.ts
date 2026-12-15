@@ -142,11 +142,11 @@ export const pages: PageContent[] = [
   {
     "slug": "pricing",
     "navLabel": "Pricing",
-    "metaTitle": "Small Business IT Plans & Remote Support Pricing | RAW",
+    "metaTitle": "Personal & Small Business IT Plans and Pricing | RAW",
     "eyebrow": "Transparent pricing · USD",
     "title": "IT care plans, service rates and project pricing.",
-    "lead": "Choose one-time help, ongoing care or a scoped project for your small business. Compare monthly IT plans, specialized care, hourly rates and common one-time jobs.",
-    "metaDescription": "Compare monthly and prepaid small-business IT care, hosting and specialized services. Remote support nationwide and on-site service in Western Colorado.",
+    "lead": "Choose care for one computer at home or ongoing support for your small business. Compare monthly IT plans, specialized care, hourly rates and common one-time jobs.",
+    "metaDescription": "Compare Personal Care, small-business IT plans, hosting and specialized services. Remote support nationwide and on-site service in Western Colorado.",
     "aside": "Prices are in US dollars. We agree on onboarding, coverage and any additional costs before service begins.",
     "sections": [
       {
@@ -1883,8 +1883,8 @@ export const pages: PageContent[] = [
     "metaTitle": "Contact Chris for Small Business IT, AI & Cybersecurity | RAW",
     "eyebrow": "Contact Chris",
     "title": "Tell us what you need help with.",
-    "lead": "Tell Chris what your small business needs help with—an everyday IT problem, ongoing support, cybersecurity, AI or a technology project. RAW serves small businesses remotely across the United States and provides on-site support in Western Colorado. Include your city, state and preferred appointment times.",
-    "metaDescription": "Contact Chris Randall for small-business IT, AI and cybersecurity help. Request remote support across the United States or an on-site visit in Western Colorado.",
+    "lead": "Ask Chris about care for your own computer or help for your business. RAW offers remote help across the United States and on-site support in Western Colorado. Include your city, state and preferred appointment times.",
+    "metaDescription": "Contact Chris Randall for Personal Care, small-business IT, AI and cybersecurity help. Request remote support across the United States or an on-site visit in Western Colorado.",
     "aside": "Please do not send passwords, protected records, confidential customer data or sensitive operational information through the contact form.",
     "sections": []
   },

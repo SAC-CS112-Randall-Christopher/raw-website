@@ -4,7 +4,7 @@ import { corePlans, monthlyPrice, offerById, type QuoteOption } from "./service-
 export function quantityLabel(option: QuoteOption) {
   if ("items" in option || !option.price) return;
   switch (option.price.unit) {
-    case "plan": return corePlans.some(plan => plan.id === option.id) ? "Number of Windows workstations" : undefined;
+    case "plan": return corePlans.some(plan => plan.id === option.id) ? "Number of computers" : undefined;
     case "computer": return "Number of computers";
     case "user": return "Number of covered users";
     case "site": return "Number of offices";
@@ -36,7 +36,7 @@ export function quotePricing(option: QuoteOption | undefined, term: BillingTermI
       })
     : offer?.price ? [{ offer, price: offer.price, quantity: offer.price.unit === "plan" ? 1 : quantity ?? offer.price.minimum }] : [];
   const items = pricedItems.map(({ offer, quantity, price }) => ({
-    id: offer.id, name: offer.name, unit: price.unit, quantity,
+    id: offer.id, name: offer.name, unit: price.unit, quantity, ...(price.from && { from: true }),
     regularMonthlyCents: price.amountCents * quantity,
   }));
   const from = pricedItems.some(item => item.price.from);

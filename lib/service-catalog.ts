@@ -34,18 +34,31 @@ export type CorePlan = Offer & {
   supportHours: number;
   accounts: string;
   review: string;
-  onboarding: number;
+  onboarding: number | null;
 };
 
 const monthly = (amountCents: number, unit: MonthlyPrice["unit"] = "plan", minimum = 1, from = false): MonthlyPrice => ({ amountCents, unit, minimum, from });
 
 export const corePlans: readonly CorePlan[] = [
   {
+    id: "personal-care", name: "Personal Care", service: "it", price: monthly(99_00), computers: 1,
+    summary: "Ongoing protection and backup for your everyday computer. For home, remote work or a solo business. No company required.",
+    approachTitle: "Know which files you can get back",
+    approach: "Choose the personal or work folders you want to protect on one supported desktop or laptop running Windows, macOS or Linux. Chris monitors device health, reviews exceptions each week and checks a sample file each quarter. Your monthly summary flags any gaps.",
+    storageGB: 512, historyDays: 30, protectedData: "Agreed personal or work folders on the covered computer.",
+    fileTest: "Quarterly sample-file recovery.",
+    machineTest: "Full-machine recovery is quoted separately.",
+    report: "A concise health, protection and backup summary.",
+    supportHours: 0, accounts: "Initial baseline for agreed accounts.",
+    review: "Written recommendations in your report.", onboarding: null,
+    included: [], extra: "Requested troubleshooting is billed separately at RAW’s existing rates. Setup is quoted before service begins.",
+  },
+  {
     id: "it-essentials", name: "IT Essentials", service: "it", price: monthly(199_00), computers: 2,
-    summary: "For an owner or small team that needs routine Windows maintenance and file backups. Requested remote support is billed separately.",
+    summary: "For an owner or small team that needs routine computer maintenance and file backups. Requested remote support is billed separately.",
     approachTitle: "When a computer or a folder needs attention",
     approach: "Chris reviews device, patch and backup exceptions each week. A quarterly file restore checks whether a file in an agreed folder can be recovered. Your summary identifies any gaps and what to do next.",
-    storageGB: 500, historyDays: 30, protectedData: "Agreed business folders on covered workstations.",
+    storageGB: 1000, historyDays: 30, protectedData: "Agreed business folders on covered workstations.",
     fileTest: "Quarterly sample-file recovery.",
     machineTest: "Full-machine recovery exercises are quoted separately.",
     report: "Health and protection summary with next actions.",
@@ -72,7 +85,7 @@ export const corePlans: readonly CorePlan[] = [
     approachTitle: "Prove a critical PC can be recovered",
     approach: "Choose two Windows PCs that would interrupt your business if they failed. RAW backs up the whole machine on each. Each quarter we exercise one recovery in isolation, record the result and alternate to the other PC next quarter.",
     storageGB: 5000, historyDays: 90,
-    protectedData: "Full-machine backups of two named critical PCs, plus agreed business folders on the other covered workstations. Files are recoverable from the two machine images.",
+    protectedData: "Full-machine backups of two named critical Windows PCs, plus agreed business folders on the other covered workstations. Files are recoverable from the two machine images.",
     fileTest: "Monthly sample-file recovery across rotating devices.",
     machineTest: "One representative isolated recovery exercise per quarter, alternating the two named PCs.",
     report: "Health and protection summary, critical-system recovery status and priorities.",
@@ -239,8 +252,24 @@ export function storageLabel(gigabytes: number) {
   return gigabytes >= 1000 ? `${gigabytes / 1000} TB` : `${gigabytes} GB`;
 }
 
+export function computerCoverage(plan: CorePlan) {
+  return plan.computers === 1 ? "1 supported desktop or laptop" : "Up to " + plan.computers + " supported computers";
+}
+
+export function retainedStorage(plan: CorePlan) {
+  return storageLabel(plan.storageGB) + (plan.computers === 1 ? " retained backup" : " shared retained backup");
+}
+
+export function onboardingLabel(plan: CorePlan) {
+  return plan.onboarding === null ? "Quoted before service begins" : "From " + dollars(plan.onboarding);
+}
+
+export function requestedSupport(plan: CorePlan) {
+  return plan.supportHours ? plan.supportHours + (plan.supportHours === 1 ? " hour" : " hours") + " of remote support per month" : "Requested troubleshooting billed separately";
+}
+
 export const packageHref = (offer: Offer) => `/packages/${offer.id}`;
-export const customPackageHref = "/contact?engagement=ongoing&custom=yes";
+export const customPackageHref = "/build-your-plan";
 
 export function offerContactHref(offer: QuoteOption, custom = false) {
   const query = new URLSearchParams({ service: offer.service, engagement: "ongoing", offer: offer.id });
@@ -248,10 +277,11 @@ export function offerContactHref(offer: QuoteOption, custom = false) {
   return `/contact?${query}`;
 }
 
-export const backupScope = "Capacity is shared across covered computers and counts retained versions and protected data. It is separate from live file sharing and application storage. Onboarding records the folders and computers covered, required capacity and how far back you can recover. History builds from the first successful backup. We agree on additional capacity or coverage before changing the scope.";
+export const backupScope = "Capacity is shared across covered computers and counts retained versions and protected data. Live storage, file sync and application storage are separate. Onboarding records the folders and computers covered, required capacity and how far back you can recover. History builds from the first successful backup. We agree on additional capacity or coverage before changing the scope.";
 export const recoveryScope = "The backup schedule says how often we run a job. Restore time depends on available hardware, connectivity, data volume, applications and the conditions we can test. A representative recovery exercise checks one agreed scenario, and other machines remain on their scheduled checks.";
-export const securityScope = "Managed endpoint threat protection and scheduled security updates on covered Windows computers.";
-export const monitoringScope = "Huntress analysts monitor enrolled endpoints for threats around the clock. RAW reviews alerts, coordinates follow-up and helps your team during the support hours in your agreement.";
+export const platformScope = "Supported Windows, Mac and Linux desktops and laptops qualify at the same plan price.";
+export const securityScope = "Managed endpoint threat protection and scheduled security updates on covered computers.";
+export const monitoringScope = "Huntress analysts monitor enrolled endpoints for threats around the clock. RAW reviews alerts, coordinates follow-up and helps you during the support hours in your agreement.";
 export const rolloverScope = "Bank 50% of each month’s unused included remote support time. Banked time never expires and has no balance cap.";
 export function rolloverDetail(supportHours: number) {
   const unusedMinutes = supportHours * 60 - 20;
@@ -263,12 +293,13 @@ export function rolloverDetail(supportHours: number) {
 }
 export const supportScope = `Scheduled maintenance, reporting and the listed recovery tests are included separately from requested remote support. ${rolloverScope} Incident response and recovery outside routine care use applicable support hours or an agreed additional charge.`;
 export const recurringScope = "We collect automated alerts, review actionable backup and outage alerts on agreed support days, and review device, update and backup exceptions each week. Care and Plus also review recurring failures and growing storage use. Plus checks critical-machine readiness. Your written agreement sets support days and response expectations.";
-export const widerScope = "Servers, NAS, mixed operating systems, database-specific protection, migrations, major remediation, equipment and larger environments are quoted for the workload. Workstation backups do not cover an entire Microsoft 365 or Google Workspace tenant.";
+export const widerScope = "Servers, NAS, unsupported operating systems, database-specific protection, migrations, major remediation, equipment and larger environments are quoted for the workload. Workstation backups do not cover an entire Microsoft 365 or Google Workspace tenant.";
 
 
 export const careFaqs = [
+  { question: "Can I get care for one computer at home?", answer: "Yes. Personal Care covers one supported Windows, Mac or Linux desktop or laptop, including daily backup of agreed personal or work folders. You don’t need a business. RAW confirms compatibility for other devices with a quote." },
   { question: "What does ongoing IT care cover?", answer: `All core plans include monitoring, scheduled updates, managed endpoint threat protection and daily backup. ${recurringScope}` },
-  { question: "Does unused support time roll over?", answer: `Business Care and Business Plus include remote support. ${rolloverScope} ${rolloverDetail(1)} IT Essentials bills requested help separately.` },
+  { question: "Does unused support time roll over?", answer: `Business Care and Business Plus include remote support. ${rolloverScope} ${rolloverDetail(1)} Personal Care and IT Essentials bill requested help separately.` },
   { question: "Can I customize a package?", answer: "Yes. Start with a core plan or a specialized service and tell Chris which computers, accounts, sites or applications need care. You receive a written scope and price before onboarding." },
   { question: "How do backup capacity and recovery history work?", answer: backupScope },
   { question: "How quickly can you restore a file or computer?", answer: recoveryScope },
