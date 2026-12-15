@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { publicSearchRobots } from "../../lib/discovery";
+import { pax8Storefront } from "../../lib/storefront";
 import "./partners.css";
 
 const title = "Trusted Partners";
@@ -38,8 +39,16 @@ const providers = [
     name: "Google Cloud",
     relationship: "Member of the Google Cloud Partner Network",
     description: "We help small businesses set up Google Workspace, move business email, and organize shared files and staff access.",
-    href: "/it-services",
+    href: "/microsoft-365-google-workspace#google-workspace",
     linkLabel: "Explore Google Workspace support",
+    logo: null,
+  },
+  {
+    name: "Pax8",
+    relationship: "Cloud software distributor",
+    description: "Browse Microsoft 365, Google Workspace, backup and security tools in RAW’s public catalog. Ask Chris for pricing and help choosing licenses.",
+    href: pax8Storefront,
+    linkLabel: "Browse RAW’s Pax8 storefront",
     logo: null,
   },
   {
@@ -118,7 +127,9 @@ export default function PartnersPage() {
               </h2>
               <p className="partner-relationship">{provider.relationship}</p>
               <p className="partner-description">{provider.description}</p>
-              <Link className="text-link" href={provider.href}>{provider.linkLabel}</Link>
+              {provider.href === pax8Storefront
+                ? <a className="text-link" href={provider.href}>{provider.linkLabel} ↗</a>
+                : <Link className="text-link" href={provider.href}>{provider.linkLabel}</Link>}
             </li>
           ))}
         </ul>

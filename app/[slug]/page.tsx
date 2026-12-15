@@ -11,6 +11,7 @@ import { inquiryHref, inquiryQuery, type InquirySearchParams } from "../../lib/c
 import { billingHref, billingTerm, launchOffer, monthlyBilling } from "../../lib/launch-offer";
 import { combinedServiceArea, publicServices as servicePages, publicSearchRobots, remoteServiceArea, serializeStructuredData, siteUrl } from "../../lib/discovery";
 import { privacyLinks } from "../../lib/privacy-links";
+import { pax8Storefront } from "../../lib/storefront";
 import { pageBySlug, pages } from "../page-content";
 
 const contactEmail = "chris@randallautomationworks.com";
@@ -217,6 +218,13 @@ export default async function InteriorPage({ params, searchParams }: InteriorPro
                     {servicePages.map(item => <Link aria-current={item.href === `/${slug}` ? "page" : undefined} href={pricedLink(item.href)} key={item.href}>{item.label}</Link>)}
                     <Link aria-current={slug === "pricing" ? "page" : undefined} href={pricedLink("/pricing")}>Pricing</Link>
                     <Link href={servicePage ? inquiryHref("/service-area", { service: servicePage.contact, term }, "#remote") : pricedLink("/service-area")}>Remote and on-site coverage</Link>
+                  </nav>
+                )}
+                {(isIt || slug === "cloud-backups") && (
+                  <nav className="aside-link-tree" aria-label="Business software and licensing">
+                    <strong>Business software and licensing</strong>
+                    <Link href="/microsoft-365-google-workspace">Compare Microsoft 365 and Google Workspace</Link>
+                    <a href={pax8Storefront}>Browse software and backup tools on Pax8 ↗</a>
                   </nav>
                 )}
                 {isAiSystemPage && (

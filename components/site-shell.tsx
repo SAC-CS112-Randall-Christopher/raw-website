@@ -65,6 +65,7 @@ export function Footer() {
         <div>
           <h2>Services</h2>
           {publicServices.map(({ href, label }) => <TermLink key={href} href={href}>{label}</TermLink>)}
+          <Link href="/microsoft-365-google-workspace">Microsoft 365 &amp; Google Workspace</Link>
           <TermLink href="/services">All services</TermLink>
         </div>
         <div>
