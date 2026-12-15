@@ -3,8 +3,11 @@
 import { type FormEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { contactLocations, contactServiceOptions, deliveryOptions, engagementOptions, inquirySelection, isOutsideOnSiteArea, type InquirySelection } from "../lib/contact-services";
 import { billingTerm, billingTermLabel, billingTerms, launchOffer, monthlyBilling, separateChargeNote } from "../lib/launch-offer";
-import { hostingOffers, offers, packageCombinations, quoteOptionById } from "../lib/service-catalog";
+import { corePlans, customPackageHref, onboardingLabel, retainedStorage, hostingOffers, offers, packageCombinations, quoteOptionById } from "../lib/service-catalog";
 import { quantityLabel, validQuantity } from "../lib/quote-pricing";
+import { configHref, encodeConfig, planConflict, readBuilderQuery } from "../lib/plan-builder";
+import { PlanBuilder } from "./plan-builder";
+import { PlanSummary } from "./plan-summary";
 import { RecurringPrice } from "./recurring-price";
 import { useAffiliatePortalEnabled } from "./affiliate-portal-sign-in";
 import { recordGoogleEvent } from "../lib/google-analytics";
@@ -23,10 +26,14 @@ export function ContactForm() {
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "complete" | "error">("idle");
   const [errorText, setErrorText] = useState("");
   const search = useSyncExternalStore(subscribeToLocation, browserSearch, serverSearch);
+  const query = new URLSearchParams(search ?? "");
+  const built = query.has("config") ? readBuilderQuery(query) : undefined;
+  const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<{ search: string | null; choice: InquirySelection }>();
   const selection = draft && draft.search === search ? draft.choice : search === null ? empty : inquirySelection(new URLSearchParams(search));
   function setSelection(choice: InquirySelection) { setDraft({ search, choice }); }
   const [referralDraft, setReferralDraft] = useState<{ search: string | null; code: string }>();
+  const [retryOnly, setRetryOnly] = useState(false);
   const [codeProvided, setCodeProvided] = useState(false);
   const affiliateIntake = useAffiliatePortalEnabled();
   const initialCode = search ? new URLSearchParams(search).get("ref")?.slice(0, 32) ?? "" : "";
@@ -40,7 +47,9 @@ export function ContactForm() {
   const minimum = selected && "price" in selected ? selected.price?.minimum ?? 1 : 1;
   const validRequestedQuantity = !!selected && validQuantity(selection.quantity, selected, selection.custom);
   const requestedQuantity = validRequestedQuantity ? Number(selection.quantity) : undefined;
-  const recurring = selection.engagement === "ongoing";
+  const recurring = !!built || selection.engagement === "ongoing";
+  const directPlan = corePlans.find(plan => plan.id === selected?.id);
+  const messageRequired = !built || built.config.other;
 
   useEffect(() => {
     if (status === "success" || status === "complete" || status === "error") resultRef.current?.focus();
@@ -56,7 +65,7 @@ export function ContactForm() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
-    if (search === null || inFlight.current || sent.current || !form.reportValidity()) return;
+    if (editing || search === null || inFlight.current || sent.current || !form.reportValidity()) return;
     inFlight.current = true;
     setStatus("submitting");
 
@@ -97,6 +106,7 @@ export function ContactForm() {
       const reply = result && typeof result === "object" ? result : {};
       if (!response.ok || !("ok" in reply) || reply.ok !== true) {
         if (response.status === 400 || response.status === 403 || response.status === 415) attempt.current = null;
+        setRetryOnly(!!attempt.current);
         setErrorText("error" in reply && typeof reply.error === "string" ? reply.error : "The message could not be sent. Try again.");
         setStatus("error");
         return;
@@ -111,6 +121,7 @@ export function ContactForm() {
         recordGoogleEvent("generate_lead", current.fields.service);
       }
     } catch {
+      setRetryOnly(!!attempt.current);
       setErrorText("The message could not be sent. Try again.");
       setStatus("error");
     } finally {
@@ -118,9 +129,35 @@ export function ContactForm() {
     }
   }
 
-  return (
-    <form id="inquiry" className="contact-form" method="post" action="/api/contact" onSubmit={handleSubmit} aria-describedby="form-note" aria-busy={status === "submitting"}>
-      <h2>Send a new inquiry</h2>
+  if (query.has("config") && (!built || planConflict(built.config))) return (
+    <p id="inquiry" role="alert">This package is incomplete or has conflicting selections. <a className="text-link" href={customPackageHref}>Start a new package</a></p>
+  );
+
+  return <>
+    {editing && built && <div className="plan-editor">
+      <PlanBuilder initial={built} onReview={next => {
+        const nextUrl = configHref("/contact", next.config, next.term, built.visit) + "#inquiry";
+        window.history.replaceState(window.history.state, "", nextUrl);
+        setDraft({ search: window.location.search, choice: { ...selection, term: next.term } });
+        setEditing(false);
+        requestAnimationFrame(() => document.getElementById("inquiry")?.focus());
+      }} />
+    </div>}
+    <form id="inquiry" hidden={editing && !!built} tabIndex={-1} className="contact-form" method="post" action="/api/contact" onSubmit={handleSubmit} aria-describedby="form-note" aria-busy={status === "submitting"}>
+      <h2>{built ? "Request a written quote" : "Send a new inquiry"}</h2>
+      {built && <>
+        <input type="hidden" name="config" value={encodeConfig(built.config)} />
+        <input type="hidden" name="term" value={built.term} />
+        <input type="hidden" name="service" value="it" />
+        <input type="hidden" name="engagement" value="ongoing" />
+        <PlanSummary config={built.config} term={built.term}>
+          <button className="button button-secondary" type="button" disabled={status !== "idle" && (status !== "error" || retryOnly)} onClick={() => {
+            setEditing(true);
+            requestAnimationFrame(() => document.getElementById("choose-care")?.focus());
+          }}>Edit selections</button>
+          <small>Sending this request does not start a paid subscription.</small>
+        </PlanSummary>
+      </>}
       <noscript><p>To send this form, turn on JavaScript, or <a href="mailto:chris@randallautomationworks.com">email Chris</a> or <a href="tel:+19707872161">call (970) 787-2161</a>.</p></noscript>
       <label className="form-honeypot" aria-hidden="true">
         Leave this field empty
@@ -134,7 +171,7 @@ export function ContactForm() {
         <label><span>Email <span aria-hidden="true">*</span></span><input name="email" type="email" autoComplete="email" maxLength={254} required /></label>
         <label>Phone (optional)<input name="phone" type="tel" autoComplete="tel" maxLength={40} /></label>
       </div>
-      <div className="form-row">
+      {!built && <div className="form-row">
         <label>
           What kind of help do you need?
           <select name="service" value={selection.service} onChange={event => setSelection({ ...selection, service: event.target.value, offer: "", quantity: "" })}>
@@ -152,10 +189,10 @@ export function ContactForm() {
             {engagementOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
         </label>
-      </div>
+      </div>}
       <div className="form-row">
         <label>
-          <span>Business location <span aria-hidden="true">*</span></span>
+          <span>Your location <span aria-hidden="true">*</span></span>
           <select name="location" value={selection.location} required onChange={event => setSelection({ ...selection, location: event.target.value })}>
             <option value="">Choose your location</option>
             {contactLocations.map(location => <option key={location} value={location}>{location === "Outside Colorado" ? "Elsewhere in the U.S. (remote service)" : location}</option>)}
@@ -173,6 +210,7 @@ export function ContactForm() {
           ? "RAW schedules visits in Western Colorado. Chris can discuss next steps for hands-on work with you or your chosen local technician."
           : "Remote help is available throughout the U.S. RAW schedules on-site visits in Western Colorado."}
       </p>
+      {!built && <>
       <label>
         Package or add-on (optional)
         <select name="offer" value={selection.offer} onChange={event => changeOffer(event.target.value)}>
@@ -205,6 +243,7 @@ export function ContactForm() {
         <div className="inquiry-selection">
           <h3>{launchOffer.label}</h3>
           {selected && <p><strong>{selection.custom ? "Starting package: " : ""}{selected.name}</strong></p>}
+          {directPlan && <p>{retainedStorage(directPlan)} · Setup · {onboardingLabel(directPlan)}</p>}
           {selected && "items" in selected && <ul className="card-details">
             {selected.items.map(item => <li key={item.id}>{quoteOptionById(item.id)?.name} · Quantity {item.quantity}</li>)}
           </ul>}
@@ -223,6 +262,7 @@ export function ContactForm() {
           <small>{separateChargeNote} Chris will confirm scope and pricing in writing before service starts.</small>
         </div>
       )}
+      </>}
       {affiliateIntake && <>
         <label>
           Affiliate referral code (optional)
@@ -232,25 +272,25 @@ export function ContactForm() {
         <p className="form-note" id="referral-code-help">Enter the code your introducer shared. If you already booked a conversation, include the appointment date in your message so Chris can connect it to your inquiry.</p>
       </>}
       <div className="contact-message">
-        <label htmlFor="inquiry-message"><span>Tell us what you need help with <span aria-hidden="true">*</span></span></label>
-        <p id="message-help" className="form-note">For example, “Our shared mailbox stopped working.” Include your city, state and any preferred times and time zone.</p>
-        <textarea id="inquiry-message" name="message" rows={5} maxLength={3500} required aria-describedby="message-help" />
+        <label htmlFor="inquiry-message"><span>{built ? "Notes for Chris" : "Tell us what you need help with"} {messageRequired ? <span aria-hidden="true">*</span> : "(optional)"}</span></label>
+        <p id="message-help" className="form-note">{built ? "Describe any additional needs. Your package selections are already included." : "Include your city, state and any preferred times and time zone."}</p>
+        <textarea id="inquiry-message" name="message" rows={5} maxLength={3500} required={messageRequired} aria-describedby="message-help" />
       </div>
       <label className="consent">
         <input name="consent" type="checkbox" required />
         <span>I agree that these details may be used to respond to this inquiry. Please leave out passwords, protected records and sensitive operational information.</span>
       </label>
       <button className="button button-primary" type="submit" disabled={search === null || status === "submitting" || status === "success" || status === "complete"}>
-        {status === "submitting" ? "Sending…" : status === "success" ? "Message sent" : recurring ? launchOffer.quote : "Send inquiry"}
+        {status === "submitting" ? "Sending…" : status === "success" ? "Message sent" : built ? "Send quote request" : recurring ? launchOffer.quote : "Send inquiry"}
       </button>
       <p id="form-note" className="form-note">Chris will review your inquiry and follow up about the work and timing.</p>
       {status === "success" && <p ref={resultRef} tabIndex={-1} className="form-status" role="status">Thank you. Your inquiry was submitted successfully.{codeProvided && " Chris will review the referral code."}</p>}
       {status === "complete" && <p ref={resultRef} tabIndex={-1} className="form-status" role="status">Thank you. For follow-up, use the business contacts on this page.</p>}
       {status === "error" && (
         <p ref={resultRef} tabIndex={-1} className="form-status form-status-error" role="alert">
-          {errorText} You can also email <a href="mailto:chris@randallautomationworks.com">Chris</a> or call <a href="tel:+19707872161">(970) 787-2161</a>.
+          {errorText} {built && retryOnly && "Retry with the same details so we can check for an earlier submission."} You can also email <a href="mailto:chris@randallautomationworks.com">Chris</a> or call <a href="tel:+19707872161">(970) 787-2161</a>.
         </p>
       )}
     </form>
-  );
+  </>;
 }

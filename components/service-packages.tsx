@@ -2,21 +2,22 @@ import Link from "next/link";
 import { remoteServiceArea } from "../lib/discovery";
 import { billingHref, billingTerm, currency, launchOffer, monthlyBilling, type BillingTermId } from "../lib/launch-offer";
 import { quotePricing } from "../lib/quote-pricing";
-import { backupScope, corePlans, dollars, hostingOffers, offerContactHref, offers, packageCombinations, recoveryScope, recurringScope, specializedOffers, storageLabel, supportScope, widerScope, type Offer, type CorePlan, type QuoteOption, monitoringScope, securityScope, rolloverScope, packageHref, customPackageHref } from "../lib/service-catalog";
+import { backupScope, computerCoverage, corePlans, onboardingLabel, platformScope, requestedSupport, retainedStorage, hostingOffers, offerContactHref, offers, packageCombinations, recoveryScope, recurringScope, specializedOffers, supportScope, widerScope, type Offer, type CorePlan, type QuoteOption, monitoringScope, securityScope, rolloverScope, packageHref, customPackageHref, serverOffers } from "../lib/service-catalog";
+import { customizeHref } from "../lib/plan-builder";
 import { RecurringPrice } from "./recurring-price";
 
 export function CoreCoverageDetails({ plan }: { plan: CorePlan }) {
   return (
     <dl className="package-details">
-      <div><dt>Computers</dt><dd>Up to {plan.computers} supported Windows workstations</dd></div>
+      <div><dt>Computers</dt><dd>{computerCoverage(plan)}. {platformScope}</dd></div>
       <div><dt>Security included</dt><dd>{securityScope}</dd></div>
-      <div><dt>Daily backups</dt><dd>{storageLabel(plan.storageGB)} pooled retained storage · {plan.historyDays}-day recovery-history policy. {plan.protectedData}</dd></div>
+      <div><dt>Daily backups</dt><dd>{retainedStorage(plan)} · {plan.historyDays}-day recovery-history policy. {plan.protectedData}</dd></div>
       <div><dt>Recovery checks</dt><dd>{plan.fileTest} {plan.machineTest}</dd></div>
       <div><dt>Monthly deliverable</dt><dd>{plan.report}</dd></div>
       <div><dt>Requested remote support</dt><dd>{plan.supportHours ? `${plan.supportHours} new ${plan.supportHours === 1 ? "hour" : "hours"} each month.` : "Billed separately."} {plan.supportHours > 0 && rolloverScope}</dd></div>
       <div><dt>Account access</dt><dd>{plan.accounts}</dd></div>
       <div><dt>Quarterly review</dt><dd>{plan.review}</dd></div>
-      <div><dt>Onboarding</dt><dd>From {dollars(plan.onboarding)}</dd></div>
+      <div><dt>Onboarding</dt><dd>{onboardingLabel(plan)}</dd></div>
     </dl>
   );
 }
@@ -25,17 +26,25 @@ export function CorePlanComparison({ term }: { term: BillingTermId }) {
   return (
     <section className="content-section" id="monthly-it-care" aria-labelledby="monthly-it-care-heading">
       <h2 id="monthly-it-care-heading">Monthly IT care plans</h2>
-      <p>Give your Windows workstations ongoing care, endpoint threat protection and backups we check. All plans include monitoring and scheduled updates. Prices are in USD.</p>
-      <div className="package-grid">
+      <p>{platformScope} Every plan includes managed threat protection, monitoring and scheduled updates. Prices are in USD.</p>
+      <Link className="button button-secondary" href={billingHref(customPackageHref, term)}>Build your own package</Link>
+      <div className="package-grid core-comparison">
         {corePlans.map(plan => (
           <article className="plain-card package-card" id={plan.id} key={plan.id}>
             <h3>{plan.name}</h3>
             <RecurringPrice option={plan} term={term} />
-            <p>{plan.summary}</p>
-            <CoreCoverageDetails plan={plan} />
-            {plan.included.length > 0 && <ul className="card-details">{plan.included.map(detail => <li key={detail}>{detail}</li>)}</ul>}
-            {plan.supportHours > 0 && <p>{plan.extra}</p>}
+            <strong>{retainedStorage(plan)}</strong>
+            <p>{computerCoverage(plan)}</p>
+            <ul className="card-details">
+              <li>Daily backup · {plan.historyDays}-day history</li>
+              <li>{requestedSupport(plan)}</li>
+              {plan.id === "business-plus" && <li>Full-machine backups for two named Windows PCs</li>}
+            </ul>
+            <details><summary>Coverage and setup</summary><p>{plan.summary}</p><CoreCoverageDetails plan={plan} />
+              {plan.included.map(detail => <p key={detail}>{detail}</p>)}<p>{plan.extra}</p>
+            </details>
             <div className="care-links"><Link className="text-link" href={billingHref(packageHref(plan), term)}>Explore {plan.name}</Link>
+              <Link className="text-link" href={customizeHref(plan, undefined, term)!}>Customize {plan.name}</Link>
               <Link className="button button-primary" aria-label={launchOffer.quote + " for " + plan.name} href={billingHref(offerContactHref(plan), term)}>{launchOffer.quote}</Link></div>
           </article>
         ))}
@@ -82,6 +91,7 @@ export function HostingPackagePrices({ term }: { term: BillingTermId }) {
       <h3>{offer.name}</h3>
       <RecurringPrice option={offer} term={term} />
       <p>{offer.description}</p>
+      {serverOffers.includes(offer) && <Link className="text-link" href={customizeHref(offer, undefined, term)!}>Add to an IT plan</Link>}
       <Link className="text-link" aria-label={launchOffer.quote + " for " + offer.name} href={billingHref(offerContactHref(offer), term)}>{launchOffer.quote}</Link>
     </article>)}
   </div>;
@@ -140,7 +150,9 @@ function structuredOffer(option: QuoteOption, href: string, pageUrl: string, pro
   const offerUrl = new URL(billingHref(href, term), pageUrl);
   if (quantity !== undefined) offerUrl.searchParams.set("quantity", String(quantity));
   if (custom) offerUrl.searchParams.set("custom", "yes");
-  const description = "summary" in option ? option.summary : "description" in option ? option.description : undefined;
+  const plan = corePlans.find(item => item.id === option.id);
+  const description = plan ? [plan.summary, computerCoverage(plan), platformScope, retainedStorage(plan), "Daily backup with a " + plan.historyDays + "-day history policy", requestedSupport(plan), "Setup · " + onboardingLabel(plan)].join(" · ")
+    : "summary" in option ? option.summary : "description" in option ? option.description : undefined;
   return {
     "@type": "Offer",
     name: option.name,

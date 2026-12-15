@@ -84,6 +84,8 @@ export function Footer() {
           <Link href="/affiliate-program">Affiliate Program</Link>
           <Link href="/how-engagements-work">How it works</Link>
           <TermLink href="/pricing">Pricing</TermLink>
+          <TermLink href="/packages/personal-care">Personal Care</TermLink>
+          <TermLink href="/build-your-plan">Build your own package</TermLink>
           <Link href="/frequently-asked-questions">Common questions</Link>
           <Link href="/workflow-automation-examples">Examples</Link>
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- The Demos document supplies its iframe security policy. */}

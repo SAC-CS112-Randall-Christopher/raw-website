@@ -1,5 +1,5 @@
 import { launchOffer } from "../../lib/launch-offer";
-import { backupScope, corePlans, monthlyPrice, recoveryScope, supportScope } from "../../lib/service-catalog";
+import { backupScope, computerCoverage, corePlans, monthlyPrice, recoveryScope, supportScope } from "../../lib/service-catalog";
 
 export const itCareGuides = {
   offboarding: {
@@ -29,9 +29,9 @@ export const itCareGuides = {
     title: "How to choose a small-business IT support plan",
     description: "Compare support hours, computer coverage, backup history and onboarding before choosing ongoing IT care.",
     sections: [
-      { title: "List the computers and accounts you rely on", text: "Count supported Windows workstations and name the staff, shared accounts and critical computers the business cannot easily work without. Keep a separate list for servers, NAS and cloud accounts." },
+      { title: "List the computers and accounts you rely on", text: "Count supported Windows, Mac and Linux computers and name the staff, shared accounts and critical computers the business cannot easily work without. Keep a separate list for servers, NAS and cloud accounts." },
       { title: "Separate regular care from a support request", text: supportScope },
-      { title: "Compare plans against your actual work", text: corePlans.map(plan => `${plan.name} covers up to ${plan.computers} supported Windows workstations at ${monthlyPrice(plan)}. ${plan.fileTest}`).join(" ") + " " + launchOffer.savings },
+      { title: "Compare plans against your actual work", text: corePlans.map(plan => `${plan.name} · ${computerCoverage(plan)} at ${monthlyPrice(plan)}. ${plan.fileTest}`).join(" ") + " " + launchOffer.savings },
       { title: "Decide what to verify during onboarding", text: "Agree on supported devices, protected data, account access, recovery checks, reporting, and how and when support requests are handled. Confirm which equipment, licenses, extra work and larger environments require a separate quote." },
     ],
     next: { href: "/pricing#billing-term", label: launchOffer.compare },

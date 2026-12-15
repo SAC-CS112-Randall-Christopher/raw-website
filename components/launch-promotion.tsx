@@ -15,7 +15,7 @@ export function LaunchPromotion() {
         <p><strong>{launchOffer.savings}</strong></p>
         <div className="care-links">
           <Link className="button button-primary" href="/pricing#billing-term">{launchOffer.compare}</Link>
-          <Link className="text-link" href={customPackageHref + "#inquiry"}>{launchOffer.quote}</Link>
+          <Link className="text-link" href={customPackageHref}>Build your own package</Link>
         </div>
       </div>
     </div>
