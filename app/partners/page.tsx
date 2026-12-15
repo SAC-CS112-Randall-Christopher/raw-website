@@ -44,6 +44,14 @@ const providers = [
     logo: null,
   },
   {
+    name: "Microsoft",
+    relationship: "Member of the Microsoft AI Cloud Partner Program",
+    description: "We help small businesses choose Microsoft 365 plans, move business email, and set up staff accounts and access.",
+    href: "/microsoft-365-google-workspace#microsoft-365",
+    linkLabel: "Explore Microsoft 365 support",
+    logo: null,
+  },
+  {
     name: "Pax8",
     relationship: "Cloud software distributor",
     description: "Browse Microsoft 365, Google Workspace, backup and security tools in RAW’s public catalog. Ask Chris for pricing and help choosing licenses.",

@@ -84,6 +84,7 @@ test("shows trusted providers with their actual relationship, artwork and servic
   const expected = [
     ["DigitalOcean", "Registered Channel Partner", "digitalocean.png", "/cloud-backups"],
     ["Google Cloud", "Member of the Google Cloud Partner Network", null, "/microsoft-365-google-workspace#google-workspace"],
+    ["Microsoft", "Member of the Microsoft AI Cloud Partner Program", null, "/microsoft-365-google-workspace#microsoft-365"],
     ["Pax8", "Cloud software distributor", null, "https://app.pax8.com/public/storefronts/randallautomationworkscom"],
     ["Veeam", "Member of the Veeam Value-Added Reseller program and the Veeam Cloud &amp; Service Provider program", "veeam.png", "/cloud-backups"],
     ["Backblaze", "Backblaze B2 Cloud Storage MSP", "backblaze.png", "/cloud-backups"],
