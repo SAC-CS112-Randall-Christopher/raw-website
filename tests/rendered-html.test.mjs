@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 
-const publishedRouteCount = 57;
+const publishedRouteCount = 58;
 const productionTitle = /<title>Small Business IT, AI &amp; Cybersecurity \| RAW<\/title>/i;
 const developmentPreviewMeta = /<meta(?=[^>]*\bname=["']codex-preview["'])[^>]*>/i;
 const productionCanonical = /<link(?=[^>]*\brel=["']canonical["'])(?=[^>]*\bhref=["']https:\/\/randallautomationworks\.com\/?["'])[^>]*>/i;
@@ -83,7 +83,7 @@ test("shows trusted providers with their actual relationship, artwork and servic
   const cards = main.match(/<li class="partner-profile">[\s\S]*?<\/li>/g);
   const expected = [
     ["DigitalOcean", "Registered Channel Partner", "digitalocean.png", "/cloud-backups"],
-    ["Google Cloud", "Member of the Google Cloud Partner Network", null, "/it-services"],
+    ["Google Cloud", "Member of the Google Cloud Partner Network", null, "/microsoft-365-google-workspace#google-workspace"],
     ["Veeam", "Member of the Veeam Value-Added Reseller program and the Veeam Cloud &amp; Service Provider program", "veeam.png", "/cloud-backups"],
     ["Backblaze", "Backblaze B2 Cloud Storage MSP", "backblaze.png", "/cloud-backups"],
     ["Level.io", "Level Affiliate", "level.png", "/it-services"],
@@ -474,6 +474,28 @@ function metaContent(html, name, attribute = "name") {
 function canonicalUrl(html) {
   return html.match(/<link(?=[^>]*\brel="canonical")[^>]*>/i)?.[0].match(/\bhref="([^"]*)"/i)?.[1];
 }
+
+test("workplace comparison keeps plan choices, service links and verified membership public", async () => {
+  const path = "/microsoft-365-google-workspace";
+  const html = await renderReviewPage(path);
+  assert.equal(canonicalUrl(html), "https://randallautomationworks.com" + path);
+  const main = html.match(/<main[^>]*class="workplace"[^>]*>([\s\S]*?)<\/main>/)?.[1];
+  assert.ok(main);
+  for (const [id, count] of [["microsoft-365", 3], ["google-workspace", 3], ["setup", 4]]) {
+    assert.ok(main.includes(`href="#${id}"`));
+    const section = main.split(`id="${id}"`)[1].split("</section>")[0];
+    assert.equal(section.match(/<article>/g)?.length, count, id);
+  }
+  assert.match(main, /Exchange Online Plan 1/);
+  assert.match(main, /member of the Google Cloud Partner Network/);
+  assert.doesNotMatch(main, /Microsoft (?:Solutions )?Partner|app\.pax8\.com/i);
+  assert.match(main, /href="https:\/\/calendar\.app\.google\//);
+  assert.match(main, /href="\/contact\?service=it"/);
+  for (const [, href] of main.matchAll(/href="(\/[^"]+)"/g)) {
+    await renderReviewPage(href);
+  }
+  assert.ok((await renderReviewPage("/it-services")).includes(`href="${path}"`));
+});
 
 test("keeps all demo routes out of search with route-specific metadata", async () => {
   const paths = ["/client-portal", "/demo-portal", "/demo-portal/organization", "/demo-portal/utility"];

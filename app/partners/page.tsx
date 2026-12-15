@@ -38,7 +38,7 @@ const providers = [
     name: "Google Cloud",
     relationship: "Member of the Google Cloud Partner Network",
     description: "We help small businesses set up Google Workspace, move business email, and organize shared files and staff access.",
-    href: "/it-services",
+    href: "/microsoft-365-google-workspace#google-workspace",
     linkLabel: "Explore Google Workspace support",
     logo: null,
   },
