@@ -84,6 +84,7 @@ test("shows trusted providers with their actual relationship, artwork and servic
   const expected = [
     ["DigitalOcean", "Registered Channel Partner", "digitalocean.png", "/cloud-backups"],
     ["Google Cloud", "Member of the Google Cloud Partner Network", null, "/microsoft-365-google-workspace#google-workspace"],
+    ["Microsoft", "Member of the Microsoft AI Cloud Partner Program", null, "/microsoft-365-google-workspace#microsoft-365"],
     ["Pax8", "Cloud software distributor", null, "https://app.pax8.com/public/storefronts/randallautomationworkscom"],
     ["Veeam", "Member of the Veeam Value-Added Reseller program and the Veeam Cloud &amp; Service Provider program", "veeam.png", "/cloud-backups"],
     ["Backblaze", "Backblaze B2 Cloud Storage MSP", "backblaze.png", "/cloud-backups"],
@@ -488,8 +489,11 @@ test("workplace comparison keeps plan choices, service links and verified member
     assert.equal(section.match(/<article>/g)?.length, count, id);
   }
   assert.match(main, /Exchange Online Plan 1/);
-  assert.match(main, /member of the Google Cloud Partner Network/);
-  assert.doesNotMatch(main, /Microsoft (?:Solutions )?Partner/i);
+  for (const [id, program] of [["microsoft-365", "Microsoft AI Cloud Partner Program"], ["google-workspace", "Google Cloud Partner Network"]]) {
+    const section = main.split(`id="${id}"`)[1].split("</section>")[0];
+    assert.ok(section.includes(`href="/partners">member of the ${program}</a>`), program);
+  }
+  assert.doesNotMatch(main, /Microsoft (?:Solutions )?Partner|CSP reseller/i);
   assert.match(main, /href="https:\/\/calendar\.app\.google\//);
   assert.match(main, /href="\/contact\?service=it"/);
   for (const [, href] of main.matchAll(/href="(\/[^"]+)"/g)) {
