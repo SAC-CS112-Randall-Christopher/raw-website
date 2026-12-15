@@ -15,6 +15,9 @@
 .workplace .wp-lede { color: #d5dfe1; font-size: clamp(1.04rem,1.4vw,1.2rem); max-width: 62ch; margin: 1.25rem 0 1.75rem; }
 .workplace .wp-action { background: var(--raw-copper); color: var(--raw-charcoal); display: inline-flex; align-items: center; gap: 16px; padding: 15px 21px; text-decoration: none; border-radius: var(--raw-radius-button); }
 .workplace .wp-action:hover { background: #f4c69d; }
+.wp-actions { display: flex; align-items: center; gap: 20px 28px; flex-wrap: wrap; }
+.wp-actions a:not(.wp-action) { color: var(--raw-paper); text-decoration: underline; }
+.wp-actions a:not(.wp-action):hover { color: var(--raw-copper); }
 .workplace .wp-action:focus-visible { outline-color: var(--raw-blue); }
 .wp-guide { padding: 28px 32px 12px; border: 1px solid #496066; border-radius: 12px; background: #1b2427f5; }
 .wp-guide h2 { font-size: 1.45rem; margin-bottom: 22px; }

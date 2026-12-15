@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { bookingLink } from "../../components/site-shell";
 import { publicSearchRobots } from "../../lib/discovery";
+import { pax8Storefront } from "../../lib/storefront";
 import "./workplace.css";
 
 const route = "/microsoft-365-google-workspace";
@@ -53,7 +54,10 @@ export default function WorkplacePage() {
           <p className="wp-kicker">Business email &amp; collaboration</p>
           <h1>Microsoft 365 <span>&amp;</span><br /> Google Workspace</h1>
           <p className="wp-lede">Choose a plan for the way your team works. Chris can check your existing licenses, move your email and help everyone get signed in.</p>
-          <a className="wp-action" href={bookingLink} target="_blank" rel="noreferrer">Book a free 30-minute call <span aria-hidden="true">↗</span></a>
+          <div className="wp-actions">
+            <a className="wp-action" href={pax8Storefront}>Browse RAW’s Pax8 storefront <span aria-hidden="true">↗</span></a>
+            <a href={bookingLink} target="_blank" rel="noreferrer">Book a free 30-minute call <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
         <nav aria-label="Compare plans and services" className="wp-guide">
           <h2>What do you need?</h2>
@@ -88,7 +92,7 @@ export default function WorkplacePage() {
       <div className="shell">
         <p className="wp-kicker">Setup &amp; ongoing support</p>
         <h2>Already have a subscription?</h2>
-        <p className="wp-lede">Keep the licenses that work for you. RAW quotes migration, setup and ongoing support separately from software subscriptions.</p>
+        <p className="wp-lede">Before adding backup, device protection or Copilot, check what your plan already includes. RAW quotes migration, setup and ongoing support separately from software subscriptions.</p>
         <div className="wp-services">
           {services.map(([name, detail, href, label]) => <article key={name}>
             <h3>{name}</h3><p>{detail}</p><Link href={href}>{label} <span aria-hidden="true">→</span></Link>

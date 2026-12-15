@@ -84,6 +84,7 @@ test("shows trusted providers with their actual relationship, artwork and servic
   const expected = [
     ["DigitalOcean", "Registered Channel Partner", "digitalocean.png", "/cloud-backups"],
     ["Google Cloud", "Member of the Google Cloud Partner Network", null, "/microsoft-365-google-workspace#google-workspace"],
+    ["Pax8", "Cloud software distributor", null, "https://app.pax8.com/public/storefronts/randallautomationworkscom"],
     ["Veeam", "Member of the Veeam Value-Added Reseller program and the Veeam Cloud &amp; Service Provider program", "veeam.png", "/cloud-backups"],
     ["Backblaze", "Backblaze B2 Cloud Storage MSP", "backblaze.png", "/cloud-backups"],
     ["Level.io", "Level Affiliate", "level.png", "/it-services"],
@@ -488,13 +489,20 @@ test("workplace comparison keeps plan choices, service links and verified member
   }
   assert.match(main, /Exchange Online Plan 1/);
   assert.match(main, /member of the Google Cloud Partner Network/);
-  assert.doesNotMatch(main, /Microsoft (?:Solutions )?Partner|app\.pax8\.com/i);
+  assert.doesNotMatch(main, /Microsoft (?:Solutions )?Partner/i);
   assert.match(main, /href="https:\/\/calendar\.app\.google\//);
   assert.match(main, /href="\/contact\?service=it"/);
   for (const [, href] of main.matchAll(/href="(\/[^"]+)"/g)) {
     await renderReviewPage(href);
   }
-  assert.ok((await renderReviewPage("/it-services")).includes(`href="${path}"`));
+  for (const route of [path, "/partners", "/it-services", "/cloud-backups"]) {
+    const page = route === path ? html : await renderReviewPage(route);
+    const body = page.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
+    assert.deepEqual(body.match(/href="https:\/\/app\.pax8\.com\/[^"]+"/g),
+      ['href="https://app.pax8.com/public/storefronts/randallautomationworkscom"'], route);
+    if (route !== path) assert.ok(body.includes(`href="${path}`), route);
+  }
+  assert.ok((await renderReviewPage("/")).includes(`href="${path}"`));
 });
 
 test("keeps all demo routes out of search with route-specific metadata", async () => {
@@ -565,7 +573,7 @@ test("preserves unique indexable metadata for every sitemap route", async () => 
     assert.doesNotMatch(metaContent(html, "robots") ?? "", /noindex/, path);
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1, path);
   }
-  for (const [path, date] of [["pricing", "2026-12-14"], ["packages/personal-care", "2026-12-14"], ["build-your-plan", "2026-12-14"], ["workflow-automation-examples", "2026-12-06"], ["insights", "2026-12-13"], ["insights/microsoft-365-employee-offboarding-checklist", "2026-12-13"], ["insights/business-email-domain-handoff-checklist", "2026-12-13"], ["small-businesses", "2026-12-11"], ["insights/quote-to-job-handoff-checklist", "2026-11-29"], ["gis-and-field-operations", "2026-12-07"], ["insights/offline-field-inspection-sync-checklist", "2026-11-22"], ["services", "2026-12-07"], ["cybersecurity", "2026-12-11"], ["it-services", "2026-12-14"], ["ai-services", "2026-12-07"], ["cloud-backups", "2026-12-14"], ["business-software", "2026-12-07"], ["insights/ai-assistant-pilot-acceptance-tests", "2026-11-15"], ["insights/ai-assistant-action-approval", "2026-12-11"], ["insights/ai-integration-readiness-checklist", "2026-10-18"], ["local-ai-deployments", "2026-12-07"], ["insights/local-vs-hosted-ai-assistants", "2026-10-11"], ["insights/prepare-sops-for-ai-assistant", "2026-10-04"], ["privacy", "2026-12-11"], ["demos", "2026-12-10"], ["terms", "2026-09-30"]]) {
+  for (const [path, date] of [["pricing", "2026-12-14"], ["packages/personal-care", "2026-12-14"], ["build-your-plan", "2026-12-14"], ["workflow-automation-examples", "2026-12-06"], ["insights", "2026-12-13"], ["insights/microsoft-365-employee-offboarding-checklist", "2026-12-13"], ["insights/business-email-domain-handoff-checklist", "2026-12-13"], ["small-businesses", "2026-12-11"], ["insights/quote-to-job-handoff-checklist", "2026-11-29"], ["gis-and-field-operations", "2026-12-07"], ["insights/offline-field-inspection-sync-checklist", "2026-11-22"], ["services", "2026-12-07"], ["cybersecurity", "2026-12-11"], ["it-services", "2026-12-15"], ["ai-services", "2026-12-07"], ["cloud-backups", "2026-12-15"], ["business-software", "2026-12-07"], ["insights/ai-assistant-pilot-acceptance-tests", "2026-11-15"], ["insights/ai-assistant-action-approval", "2026-12-11"], ["insights/ai-integration-readiness-checklist", "2026-10-18"], ["local-ai-deployments", "2026-12-07"], ["insights/local-vs-hosted-ai-assistants", "2026-10-11"], ["insights/prepare-sops-for-ai-assistant", "2026-10-04"], ["privacy", "2026-12-11"], ["demos", "2026-12-10"], ["terms", "2026-09-30"]]) {
     assert.match(sitemap, new RegExp(`<loc>https://randallautomationworks\\.com/${path}</loc>\\s*<lastmod>${date}</lastmod>`), path);
   }
 });
