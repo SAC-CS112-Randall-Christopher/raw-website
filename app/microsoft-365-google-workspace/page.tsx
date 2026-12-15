@@ -82,9 +82,12 @@ export default function WorkplacePage() {
             <ul>{plan.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
           </article>)}
         </div>
-        {suite.id === "microsoft-365"
-          ? <p className="wp-note"><strong>Only need a mailbox?</strong> Compare <a href="https://www.microsoft.com/en-us/microsoft-365/exchange/compare-microsoft-exchange-online-plans">Exchange Online Plan 1</a> before paying for a full suite.</p>
-          : <p className="wp-note">Randall Automation Works is a <Link href="/partners">member of the Google Cloud Partner Network</Link>.</p>}
+        {suite.id === "microsoft-365" && (
+          <p className="wp-note"><strong>Only need a mailbox?</strong> Compare <a href="https://www.microsoft.com/en-us/microsoft-365/exchange/compare-microsoft-exchange-online-plans">Exchange Online Plan 1</a> before paying for a full suite.</p>
+        )}
+        <p className="wp-note">Randall Automation Works is a <Link href="/partners">{suite.id === "microsoft-365"
+          ? "member of the Microsoft AI Cloud Partner Program"
+          : "member of the Google Cloud Partner Network"}</Link>.</p>
       </div>
     </section>)}
 
