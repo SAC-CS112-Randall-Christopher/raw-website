@@ -87,7 +87,7 @@ test("shows trusted providers with their actual relationship, artwork and servic
     ["Veeam", "Member of the Veeam Value-Added Reseller program and the Veeam Cloud &amp; Service Provider program", "veeam.png", "/cloud-backups"],
     ["Backblaze", "Backblaze B2 Cloud Storage MSP", "backblaze.png", "/cloud-backups"],
     ["Level.io", "Level Affiliate", "level.png", "/it-services"],
-    ["Huntress", "Managed endpoint security", null, "/cybersecurity"],
+    ["Huntress", "Huntress MSP Partner", "huntress.png", "/cybersecurity"],
     ["Fortinet", "Fortinet Engage Advocate Partner · Integrator", "fortinet.png", "/cybersecurity"],
   ];
   assert.equal(cards?.length, expected.length);

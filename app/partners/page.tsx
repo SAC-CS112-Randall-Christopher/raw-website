@@ -71,11 +71,12 @@ const providers = [
   },
   {
     name: "Huntress",
-    relationship: "Managed endpoint security",
+    relationship: "Huntress MSP Partner",
     description: "RAW sets up Huntress Managed EDR for supported business computers. Huntress analysts monitor enrolled devices around the clock and investigate potential threats.",
     href: "/cybersecurity",
     linkLabel: "Explore managed cybersecurity",
-    logo: null,
+    // Official teal wordmark from the Huntress partner website.
+    logo: { src: "/partners/huntress.png", width: 718, height: 205, includesName: true },
   },
   {
     name: "Fortinet",
