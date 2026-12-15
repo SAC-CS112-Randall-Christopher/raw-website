@@ -44,7 +44,7 @@ const providers = [
   },
   {
     name: "Veeam",
-    relationship: "Member of the Veeam Value-Added Reseller and Veeam Cloud & Service Provider programs",
+    relationship: "Member of the Veeam Value-Added Reseller program and the Veeam Cloud & Service Provider program",
     description: "We help you choose backup coverage for workstations and servers, plan retention, and test that you can restore what matters.",
     href: "/cloud-backups",
     linkLabel: "Explore backup and recovery",
@@ -62,7 +62,7 @@ const providers = [
   },
   {
     name: "Level.io",
-    relationship: "Endpoint management platform",
+    relationship: "Level Affiliate",
     description: "We’ve selected Level for device monitoring, patch management, and remote support on computers we’re authorized to manage.",
     href: "/it-services",
     linkLabel: "Explore managed IT support",

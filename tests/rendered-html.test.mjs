@@ -84,9 +84,9 @@ test("shows trusted providers with their actual relationship, artwork and servic
   const expected = [
     ["DigitalOcean", "Registered Channel Partner", "digitalocean.png", "/cloud-backups"],
     ["Google Cloud", "Member of the Google Cloud Partner Network", null, "/it-services"],
-    ["Veeam", "Member of the Veeam Value-Added Reseller and Veeam Cloud &amp; Service Provider programs", "veeam.png", "/cloud-backups"],
+    ["Veeam", "Member of the Veeam Value-Added Reseller program and the Veeam Cloud &amp; Service Provider program", "veeam.png", "/cloud-backups"],
     ["Backblaze", "Backblaze B2 Cloud Storage MSP", "backblaze.png", "/cloud-backups"],
-    ["Level.io", "Endpoint management platform", "level.png", "/it-services"],
+    ["Level.io", "Level Affiliate", "level.png", "/it-services"],
     ["Huntress", "Managed endpoint security", null, "/cybersecurity"],
     ["Fortinet", "Fortinet Engage Advocate Partner · Integrator", "fortinet.png", "/cybersecurity"],
   ];
