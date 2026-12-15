@@ -2,7 +2,7 @@ import Link from "next/link";
 import { remoteServiceArea } from "../lib/discovery";
 import { billingHref, billingTerm, currency, launchOffer, monthlyBilling, type BillingTermId } from "../lib/launch-offer";
 import { quotePricing } from "../lib/quote-pricing";
-import { backupScope, computerCoverage, corePlans, onboardingLabel, platformScope, requestedSupport, retainedStorage, hostingOffers, offerContactHref, offers, packageCombinations, recoveryScope, recurringScope, specializedOffers, supportScope, widerScope, type Offer, type CorePlan, type QuoteOption, monitoringScope, securityScope, rolloverScope, packageHref, customPackageHref } from "../lib/service-catalog";
+import { backupScope, computerCoverage, corePlans, onboardingLabel, platformScope, requestedSupport, retainedStorage, hostingOffers, offerContactHref, offers, packageCombinations, recoveryScope, recurringScope, specializedOffers, supportScope, widerScope, type Offer, type CorePlan, type QuoteOption, monitoringScope, securityScope, rolloverScope, packageHref, customPackageHref, serverOffers } from "../lib/service-catalog";
 import { customizeHref } from "../lib/plan-builder";
 import { RecurringPrice } from "./recurring-price";
 
@@ -91,6 +91,7 @@ export function HostingPackagePrices({ term }: { term: BillingTermId }) {
       <h3>{offer.name}</h3>
       <RecurringPrice option={offer} term={term} />
       <p>{offer.description}</p>
+      {serverOffers.includes(offer) && <Link className="text-link" href={customizeHref(offer, undefined, term)!}>Add to an IT plan</Link>}
       <Link className="text-link" aria-label={launchOffer.quote + " for " + offer.name} href={billingHref(offerContactHref(offer), term)}>{launchOffer.quote}</Link>
     </article>)}
   </div>;

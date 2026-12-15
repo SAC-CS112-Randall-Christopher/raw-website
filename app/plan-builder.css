@@ -23,7 +23,7 @@
 .plan-steps h2 { display: flex; align-items: baseline; gap: 14px; font-size: clamp(23px,2vw,28px); letter-spacing: -.035em; line-height: 1.15; margin: 0 0 24px; }
 .plan-steps h2 span { color: var(--raw-copper-deep); font: 500 24px var(--raw-font-serif); }
 .plan-steps h3 { margin: 0 0 6px; font-size: 18px; }
-.plan-fields, .plan-more > div { display: grid; gap: 14px; grid-template-columns: 1.25fr .8fr 1.85fr; }
+.plan-fields { display: grid; gap: 14px; grid-template-columns: 1.25fr .8fr 1.85fr; }
 .plan-fields label, .plan-count { display: grid; align-content: start; gap: 6px; font-weight: 700; font-size: 15px; min-width: 0; }
 .plan-layout select, .plan-count input { display: block; color: var(--raw-charcoal); min-width: 0; width: 100%; background: white; padding: 10px 9px; border-radius: 5px; border: 1px solid #839498; font-size: 16px; font-weight: 550; min-height: 46px; }
 .plan-count input[aria-invalid=true] { border: 2px solid #943e22; }
@@ -50,7 +50,17 @@
 .plan-extra-info { margin: 12px 0 0 29px; }
 .plan-extra-info input { max-width: 140px; }
 .plan-extra-info details { margin-top: 10px; }
-.plan-more > div { grid-template-columns: repeat(2,minmax(0,1fr)); align-items: end; }
+.plan-servers > .plan-help { margin: 0 0 14px; }
+.plan-storage-row { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; margin: 12px 0; }
+.plan-storage p { margin: 0; font-size: 15px; }
+.plan-storage-row strong { color: var(--raw-blue-deep); font-size: 19px; }
+.plan-stepper { display: grid; grid-template-columns: 46px minmax(0,110px) 46px; gap: 6px; }
+.plan-stepper input { text-align: center; appearance: textfield; }
+.plan-stepper input::-webkit-inner-spin-button { appearance: none; }
+.plan-stepper button { border-radius: 5px; border: 1px solid var(--raw-blue-deep); color: var(--raw-blue-deep); background: #eaf4f8; font-size: 23px; cursor: pointer; }
+.plan-stepper button:hover:enabled { background: var(--raw-blue-deep); color: white; }
+.plan-stepper button:disabled { opacity: .45; cursor: default; }
+.plan-more .plan-count input { max-width: 140px; }
 .plan-more label.plan-check { margin-top: 14px; flex-wrap: nowrap; }
 .plan-terms { grid-template-columns: repeat(3,minmax(0,1fr)); }
 .plan-terms label { font-size: 15px; }
@@ -94,7 +104,7 @@
   .plan-jump { display: inline-block; }
 }
 @media (max-width: 540px) {
-  .plan-options, .plan-more > div { grid-template-columns: minmax(0,1fr); }
+  .plan-options { grid-template-columns: minmax(0,1fr); }
   .plan-options span { flex: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 3px 8px; }
   .plan-options strong { font-size: 16px; margin: 0; }
   .plan-options small { width: 100%; }

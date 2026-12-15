@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { billingTerms, billingTermLabel, serviceCadenceNote, type BillingTermId } from "../lib/launch-offer";
+import { billingTerms, billingTermLabel, formatCents, serviceCadenceNote, type BillingTermId } from "../lib/launch-offer";
 import {
-  configHref, extraGroups, extras, initialConfig, maxExtraGB, planConflict, platforms, type PlanConfig,
+  configHref, extraGroups, extras, initialConfig, maxExtraGB, planConflict, platforms, validBackupGB, type PlanConfig,
 } from "../lib/plan-builder";
 import {
-  backupScope, computerCoverage, corePlans, customPackageHref, monthlyMinimum, monthlyPrice, packageHref, platformScope,
-  requestedSupport, retainedStorage, rolloverScope, storageLabel,
+  backupGB, backupScope, computerCoverage, corePlans, extraBackup, extraBackupRate, customPackageHref, monthlyMinimum, monthlyPrice, packageHref, platformScope,
+  requestedSupport, retainedStorage, rolloverScope, serverOffers, storageLabel,
 } from "../lib/service-catalog";
 import { PlanSummary } from "./plan-summary";
 
@@ -23,6 +23,38 @@ function Count({ label, value, onChange, min = 1, max = 999 }: {
       value={Number.isNaN(value) ? "" : value} onChange={event => onChange(event.currentTarget.valueAsNumber)} />
     {invalid && <span className="plan-error">Enter a whole number from {min} to {max}.</span>}
   </label>;
+}
+
+function BackupCapacity({ included, value, onChange }: {
+  included: number; value: number; onChange: (gb: number) => void;
+}) {
+  const step = extraBackup.gbPerBlock;
+  const valid = validBackupGB(value);
+  const current = Number.isFinite(value) ? value : 0;
+  return <fieldset id="computer-backup" className="plan-storage">
+    <legend>Extra computer backup</legend>
+    <p>{extraBackupRate} · Veeam Data Cloud Vault</p>
+    <div className="plan-storage-row">
+      <div className="plan-count">
+        <label htmlFor="extra-backup">Extra backup (GB)</label>
+        <div className="plan-stepper">
+          <button type="button" aria-label={"Remove " + step + " GB"} disabled={current <= 0}
+            onClick={() => onChange(Math.min(maxExtraGB, (Math.ceil(current / step) - 1) * step))}>−</button>
+          <input id="extra-backup" type="number" min={0} max={maxExtraGB} step={step} inputMode="numeric"
+            aria-describedby="backup-help" aria-invalid={!valid} required value={Number.isNaN(value) ? "" : value}
+            onChange={event => onChange(event.currentTarget.valueAsNumber)} />
+          <button type="button" aria-label={"Add " + step + " GB"} disabled={current >= maxExtraGB}
+            onClick={() => onChange(Math.max(0, (Math.floor(current / step) + 1) * step))}>+</button>
+        </div>
+      </div>
+      {valid && <div><strong>{value ? "+" + formatCents(value / step * extraBackup.price.amountCents) + "/month" : "Included storage only"}</strong>
+        <p>{backupGB(included + value)} total for this plan</p></div>}
+    </div>
+    <p id="backup-help" className={valid ? "plan-help" : "plan-error"}>
+      {valid ? backupGB(included) + " included. This allowance is for computer backups only."
+        : "Use the buttons or enter a multiple of " + step + " GB from 0 to " + backupGB(maxExtraGB) + "."}
+    </p>
+  </fieldset>;
 }
 
 export function PlanBuilder({ initial, onReview }: { initial: Choice; onReview?: (value: Choice) => void }) {
@@ -99,6 +131,7 @@ export function PlanBuilder({ initial, onReview }: { initial: Choice; onReview?:
           </details>
           {!onReview && !conflict && <Link className="text-link" href={configHref(packageHref(plan), config, term, visit)}>Explore {plan.name}</Link>}
         </div>
+        <BackupCapacity included={plan.storageGB} value={config.extraGB} onChange={extraGB => change({ extraGB })} />
         {extraGroups.map(group => <fieldset className="plan-extras" key={group.name}>
           <legend>{group.name}</legend>
           {extras.filter(item => group.ids.includes(item.id)).map(offer => {
@@ -123,16 +156,35 @@ export function PlanBuilder({ initial, onReview }: { initial: Choice; onReview?:
             </div>;
           })}
         </fieldset>)}
+        <fieldset id="servers-and-vms" className="plan-extras plan-servers">
+          <legend>Servers &amp; virtual machines (VMs)</legend>
+          <p className="plan-help">Protect an existing server or add a managed Linux VM. Each has its own backup scope. Count each workload once.</p>
+          {serverOffers.map(offer => {
+            const selected = Object.hasOwn(config.services, offer.id);
+            const count = config.services[offer.id];
+            const vm = offer.price?.unit === "plan";
+            return <div key={offer.id}>
+              <label className="plan-check">
+                <input type="checkbox" checked={selected} onChange={() => updateService(offer.id, selected ? undefined : 1)} />
+                <span>{offer.name}</span><strong>{monthlyPrice(offer)}</strong>
+              </label>
+              {selected && <div className="plan-extra-info">
+                <p>{offer.description}</p>
+                {offer.price && <Count label={vm ? "Number of VMs for " + offer.name : "Number of servers"}
+                  value={count} onChange={n => updateService(offer.id, n)} />}
+                {vm && count > 1 && <p>Only the first VM of this size is priced. Chris will quote the additional VMs.</p>}
+                {!offer.price && <p>Describe your workload in the inquiry notes.</p>}
+              </div>}
+            </div>;
+          })}
+        </fieldset>
         <fieldset className="plan-more">
           <legend>Additional needs · quoted separately</legend>
-          <div>
-            <Count label="Extra backup (GB)" min={0} max={maxExtraGB} value={config.extraGB} onChange={extraGB => change({ extraGB })} />
-            <Count label="Extra support (hours/month)" min={0} value={config.extraHours} onChange={extraHours => change({ extraHours })} />
-          </div>
+          <Count label="Extra support (hours/month)" min={0} value={config.extraHours} onChange={extraHours => change({ extraHours })} />
           <label className="plan-check"><input type="checkbox" checked={config.other} onChange={() => change({ other: !config.other })} />
             I’ll describe other needs on the inquiry form
           </label>
-          <p className="plan-help">Computer, mailbox, website and application backups have separate allowances. Standalone file backup is an alternative to core care.</p>
+          <p className="plan-help">Computer, server, mailbox, website and application backups have separate allowances. Standalone file backup is an alternative to core care.</p>
         </fieldset>
       </section>
       <section>

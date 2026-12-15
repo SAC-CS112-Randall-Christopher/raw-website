@@ -588,25 +588,25 @@ test("out-of-scope quantities survive as requests and never become an all-in quo
     lead = JSON.parse(init.body);
     return Response.json({ ok: true });
   });
-  const config = "personal-care:business:3:mixed:800:2:1,microsoft-365-identity-recovery:1,website-care:2,critical-workstation-recovery:2";
+  const config = "personal-care:business:3:mixed:768:2:1,microsoft-365-identity-recovery:1,website-care:2,critical-workstation-recovery:2";
   assert.equal((await submit({ config, term: "monthly", message: "Include a separate recovery review." })).status, 200);
   assert.equal(lead.message, "Include a separate recovery review.");
   assert.equal(lead.pricing_status, "scope_quote_required");
   assert.equal(lead.included_computers, 1);
   assert.equal(lead.requested_quantity, 3);
   assert.equal(lead.platform_id, "mixed");
-  assert.equal(lead.requested_additional_backup_gb, 800);
+  assert.equal(lead.requested_additional_backup_gb, 768);
   assert.equal(lead.additional_support_hours_per_month, 2);
-  assert.equal(lead.regular_monthly_cents, 37700);
+  assert.equal(lead.regular_monthly_cents, 40700);
   assert.match(lead.recurring_service_total, /^Known subtotal only/);
   assert.match(lead.unresolved_scope, /below the 5-user minimum/);
   assert.match(lead.unresolved_scope, /additional computer/);
   assert.deepEqual(JSON.parse(lead.requested_services).map(item => [item.id, item.quantity, item.covered]), [
-    ["critical-workstation-recovery", 2, 1], ["microsoft-365-identity-recovery", 1, 0], ["website-care", 2, 1],
+    ["extra-retained-backup", 3, 3], ["critical-workstation-recovery", 2, 1], ["microsoft-365-identity-recovery", 1, 0], ["website-care", 2, 1],
   ]);
-  assert.deepEqual(JSON.parse(lead.quote_lines).map(item => item.id), ["personal-care", "critical-workstation-recovery", "website-care"]);
+  assert.deepEqual(JSON.parse(lead.quote_lines).map(item => item.id), ["personal-care", "extra-retained-backup", "critical-workstation-recovery", "website-care"]);
   for (const scope of ["personal-care:home:1:other:0:0:0", "personal-care:home:2:windows:0:0:0",
-    "personal-care:home:1:windows:50:0:0", personal + ",microsoft-365-identity-recovery:1"]) {
+    "personal-care:home:1:windows:0:1:0", personal + ",microsoft-365-identity-recovery:1"]) {
     assert.equal((await submit({ config: scope, term: "12" })).status, 200);
     assert.equal(lead.pricing_status, "scope_quote_required");
     assert.equal(lead.service_total_cents, 106920);
@@ -621,15 +621,101 @@ test("builder refuses malformed, duplicate, overlapping or conflicting requests 
     "", null, [], {}, "unknown:home:1:windows:0:0:0", "personal-care:home:1:bogus:0:0:0",
     "personal-care:home:0:windows:0:0:0", "personal-care:business:1000:windows:0:0:0",
     "personal-care:home:1:windows:1000000:0:0", "personal-care:home:1:windows:1:1000:0",
+    "personal-care:home:1:windows:50:0:0", "personal-care:home:1:windows:1000:0:0", "personal-care:home:1:windows:256.5:0:0",
+    personal + ",extra-retained-backup:1", personal + ",business-server-protection:0", personal + ",managed-custom-hosting:2",
+    personal + ",managed-linux-vm-2gb:1,managed-linux-vm-2gb:2", personal + ",managed-linux-vm-16gb:1",
     personal + ":1", personal + ",website-care:1,website-care:2", personal + ",unknown:1",
     personal + ",standalone-managed-file-backup:2", personal + ",business-care:1", personal + ",critical-workstation-recovery:2",
     personal + ",website-care:-1", personal + ",website-care:1.5", personal + ",website-care:0", personal + ",website-care:1:1",
     personal + ",__proto__:1", personal + ",microsoft-365-identity-recovery:1000", "x".repeat(321),
   ]) assert.equal((await submit({ config, term: "monthly" })).status, 400, JSON.stringify(config));
   for (const fields of [
+    { requested_additional_backup_gb: 256 }, { server_setup: "free" }, { plan_backup_gb: 1024 },
     { term: "" }, { term: "3" }, { offer: "it-essentials" }, { quantity: "2" }, { custom: "yes" }, { service: "cloud" },
     { engagement: "project" }, { price: 0 }, { discount_bps: 9900 }, { quote_lines: [] }, { service_total_cents: 1 },
     { config: "personal-care:home:1:windows:0:0:1", message: "" },
   ]) assert.equal((await submit({ config: personal, term: "6", ...fields })).status, 400, JSON.stringify(fields));
   assert.equal(sends, 0);
+});
+
+test("storage steps are recurring line items and preserve decimal core allowances", async t => {
+  let lead;
+  t.mock.method(globalThis, "fetch", async (_url, init) => {
+    lead = JSON.parse(init.body);
+    return Response.json({ ok: true });
+  });
+  const builder = (await render("/build-your-plan")).replaceAll("<!-- -->", "");
+  assert.match(builder, /\$10 per 256 GB per month/);
+  assert.match(builder, /id="computer-backup"/);
+  assert.match(builder, /id="extra-backup"[^>]*step="256"/);
+  assert.match(builder, /Veeam Data Cloud Vault/);
+  for (const id of ["personal-care", "it-essentials", "business-care", "business-plus"]) {
+    const html = await render("/packages/" + id);
+    assert.match(html, /Veeam Data Cloud Vault/);
+    assert.match(html, /\$10 per 256 GB per month/);
+    assert.doesNotMatch(html, /Backblaze B2 for off-site retained copies/);
+  }
+  for (const [base, gb, term, monthly, due, capacity] of [
+    ["personal-care", 256, "monthly", 10900, 10900, 768],
+    ["personal-care", 512, "monthly", 11900, 11900, 1024],
+    ["personal-care", 768, "monthly", 12900, 12900, 1280],
+    ["personal-care", 1024, "monthly", 13900, 13900, 1536],
+    ["personal-care", 256, "6", 10900, 62130, 768],
+    ["personal-care", 1024, "12", 13900, 150120, 1536],
+    ["it-essentials", 256, "12", 20900, 225720, 1256],
+    ["business-care", 512, "monthly", 46900, 46900, 2512],
+    ["business-plus", 1024, "monthly", 88900, 88900, 6024],
+  ]) {
+    const config = base + ":home:1:mac:" + gb + ":0:0";
+    assert.equal((await submit({ config, term })).status, 200);
+    assert.equal(lead.pricing_status, "published_price");
+    assert.equal(lead.regular_monthly_cents, monthly);
+    assert.equal(lead.service_total_cents, due);
+    assert.equal(lead.requested_additional_backup_gb, gb);
+    assert.equal(lead.plan_backup_gb, capacity);
+    const lines = JSON.parse(lead.quote_lines);
+    assert.equal(lines.length, 2);
+    assert.equal(lines[1].id, "extra-retained-backup");
+    assert.equal(lines[1].quantity, gb / 256);
+    assert.equal(lines[1].regularMonthlyCents, gb / 256 * 1000);
+    assert.equal(lines[0].discountCents + lines[1].discountCents, lead.discount_cents);
+    assert.equal(lines[0].serviceTotalCents + lines[1].serviceTotalCents, due);
+  }
+});
+
+test("server and VM options use catalog prices and separate workload scope", async t => {
+  let lead;
+  t.mock.method(globalThis, "fetch", async (_url, init) => {
+    lead = JSON.parse(init.body);
+    return Response.json({ ok: true });
+  });
+  const config = "it-essentials:business:2:linux:512:0:0,business-server-protection:2,managed-linux-vm-4gb:1";
+  const html = (await render("/build-your-plan?" + new URLSearchParams({ config, term: "12" }))).replaceAll("<!-- -->", "");
+  assert.match(html, /id="servers-and-vms"/);
+  assert.match(html, /Servers &amp; virtual machines/);
+  assert.ok(html.includes("From $696/month") && html.includes("From $7,516.80") && html.includes("1,512 GB plan total"));
+  assert.equal((await submit({ config, term: "12" })).status, 200);
+  assert.equal(lead.pricing_status, "starting_price");
+  assert.equal(lead.setup, "From $299");
+  assert.equal(lead.server_setup, "Setup from $299");
+  assert.equal(lead.service_total_cents, 751680);
+  assert.equal(lead.plan_backup_gb, 1512);
+  assert.deepEqual(JSON.parse(lead.quote_lines).map(item => [item.id, item.quantity, item.regularMonthlyCents]), [
+    ["it-essentials", 1, 19900], ["extra-retained-backup", 2, 2000],
+    ["business-server-protection", 2, 29800], ["managed-linux-vm-4gb", 1, 17900],
+  ]);
+  for (const [size, monthly] of [[2, 24800], [4, 27800], [8, 34800]]) {
+    const config = personal + ",managed-linux-vm-" + size + "gb:1";
+    assert.equal((await submit({ config, term: "monthly" })).status, 200);
+    assert.equal(lead.regular_monthly_cents, monthly);
+    assert.equal(lead.pricing_status, "starting_price");
+    assert.equal(lead.server_setup, undefined);
+  }
+  assert.equal((await submit({ config: personal + ",managed-linux-vm-2gb:3,managed-custom-hosting:1", term: "6" })).status, 200);
+  assert.equal(lead.pricing_status, "scope_quote_required");
+  assert.equal(lead.regular_monthly_cents, 24800);
+  assert.deepEqual(JSON.parse(lead.requested_services).map(item => [item.quantity, item.covered]), [[3, 1], [1, 0]]);
+  assert.match(lead.unresolved_scope, /first VM/);
+  assert.match(lead.unresolved_scope, /Windows hosting/);
+  assert.match(lead.published_price_basis, /subtotal only.*From/);
 });

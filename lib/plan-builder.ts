@@ -1,6 +1,6 @@
 import { contactLocation, deliveryOption, type InquirySearchParams } from "./contact-services";
 import { billingHref, billingTerm, type BillingTermId } from "./launch-offer";
-import { corePlans, customPackageHref, specializedOffers, type Offer } from "./service-catalog";
+import { corePlans, customPackageHref, extraBackup, serverOffers, serverProtectionId, serverSetup, specializedOffers, type RecurringOffer } from "./service-catalog";
 import { needsQuantityQuote, quotePricing } from "./quote-pricing";
 
 export const platforms = [
@@ -16,7 +16,12 @@ export const extraGroups = [
   { name: "Websites, apps and networks", ids: ["website-care", "business-app-care", "office-network-care"] },
 ];
 export const extras = specializedOffers.filter(offer => extraGroups.some(group => group.ids.includes(offer.id)));
-export const maxExtraGB = 999999;
+const builderServices = [...extras, ...serverOffers];
+export const maxExtraGB = Math.floor(999999 / extraBackup.gbPerBlock) * extraBackup.gbPerBlock;
+
+export function validBackupGB(gb: number) {
+  return gb >= 0 && gb <= maxExtraGB && gb % extraBackup.gbPerBlock === 0;
+}
 
 export type PlanConfig = {
   plan: string;
@@ -30,21 +35,21 @@ export type PlanConfig = {
 };
 
 export function initialConfig(offer = corePlans[0].id, quantity?: number): PlanConfig | undefined {
-  const extra = extras.find(item => item.id === offer);
-  const computers = extra ? (extra.price.unit === "computer" ? quantity ?? 1 : 1) : quantity ?? 1;
+  const extra = builderServices.find(item => item.id === offer);
+  const computers = extra ? (extra.price?.unit === "computer" ? quantity ?? 1 : 1) : quantity ?? 1;
   const base = extra ? corePlans.find(item => item.computers >= computers) ?? corePlans.at(-1) : corePlans.find(item => item.id === offer);
   if (!base) return;
   return {
     plan: base.id, audience: !extra && base.computers === 1 ? "home" : "business", platform: "windows",
     computers, extraGB: 0, extraHours: 0, other: false,
-    services: extra ? { [extra.id]: quantity ?? extra.price.minimum } : {},
+    services: extra ? { [extra.id]: quantity ?? extra.price?.minimum ?? 1 } : {},
   };
 }
 
 // Only catalog choices and counts belong in a shareable URL. Keep notes in the inquiry form.
 export function encodeConfig(config: PlanConfig) {
   const base = [config.plan, config.audience, config.computers, config.platform, config.extraGB, config.extraHours, Number(config.other)];
-  return [base.join(":"), ...extras.filter(item => Object.hasOwn(config.services, item.id))
+  return [base.join(":"), ...builderServices.filter(item => Object.hasOwn(config.services, item.id))
     .map(item => item.id + ":" + config.services[item.id])].join(",");
 }
 
@@ -64,7 +69,8 @@ export function decodeConfig(input: string): PlanConfig | undefined {
   const quantities: Record<string, number> = {};
   for (const service of services) {
     const [id, count, unexpected] = service.split(":");
-    if (unexpected !== undefined || !extras.some(item => item.id === id) || Object.hasOwn(quantities, id) || !validCount(count)) return;
+    const offer = builderServices.find(item => item.id === id);
+    if (unexpected !== undefined || !offer || Object.hasOwn(quantities, id) || !validCount(count) || (!offer.price && count !== "1")) return;
     quantities[id] = Number(count);
   }
   return { plan, audience, platform, computers: Number(computers), extraGB: Number(gb), extraHours: Number(hours), other: other === "1", services: quantities };
@@ -100,12 +106,13 @@ export function configHref(path: string, config: PlanConfig, term: BillingTermId
   return billingHref(path + "?" + query, term);
 }
 
-export function customizeHref(offer: Offer, quantity: number | undefined, term: BillingTermId, visit?: Visit) {
+export function customizeHref(offer: RecurringOffer, quantity: number | undefined, term: BillingTermId, visit?: Visit) {
   const config = initialConfig(offer.id, quantity);
   return config && configHref(customPackageHref, config, term, visit);
 }
 
 export function planConflict(config: PlanConfig) {
+  if (!validBackupGB(config.extraGB)) return "Choose extra backup in increments of " + extraBackup.gbPerBlock + " GB.";
   if (!decodeConfig(encodeConfig(config))) return "Check the highlighted quantities before requesting this package.";
   if (config.services["critical-workstation-recovery"] > config.computers)
     return "Critical recovery can cover only the computers you requested. Reduce the recovery count or add computers in step 1.";
@@ -120,25 +127,42 @@ export function planQuote(config: PlanConfig, term: BillingTermId) {
   const over = config.computers - plan.computers;
   if (over > 0) scope.push(over + " additional " + (over === 1 ? "computer" : "computers") + " beyond plan capacity");
   if (platform.id === "other") scope.push("Confirm compatibility and coverage for " + platform.name);
-  if (config.extraGB) scope.push(config.extraGB + " GB additional retained backup");
   if (config.extraHours) scope.push(config.extraHours + " extra support " + (config.extraHours === 1 ? "hour" : "hours") + " per month");
   if (config.other) scope.push("Other needs described in your message");
 
-  const requested = extras.filter(item => Object.hasOwn(config.services, item.id)).map(offer => {
+  const requested = [];
+  if (config.extraGB) {
+    const blocks = config.extraGB / extraBackup.gbPerBlock;
+    items.push({ id: extraBackup.id, quantity: blocks });
+    requested.push({ id: extraBackup.id, name: extraBackup.name, unit: extraBackup.price.unit, quantity: blocks, covered: blocks });
+  }
+  for (const offer of builderServices) {
+    if (!Object.hasOwn(config.services, offer.id)) continue;
     const quantity = config.services[offer.id];
+    if (!offer.price) {
+      scope.push(offer.name + " requires a workload and licensing review");
+      requested.push({ id: offer.id, name: offer.name, unit: "request", quantity, covered: 0 });
+      continue;
+    }
     const { unit, minimum } = offer.price;
     let covered = quantity;
     if (quantity < minimum) {
       covered = 0;
       scope.push(offer.name + " for " + quantity + " (below the " + minimum + "-" + unit + " minimum)");
+    } else if (unit === "plan" && quantity > 1) {
+      // The VM catalog publishes a starting price for a single plan, with no multi-VM rate.
+      covered = 1;
+      scope.push(offer.name + " · confirm pricing beyond the first VM");
     } else if (needsQuantityQuote(offer, quantity) || unit === "computer" && quantity > plan.computers) {
       covered = unit === "computer" ? plan.computers : 1;
       const additional = quantity - covered;
       scope.push(offer.name + " for " + additional + " additional " + unit + (additional === 1 ? "" : "s"));
     }
     if (covered) items.push({ id: offer.id, quantity: covered });
-    return { id: offer.id, name: offer.name, quantity, unit, covered };
-  });
+    requested.push({ id: offer.id, name: offer.name, quantity, unit, covered });
+  }
+  const serverOnboarding = config.services[serverProtectionId] ? serverSetup : undefined;
+  const planBackupGB = plan.storageGB + config.extraGB;
   const quote = quotePricing({ id: plan.id, name: plan.name, service: plan.service, items }, term);
-  return { plan, platform, requested, scope, quote };
+  return { plan, platform, requested, scope, quote, serverOnboarding, planBackupGB };
 }

@@ -2,7 +2,7 @@ import { formatCents } from "./launch-offer";
 
 export type MonthlyPrice = {
   amountCents: number;
-  unit: "plan" | "computer" | "user" | "website" | "application" | "site" | "server";
+  unit: "plan" | "computer" | "user" | "website" | "application" | "site" | "server" | "block";
   minimum: number;
   from?: boolean;
 };
@@ -38,6 +38,14 @@ export type CorePlan = Offer & {
 };
 
 const monthly = (amountCents: number, unit: MonthlyPrice["unit"] = "plan", minimum = 1, from = false): MonthlyPrice => ({ amountCents, unit, minimum, from });
+
+// Extra retention is sold only with a core plan. It is not a standalone service.
+export const extraBackup = {
+  id: "extra-retained-backup", name: "Extra computer backup", service: "it",
+  gbPerBlock: 256, price: monthly(10_00, "block"),
+};
+export const extraBackupRate = formatCents(extraBackup.price.amountCents) + " per " + extraBackup.gbPerBlock + " GB per month";
+export const backupGB = (gb: number) => gb.toLocaleString("en-US") + " GB";
 
 export const corePlans: readonly CorePlan[] = [
   {
@@ -176,14 +184,13 @@ export const specializedOffers: readonly Offer[] = [
 
 export const offers: readonly Offer[] = [...corePlans, ...specializedOffers];
 
-export const hostingOffers: readonly (RecurringOffer & { description: string })[] = [
+type HostingOffer = RecurringOffer & { description: string };
+export const serverProtectionId = "business-server-protection";
+export const serverSetup = "Setup from " + formatCents(299_00);
+export const serverOffers: readonly HostingOffer[] = [
   {
-    id: "light-website-hosting", name: "Light Website Hosting", service: "website", price: monthly(79_00, "plan", 1, true),
-    description: "Supported site hosting and agreed basic maintenance. Website design, form tests and recovery checks are separately scoped.",
-  },
-  {
-    id: "business-server-protection", name: "Business server protection", service: "cloud", price: monthly(149_00, "server", 1, true),
-    description: "Setup from $299. Server backups, supported immutable storage, monitoring and documented recovery procedures.",
+    id: serverProtectionId, name: "Business server protection", service: "cloud", price: monthly(149_00, "server", 1, true),
+    description: serverSetup + ". Server backups, supported immutable storage, monitoring and documented recovery procedures.",
   },
   {
     id: "managed-linux-vm-2gb", name: "Managed Linux VM — 2 GB RAM", service: "cloud", price: monthly(149_00, "plan", 1, true),
@@ -201,6 +208,14 @@ export const hostingOffers: readonly (RecurringOffer & { description: string })[
     id: "managed-custom-hosting", name: "Managed database, private AI or Windows hosting", service: "cloud", price: null,
     description: "Provider, licensing, workload and recovery requirements determine price.",
   },
+];
+
+export const hostingOffers: readonly HostingOffer[] = [
+  {
+    id: "light-website-hosting", name: "Light Website Hosting", service: "website", price: monthly(79_00, "plan", 1, true),
+    description: "Supported site hosting and agreed basic maintenance. Website design, form tests and recovery checks are separately scoped.",
+  },
+  ...serverOffers,
 ];
 
 export type PackageCombination = {
@@ -277,7 +292,7 @@ export function offerContactHref(offer: QuoteOption, custom = false) {
   return `/contact?${query}`;
 }
 
-export const backupScope = "Capacity is shared across covered computers and counts retained versions and protected data. Live storage, file sync and application storage are separate. Onboarding records the folders and computers covered, required capacity and how far back you can recover. History builds from the first successful backup. We agree on additional capacity or coverage before changing the scope.";
+export const backupScope = "Capacity is shared across covered computers and counts retained versions and protected data. Live storage, file sync and application storage are separate. Onboarding records the folders and computers covered, required capacity and how far back you can recover. History builds from the first successful backup. Extra computer backup is available on core plans for " + extraBackupRate + ". We agree on additional capacity or coverage before changing the scope.";
 export const recoveryScope = "The backup schedule says how often we run a job. Restore time depends on available hardware, connectivity, data volume, applications and the conditions we can test. A representative recovery exercise checks one agreed scenario, and other machines remain on their scheduled checks.";
 export const platformScope = "Supported Windows, Mac and Linux desktops and laptops qualify at the same plan price.";
 export const securityScope = "Managed endpoint threat protection and scheduled security updates on covered computers.";

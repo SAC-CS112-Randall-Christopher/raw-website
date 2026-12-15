@@ -698,7 +698,7 @@ export const pages: PageContent[] = [
     "eyebrow": "Cloud & Backups",
     "title": "Be ready to get your data back.",
     "lead": "Move files and applications, set up backups and test what you can recover. RAW helps small businesses remotely across the United States. Any work that requires physical access to equipment is scoped separately, with visits available in Western Colorado.",
-    "metaDescription": "Remote cloud migrations, small-business backups and restore testing across the United States. Plan Veeam backups and off-site copies in Backblaze B2 with RAW.",
+    "metaDescription": "Remote cloud migrations, small-business backups and restore testing across the United States. Plan off-site backups with Veeam Data Cloud Vault and RAW.",
     "aside": "Start with where your files and applications live today, who needs access and which information would be hardest to replace.",
     "faqs": [
       {
@@ -780,7 +780,7 @@ export const pages: PageContent[] = [
       },
       {
         "heading": "Backups you can put to the test",
-        "intro": "Veeam can manage backups and restores while Backblaze B2 holds a copy off-site. When the setup is compatible, RAW can bring them together and verify a sample restore.",
+        "intro": "RAW uses Veeam Data Cloud Vault for off-site computer backups on core plans. We confirm the folders, storage and recovery checks for each workload.",
         "cards": [
           {
             "title": "Veeam Backup & Replication",
@@ -790,8 +790,15 @@ export const pages: PageContent[] = [
             "linkLabel": "Explore Veeam Backup & Replication"
           },
           {
+            "title": "Veeam Data Cloud Vault",
+            "label": "Core plan storage",
+            "text": "Keep protected files and retained versions off-site. Choose extra storage for your computers when building your plan.",
+            "href": "/build-your-plan",
+            "linkLabel": "Build your own package"
+          },
+          {
             "title": "Backblaze B2 Cloud Storage",
-            "label": "Off-site backup storage",
+            "label": "Alternative off-site backup storage",
             "text": "Keep a backup copy away from the equipment it protects. Where the setup supports it, Object Lock can protect selected copies from changes or deletion for an agreed retention period.",
             "href": "https://www.backblaze.com/cloud-storage/integrations/veeam",
             "linkLabel": "See how Backblaze B2 works with Veeam"

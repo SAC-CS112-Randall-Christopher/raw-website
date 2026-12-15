@@ -1,5 +1,5 @@
 import { calculateRecurringPrice, formatCents, type BillingTermId } from "./launch-offer";
-import { corePlans, monthlyPrice, offerById, type QuoteOption } from "./service-catalog";
+import { corePlans, extraBackup, monthlyPrice, quoteOptionById, type QuoteOption } from "./service-catalog";
 
 export function quantityLabel(option: QuoteOption) {
   if ("items" in option || !option.price) return;
@@ -30,8 +30,8 @@ export function quotePricing(option: QuoteOption | undefined, term: BillingTermI
   const offer = option && "price" in option ? option : undefined;
   const pricedItems = combination
     ? combination.items.map(item => {
-        const component = offerById(item.id);
-        if (!component) throw new Error("Package combination references an unknown offer.");
+        const component = item.id === extraBackup.id ? extraBackup : quoteOptionById(item.id);
+        if (!component || !("price" in component) || !component.price) throw new Error("Package combination references an unknown offer.");
         return { offer: component, quantity: item.quantity, price: component.price };
       })
     : offer?.price ? [{ offer, price: offer.price, quantity: offer.price.unit === "plan" ? 1 : quantity ?? offer.price.minimum }] : [];

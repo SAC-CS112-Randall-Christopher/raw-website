@@ -72,6 +72,8 @@ Recurring-service quotes use the catalog prices and the integer-cent term calcul
 
 The `/build-your-plan` route uses one core plan and selected add-ons from `lib/service-catalog.ts`. `lib/plan-builder.ts` validates the shared configuration, including counts and catalog IDs. The Worker recalculates the priced portion from the same inputs. When `pricing_status` is `scope_quote_required`, any amounts are **known subtotals only**. Review `requested_services` and `unresolved_scope` for the remaining quantities and coverage. Setup is separate. Personal Care has no approved numeric setup fee.
 
+Extra computer backup is stored in GB. The catalog defines the block size and monthly charge. Only whole blocks can be quoted, and the Worker includes them in the recurring discount allocation. The plan total excludes server, application, website, mailbox and critical-workstation storage. Server protection is priced per server, with setup separate. The first managed Linux VM of each selected size uses its published starting rate. Additional VMs of that size and custom hosting need a workload quote.
+
 Only package choices and existing service-area preferences travel in links. Keep customer notes and personal contact fields in the form. The form can edit a package in place before submitting it. Use `node --test tests/pricing.test.mjs` after building to exercise the rendered offers, Worker validation and captured inquiry transport.
 
 The browser submits to `/api/contact`. The Worker validates the selections in `lib/contact-inquiry.ts` and forwards valid live inquiries to Formspree. Inquiry delivery tests use a capture transport and fixture data.

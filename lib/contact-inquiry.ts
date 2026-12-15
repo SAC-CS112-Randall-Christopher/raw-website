@@ -10,6 +10,7 @@ const quoteOverrideFields = [
   "price", "price_cents", "discount", "discount_percent", "discount_bps", "coupon", "promotion_id",
   "regular_monthly_cents", "term_subtotal_cents", "discount_cents", "service_total_cents",
   "monthly_equivalent_cents", "quote_lines", "total_due_cents", "published_price_basis", "pricing_status",
+  "requested_additional_backup_gb", "plan_backup_gb", "server_setup", "requested_services",
   "recurring_service_total", "price_currency", "setup", "known_subtotal_cents", "billing_term_months",
 ];
 
@@ -70,7 +71,9 @@ function inquiryPayload(fields: Record<string, unknown>) {
     ...(plan && { setup: onboardingLabel(plan), included_retained_backup_gb: plan.storageGB, included_computers: plan.computers }),
     ...(built && config && {
       audience: config.audience, platform: built.platform.name, platform_id: built.platform.id,
-      requested_additional_backup_gb: config.extraGB, additional_support_hours_per_month: config.extraHours,
+      requested_additional_backup_gb: config.extraGB, plan_backup_gb: built.planBackupGB,
+      ...(built.serverOnboarding && { server_setup: built.serverOnboarding }),
+      additional_support_hours_per_month: config.extraHours,
       requested_services: JSON.stringify(built.requested), other_needs: config.other,
       ...(partial && { unresolved_scope: built.scope.join(". ") }),
     }),

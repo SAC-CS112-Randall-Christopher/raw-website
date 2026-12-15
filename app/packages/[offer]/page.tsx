@@ -90,7 +90,7 @@ export default async function PackagePage({ params, searchParams }: Props) {
         <p>{serviceCadenceNote}</p>
         {plan && <>
           <h3>Who watches for threats?</h3><p>{monitoringScope} We use Level to track workstation health and schedule approved updates. Identity monitoring for Microsoft 365 and office firewall management have their own scopes.</p>
-          <h3>Where are backups kept?</h3><p>RAW uses Veeam for workstation backups and Backblaze B2 for off-site retained copies. {backupScope}</p>
+          <h3>Where are backups kept?</h3><p>RAW uses Veeam Data Cloud Vault for off-site computer backups on core plans. {backupScope}</p>
           <h3>What happens between reports?</h3><p>{recurringScope}</p>
           {plan.supportHours > 0 && <><h3>How does support time carry over?</h3><p>{supportScope} {rolloverDetail(plan.supportHours)}</p></>}
         </>}
