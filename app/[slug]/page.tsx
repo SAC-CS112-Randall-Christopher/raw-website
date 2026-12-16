@@ -252,7 +252,7 @@ export default async function InteriorPage({ params, searchParams }: InteriorPro
                     rel="noopener"
                     data-techbehemoths-verification=""
                   >
-                    Verified on TechBehemoths
+                    View RAW on TechBehemoths
                   </a>
                 )}
                 {slug === "privacy" ? (
