@@ -244,17 +244,6 @@ export default async function InteriorPage({ params, searchParams }: InteriorPro
                   }, "#inquiry")}>{launchOffer.quote}</Link>
                 </>}
                 {slug === "about" && <a className="aside-resource-link" href="#credentials">Credentials</a>}
-                {slug === "about" && (
-                  <a
-                    className="aside-resource-link"
-                    href="https://techbehemoths.com/company/randall-automation-works-llc"
-                    target="_blank"
-                    rel="noopener"
-                    data-techbehemoths-verification=""
-                  >
-                    View RAW on TechBehemoths
-                  </a>
-                )}
                 {slug === "privacy" ? (
                   <nav className="aside-link-tree" aria-label="Privacy and contact">
                     {privacyLinks.slice(1).map(({ href, label }) => <Link key={href} href={href}>{label}</Link>)}
