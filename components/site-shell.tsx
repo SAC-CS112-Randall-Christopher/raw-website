@@ -30,7 +30,7 @@ function Mark() {
 
 export function Header() {
   return (
-    <header className="site-header">
+    <header className="site-header" data-customer-portal={customerPortal ? "available" : undefined}>
       <div className="shell header-inner">
         <Link className="brand" href="/" aria-label="Randall Automation Works home, AI &amp; IT Services">
           <Mark />

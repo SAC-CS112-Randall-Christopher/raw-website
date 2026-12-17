@@ -239,6 +239,10 @@
 .raw-price-detail { grid-column: 1 / -1; color: var(--muted); font-size: 15px; line-height: 1.6; }
 @media (max-width: 640px) { .raw-price-row { grid-template-columns: minmax(0, 1fr); padding: 18px; gap: 5px; } .raw-price-value { text-align: left; } }
 @media (min-width: 1051px) and (max-width: 1200px) { .desktop-nav.desktop-nav { gap: 18px; } }
+@media (min-width: 1051px) and (max-width: 1340px) {
+  [data-customer-portal] .desktop-nav { gap: clamp(10px, 1.1vw, 15px); font-size: 13px; }
+  [data-customer-portal] .brand-logo { width: clamp(170px, calc(50vw - 355px), 276px); }
+}
 
 /* Monthly offer comparisons and inquiry selection */
 .package-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
