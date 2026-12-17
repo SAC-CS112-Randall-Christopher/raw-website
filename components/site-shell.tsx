@@ -1,3 +1,4 @@
+import { customerPortal } from "../lib/customer-portal";
 import Link from "next/link";
 import { privacyLinks } from "../lib/privacy-links";
 import Image from "next/image";
@@ -20,6 +21,7 @@ export const primaryNav = [
   { href: "/demos", label: "Demos", fullDocument: true },
   { href: "/service-area", label: "Areas We Serve" },
   { href: "/about", label: "About" },
+  ...(customerPortal ? [{ href: customerPortal, label: "Customer portal", fullDocument: true }] : []),
 ];
 
 function Mark() {
@@ -28,7 +30,7 @@ function Mark() {
 
 export function Header() {
   return (
-    <header className="site-header">
+    <header className="site-header" data-customer-portal={customerPortal ? "available" : undefined}>
       <div className="shell header-inner">
         <Link className="brand" href="/" aria-label="Randall Automation Works home, AI &amp; IT Services">
           <Mark />
@@ -93,6 +95,7 @@ export function Footer() {
           <a href="/demos">Demos</a>
           <Link href="/insights">Insights</Link>
           <TermLink href="/contact">Contact</TermLink>
+          {customerPortal && <a href={customerPortal}>Customer portal</a>}
           <Link href="/contact#existing-client-help">Existing-client help</Link>
           <Link href="/#reviews">Reviews &amp; feedback</Link>
           {privacyLinks.map(({ href, label }) => <Link key={href} href={href}>{label}</Link>)}

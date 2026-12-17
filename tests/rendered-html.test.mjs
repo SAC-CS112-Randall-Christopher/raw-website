@@ -236,6 +236,18 @@ test("renders production branding without staging metadata", async () => {
   const nav = html.match(/<nav class="desktop-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert.ok(nav);
   const navPaths = ["/it-services", "/pricing#monthly-it-care", "/services", "/pricing", "/demos", "/service-area", "/about", "/contact"];
+  const portal = "https://app.connectedfrontiers.com/portal";
+  const enabled = process.env.NEXT_PUBLIC_RAW_CUSTOMER_PORTAL_ENABLED === "true";
+  if (enabled) navPaths.push(portal);
+  const mobile = html.match(/<nav aria-label="Mobile navigation"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+  const contact = await renderReviewPage("/contact");
+  const clientHelp = contact.match(/id="existing-client-help"([\s\S]*?)<\/aside>/)?.[1];
+  const footer = html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1];
+  for (const area of [nav, mobile, clientHelp, footer]) {
+    assert.ok(area);
+    assert.equal(area.includes('href="' + portal + '">Customer portal</a>'), enabled);
+  }
+  assert.ok(clientHelp.includes("Use the support method and hours in your agreement"));
   assert.equal((nav.match(/<a /g) ?? []).length, navPaths.length);
   for (const path of navPaths) assert.ok(nav.includes(`href="${path}"`));
   assert.match(html, /href="\/responsible-ai-and-security"/i);
