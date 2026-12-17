@@ -350,6 +350,9 @@ h1, h2 { font-family: var(--font-sans), sans-serif; font-weight: 600; letter-spa
 .reveal { animation: reveal .55s ease-out both; }
 @keyframes reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
+@media (min-width: 1051px) and (max-width: 1250px) {
+  .desktop-nav:has(a[href="https://app.connectedfrontiers.com/portal"]) { gap: 12px; font-size: 13px; }
+}
 @media (max-width: 1050px) {
   .desktop-nav { display: none; }
   .mobile-nav { display: block; }

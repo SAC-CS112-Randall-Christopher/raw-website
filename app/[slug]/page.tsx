@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { customerPortal } from "../../lib/customer-portal";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ContactForm } from "../../components/contact-form";
@@ -197,6 +198,9 @@ export default async function InteriorPage({ params, searchParams }: InteriorPro
                 <a className="button button-sand" href={bookingLink} target="_blank" rel="noreferrer">Book a free 30-minute consultation</a>
                 <p>The consultation is an introduction to discuss scope and next steps. For troubleshooting, request one-time help.</p>
                 <h3 id="existing-client-help">Existing-client help</h3>
+                {customerPortal && (
+                  <p>Already invited? Open the <a href={customerPortal}>Customer portal</a> to request help or follow up on a case.</p>
+                )}
                 <p>Use the support method and hours in your agreement. If you can’t reach that channel, email or call Chris through RAW’s business contact below.</p>
                 <p>A few useful details:</p>
                 <ul><li>What needs fixing, setting up or improving</li><li>The computers, software or tools involved</li><li><Link href="/service-area">Your location</Link></li><li>Your preferred times and time zone</li></ul>
