@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { RecurringPrice } from "../../components/recurring-price";
 import { billingHref, billingTerm, formatCents } from "../../lib/launch-offer";
-import { offerContactHref, residentialExtras, residentialPlans } from "../../lib/service-catalog";
+import { includedWebProtection, offerContactHref, residentialExtras, residentialPlans } from "../../lib/service-catalog";
 import { siteUrl } from "../../lib/discovery";
 
 const title = "Personal & Family Tech Support | RAW";
@@ -42,6 +42,10 @@ export default async function HouseholdPage({ searchParams }: Props) {
         </article>;
       })}
     </div>
+    <section className="content-section">
+      <h2>Help avoiding online scams</h2>
+      <p>{includedWebProtection}</p>
+    </section>
     <section className="content-section">
       <h2>Need another device covered?</h2>
       <p>Choose a plan above, then enter only the extra devices on the quote form.</p>

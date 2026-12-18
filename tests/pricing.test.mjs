@@ -4,6 +4,10 @@ import { readFile } from "node:fs/promises";
 import ts from "typescript";
 import worker from "../dist/server/index.js";
 
+function assertWebProtection(html) {
+  assert.match(html, /Quad9 DNS and Microsoft Edge Scareware Blocker at no extra charge where supported/);
+}
+
 const origin = "https://randallautomationworks.com";
 const env = { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } };
 const ctx = { waitUntil() {}, passThroughOnException() {} };
@@ -195,6 +199,7 @@ test("linked package pages preserve the offer and the editable custom quote thro
   for (const [id, storage] of [["it-essentials", "1 TB"], ["business-care", "2 TB"], ["business-plus", "5 TB"]]) {
     const html = await render("/packages/" + id);
     assert.match(html, /Security included/);
+    assertWebProtection(html);
     assert.ok(html.includes(storage));
     if (id.startsWith("business-")) assert.match(html, /Banked time never expires/);
     else assert.doesNotMatch(html, /Banked time never expires/);
@@ -511,6 +516,7 @@ test("the builder displays the same catalog, keeps selections on package links a
   assert.match(pricing, /500 GB of additional retained cloud backup capacity per selected PC/);
   const page = await render("/build-your-plan");
   assert.match(page, /Build your own package/);
+  assertWebProtection(page);
   assert.ok(page.includes("$199/month") && page.includes("1 TB"));
   assert.match(page, /1 TB shared|1 TB<!-- --> shared/);
   assert.doesNotMatch(page, /type="checkbox"[^>]*standalone-managed-file-backup/);
@@ -715,6 +721,8 @@ test("server and VM options use catalog prices and separate workload scope", asy
 
 test("residential quotes include only requested extras and stay separate from business plans", async t => {
   const page = (await render("/personal-family")).replaceAll("<!-- -->", "");
+  assertWebProtection(page);
+  assertWebProtection(await render("/pricing"));
   assert.doesNotMatch(await render("/pricing"), /Personal Care|packages\/personal-care|offer=residential-/);
   for (const price of ["$59/month", "$99/month", "$39/month each", "$10/month each"]) assert.ok(page.includes(price), price);
   let lead;
