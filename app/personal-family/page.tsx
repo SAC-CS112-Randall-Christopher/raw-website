@@ -6,7 +6,7 @@ import { includedWebProtection, offerContactHref, residentialExtras, residential
 import { siteUrl } from "../../lib/discovery";
 
 const title = "Personal & Family Tech Support | RAW";
-const description = "Compare monthly remote help for one person or two. Get everyday computer support, safer browsing setup and backup for the computer files you choose.";
+const description = "Compare home tech support plans with Level computer monitoring, security setup, file backup and scheduled remote help.";
 const url = siteUrl + "/personal-family";
 export const metadata: Metadata = {
   title: { absolute: title }, description, alternates: { canonical: url },
@@ -23,37 +23,35 @@ export default async function HouseholdPage({ searchParams }: Props) {
     <header>
       <p className="eyebrow">Remote tech support across the U.S.</p>
       <h1>Personal &amp; Family</h1>
-      <p>Get help with a stubborn update, a suspicious pop-up or a missing file. Choose support for yourself or share a plan with someone you care about.</p>
+      <p>Get a computer that’s checked for common problems, help keeping it secure, and someone to call when an update, printer or missing file gets in your way.</p>
     </header>
     <div className="package-notes">
       {residentialPlans.map(plan => {
         const name = plan.name.replace("Residential ", "");
+        const isPersonal = plan.id === "residential-personal";
         return <article key={plan.id} className="package-card">
           <h2>{name}</h2>
           <RecurringPrice option={plan} term={term} />
-          <strong>{plan.members}</strong>
+          <p><strong>{plan.members}</strong> · {plan.devices}</p>
+          {isPersonal && <p>Choose a tablet for guided help. Monitoring, computer security and file backup apply to an enrolled computer.</p>}
           <ul className="card-details">
-            <li>{plan.devices}</li>
-            <li>{plan.support}</li>
-            <li>Up to {plan.backupGB} GB of computer file backup</li>
-            <li>{plan.scheduling}</li>
+            <li><strong>Computer monitoring with Level RMM.</strong> Level flags low disk space and shows available updates. Chris schedules supported updates for your enrolled computer.</li>
+            <li><strong>Antivirus and safer browsing.</strong> Chris checks antivirus and firewall settings, including Microsoft Defender Antivirus on Windows, and adds scam-site blocking and download warnings where supported.</li>
+            <li><strong>File backup and restore help.</strong> Up to {plan.backupGB} GB of computer file backup for folders you choose, such as Documents and Pictures. Help restoring a backed-up file uses your support time.</li>
+            <li><strong>Remote tech help.</strong> {plan.support} for Wi-Fi, printer, app and update problems. {plan.scheduling}.{!isPersonal && " Use your monthly time for the check-in to review backups and device health together."}</li>
+            <li><strong>Planned customer portal.</strong> Once available, you’ll be able to sign in to see your enrolled computer’s health, free disk space and last check-in.</li>
           </ul>
           <Link className="button button-primary" href={billingHref(offerContactHref(plan) + "#inquiry", term)}>Request {name} quote</Link>
         </article>;
       })}
     </div>
     <section className="content-section">
-      <h2>What both plans cover</h2>
-      <ul className="card-details">
-        <li><strong>Everyday computer help.</strong> Use your scheduled time for updates, Wi-Fi and printer connection problems, or common app and browser issues.</li>
-        <li><strong>Backup for files you choose.</strong> Agree on folders such as Documents and Pictures on a covered computer. If a backed-up file goes missing, use your support time to get help restoring it.</li>
-        <li><strong>Safer browsing setup.</strong> Where supported, turn on protections that warn you about suspicious sites and downloads and reduce scam ads.</li>
-      </ul>
+      <h2>How computer monitoring works</h2>
+      <p>Chris installs the Level agent with your permission. It checks device health in the background. At setup, you’ll agree on which updates to schedule and how Chris follows up on alerts. Chris asks for your approval before starting a remote screen-sharing session.</p>
       <details>
         <summary>See browser protection settings</summary>
         <p>{includedWebProtection}</p>
       </details>
-      <p>With Family, either person can request help for the covered computer. Use part of the monthly time once a quarter to check backup status and decide what needs attention next.</p>
     </section>
     <section className="content-section">
       <h2>How tablet help works</h2>
