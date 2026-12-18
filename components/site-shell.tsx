@@ -15,6 +15,7 @@ export const bookingLink = "https://calendar.app.google/Qwnjw6tS5TdDo5Hh7";
 export const primaryNav = [
   { href: "/it-services", label: "IT Services" },
   { href: "/pricing#monthly-it-care", label: "Monthly IT Care" },
+  { href: "/packages/personal-care", label: "Personal & Family" },
   { href: "/services", label: "All Services" },
   { href: "/pricing", label: "Pricing" },
   { href: "/demos", label: "Demos", fullDocument: true },
