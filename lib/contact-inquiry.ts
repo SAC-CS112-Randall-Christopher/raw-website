@@ -51,6 +51,8 @@ function inquiryPayload(fields: Record<string, unknown>) {
 
   const quantity = selection.quantity ? Number(selection.quantity) : undefined;
   const plan = corePlans.find(item => item.id === option?.id);
+  // Older forms combined phones and tablets. Never reinterpret a device choice.
+  if (Object.hasOwn(fields, "extraMobile")) return null;
   const household = residentialPlans.some(item => item.id === option?.id);
   const extras: Record<string, number> = {};
   for (const { id } of residentialExtras) {

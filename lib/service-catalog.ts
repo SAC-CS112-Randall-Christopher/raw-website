@@ -221,16 +221,16 @@ export const packageCombinations: readonly PackageCombination[] = [
 export type QuoteOption = RecurringOffer | PackageCombination;
 export const residentialPlans = [
   { id: "residential-personal", name: "Residential Personal", service: "it", price: monthly(59_00),
-    members: "One person", devices: "One computer or tablet, plus a phone", backupGB: 256,
+    members: "One person", devices: "One computer or tablet", backupGB: 256,
     support: "15 minutes of help each month", scheduling: "Standard scheduling" },
   { id: "residential-family", name: "Residential Family", service: "it", price: monthly(99_00),
-    members: "Up to two people", devices: "One computer and up to three phones or tablets", backupGB: 512,
+    members: "Up to two people", devices: "One computer and up to three tablets", backupGB: 512,
     support: "30 minutes of shared help each month", scheduling: "Priority scheduling and a quarterly review" },
 ] as const;
 
 export const residentialExtras = [
   { id: "extraComputer", name: "Additional computer", price: monthly(39_00, "computer") },
-  { id: "extraMobile", name: "Additional phone or tablet", price: monthly(10_00) },
+  { id: "extraTablet", name: "Additional tablet", price: monthly(10_00) },
 ] as const;
 
 export const quoteOptions: readonly QuoteOption[] = [...offers, ...hostingOffers, ...packageCombinations, ...residentialPlans];
