@@ -694,7 +694,7 @@ test("server and VM options use catalog prices and separate workload scope", asy
   const html = (await render("/build-your-plan?" + new URLSearchParams({ config, term: "12" }))).replaceAll("<!-- -->", "");
   assert.match(html, /id="servers-and-vms"/);
   assert.match(html, /Servers &amp; virtual machines/);
-  assert.ok(html.includes("From $696/month") && html.includes("From $7,516.80") && html.includes("1,1 TB plan total"));
+  assert.ok(html.includes("From $696/month") && html.includes("From $7,516.80") && html.includes("1,512 GB plan total"));
   assert.equal((await submit({ config, term: "12" })).status, 200);
   assert.equal(lead.pricing_status, "starting_price");
   assert.equal(lead.setup, "From $299");
