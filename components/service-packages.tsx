@@ -2,7 +2,7 @@ import Link from "next/link";
 import { remoteServiceArea } from "../lib/discovery";
 import { billingHref, billingTerm, currency, launchOffer, monthlyBilling, type BillingTermId } from "../lib/launch-offer";
 import { quotePricing } from "../lib/quote-pricing";
-import { backupScope, computerCoverage, corePlans, onboardingLabel, platformScope, requestedSupport, retainedStorage, hostingOffers, offerContactHref, offers, packageCombinations, recoveryScope, recurringScope, specializedOffers, supportScope, widerScope, type Offer, type CorePlan, type QuoteOption, monitoringScope, securityScope, rolloverScope, packageHref, customPackageHref, serverOffers } from "../lib/service-catalog";
+import { backupScope, computerCoverage, corePlans, onboardingLabel, platformScope, requestedSupport, retainedStorage, hostingOffers, offerContactHref, offers, packageCombinations, recoveryScope, recurringScope, specializedOffers, supportScope, widerScope, type Offer, type CorePlan, type QuoteOption, includedWebProtection, monitoringScope, securityScope, rolloverScope, packageHref, customPackageHref, serverOffers } from "../lib/service-catalog";
 import { customizeHref } from "../lib/plan-builder";
 import { RecurringPrice } from "./recurring-price";
 
@@ -10,7 +10,7 @@ export function CoreCoverageDetails({ plan }: { plan: CorePlan }) {
   return (
     <dl className="package-details">
       <div><dt>Computers</dt><dd>{computerCoverage(plan)}. {platformScope}</dd></div>
-      <div><dt>Security included</dt><dd>{securityScope}</dd></div>
+      <div><dt>Security included</dt><dd>{securityScope} {includedWebProtection}</dd></div>
       <div><dt>Daily backups</dt><dd>{retainedStorage(plan)} · {plan.historyDays}-day recovery-history policy. {plan.protectedData}</dd></div>
       <div><dt>Recovery checks</dt><dd>{plan.fileTest} {plan.machineTest}</dd></div>
       <div><dt>Monthly deliverable</dt><dd>{plan.report}</dd></div>
@@ -26,8 +26,9 @@ export function CorePlanComparison({ term }: { term: BillingTermId }) {
   return (
     <section className="content-section" id="monthly-it-care" aria-labelledby="monthly-it-care-heading">
       <h2 id="monthly-it-care-heading">Monthly IT care plans</h2>
-      <p>{platformScope} Every plan includes managed threat protection, monitoring and scheduled updates. Prices are in USD.</p>
+      <p>{platformScope} Every plan includes managed threat protection, monitoring and scheduled updates. {includedWebProtection} Prices are in USD.</p>
       <Link className="button button-secondary" href={billingHref(customPackageHref, term)}>Build your own package</Link>
+      <p>Looking for help at home? <Link className="text-link" href={billingHref("/personal-family", term)}>Compare Personal &amp; Family plans</Link></p>
       <div className="package-grid core-comparison">
         {corePlans.map(plan => (
           <article className="plain-card package-card" id={plan.id} key={plan.id}>

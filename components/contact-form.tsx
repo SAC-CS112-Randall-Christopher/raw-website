@@ -3,7 +3,7 @@
 import { type FormEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { contactLocations, contactServiceOptions, deliveryOptions, engagementOptions, inquirySelection, isOutsideOnSiteArea, type InquirySelection } from "../lib/contact-services";
 import { billingTerm, billingTermLabel, billingTerms, launchOffer, monthlyBilling, separateChargeNote } from "../lib/launch-offer";
-import { corePlans, customPackageHref, onboardingLabel, retainedStorage, hostingOffers, offers, packageCombinations, quoteOptionById } from "../lib/service-catalog";
+import { residentialPlans, residentialExtras, corePlans, customPackageHref, onboardingLabel, retainedStorage, hostingOffers, offers, packageCombinations, quoteOptionById } from "../lib/service-catalog";
 import { quantityLabel, validQuantity } from "../lib/quote-pricing";
 import { configHref, encodeConfig, planConflict, readBuilderQuery } from "../lib/plan-builder";
 import { PlanBuilder } from "./plan-builder";
@@ -42,6 +42,9 @@ export function ContactForm() {
   const inFlight = useRef(false);
   const sent = useRef(false);
   const resultRef = useRef<HTMLParagraphElement>(null);
+  const [counts, setCounts] = useState<Record<string, string>>({});
+  const household = residentialPlans.some(item => item.id === selection.offer);
+  const extras = household ? Object.fromEntries(residentialExtras.map(({ id }) => [id, Number(counts[id] || 0)])) : undefined;
   const selected = quoteOptionById(selection.offer);
   const quantityName = selected && quantityLabel(selected);
   const minimum = selected && "price" in selected ? selected.price?.minimum ?? 1 : 1;
@@ -215,6 +218,9 @@ export function ContactForm() {
         Package or add-on (optional)
         <select name="offer" value={selection.offer} onChange={event => changeOffer(event.target.value)}>
           <option value="">No package selected</option>
+          <optgroup label="Personal &amp; Family">
+            {residentialPlans.map(plan => <option key={plan.id} value={plan.id}>{plan.name}</option>)}
+          </optgroup>
           <optgroup label="IT care and specialized packages">
             {offers.map(offer => <option key={offer.id} value={offer.id}>{offer.name}</option>)}
           </optgroup>
@@ -226,6 +232,16 @@ export function ContactForm() {
           </optgroup>
         </select>
       </label>
+      {household && <fieldset>
+        <legend>Optional devices beyond your plan</legend>
+        {residentialExtras.map(extra => <label key={extra.id}>{extra.name} (${extra.price.amountCents / 100} each per month)
+          <input type="number" name={extra.id} min={0} max={999} step={1} required
+            value={counts[extra.id] ?? "0"} onChange={event => {
+              const value = event.target.value;
+              if (/^\d{0,3}$/.test(value)) setCounts({ ...counts, [extra.id]: value && String(Number(value)) });
+            }} />
+        </label>)}
+      </fieldset>}
       {recurring && <label>
         Billing term
         <select name="term" value={selection.term} onChange={event => {
@@ -256,7 +272,7 @@ export function ContactForm() {
           <div id="package-details" aria-live="polite">
             {selection.quantity && !validRequestedQuantity
               ? <p>Enter a quantity from {selection.custom ? 1 : minimum} to 999, or leave it blank.</p>
-              : <RecurringPrice option={selected} term={selection.term} quantity={requestedQuantity} custom={selection.custom} />}
+              : <RecurringPrice extras={extras} option={selected} term={selection.term} quantity={requestedQuantity} custom={selection.custom} />}
           </div>
           {selection.custom && <p>Describe the changes you’d like in your message.</p>}
           <small>{separateChargeNote} Chris will confirm scope and pricing in writing before service starts.</small>

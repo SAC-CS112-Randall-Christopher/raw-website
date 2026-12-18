@@ -1,6 +1,6 @@
 /* Core comparison and custom IT care */
 @media (min-width: 1150px) {
-  .package-grid.core-comparison { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .package-grid.core-comparison { grid-template-columns: repeat(3, minmax(0,1fr)); }
   .core-comparison .package-card { padding: 20px; }
 }
 .core-comparison details { margin-bottom: 18px; max-width: 100%; }
@@ -115,4 +115,32 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .plan-summary .button { transform: none; transition: none; }
+}
+
+.household { max-width: 1040px; }
+.household header p { max-width: 66ch; }
+.household .package-card {
+  background: #fbfaf8;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--raw-blue-deep);
+  border-radius: var(--raw-radius-card);
+  padding: clamp(20px, 3vw, 36px);
+}
+.household .package-card:last-child { border-top-color: var(--raw-copper-deep); }
+.household .package-card h2 { margin: 0; }
+.household .package-price { font-size: clamp(26px, 3vw, 34px); }
+.household .content-section { margin-top: 36px; }
+.household .raw-price-row { grid-template-columns: 1fr auto; gap: 12px; }
+@media (max-width: 480px) {
+  .household .raw-price-row { grid-template-columns: 1fr; gap: 4px; }
+}
+.household .card-details { width: 100%; }
+.household .content-section p + p { margin-top: 12px; }
+.contact-form fieldset:has([name="extraComputer"]) {
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--raw-radius-card);
+  padding: 16px;
 }

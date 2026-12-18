@@ -2,7 +2,7 @@ import { contactLocation, contactServiceLabel, deliveryOption, engagementLabel, 
 import { billingTerm, currency, formatCents, launchOffer, monthlyBilling, separateChargeNote } from "./launch-offer";
 import { needsQuantityQuote, quantityLabel, quotePricing, validQuantity } from "./quote-pricing";
 import { decodeConfig, planConflict, planQuote } from "./plan-builder";
-import { corePlans, monthlyMinimum, onboardingLabel, quoteOptionById } from "./service-catalog";
+import { residentialPlans, residentialExtras, corePlans, monthlyMinimum, onboardingLabel, quoteOptionById } from "./service-catalog";
 import { acquisitionCampaigns, marketingCampaigns, marketingChannels, publicMarketingPath } from "./marketing-events";
 import { handleWebsiteSubmission, submissionText, type WebsiteIntake } from "./website-submission";
 
@@ -51,7 +51,15 @@ function inquiryPayload(fields: Record<string, unknown>) {
 
   const quantity = selection.quantity ? Number(selection.quantity) : undefined;
   const plan = corePlans.find(item => item.id === option?.id);
-  const quote = built?.quote ?? (recurring ? quotePricing(option, billing.id, quantity, selection.custom) : undefined);
+  const household = residentialPlans.some(item => item.id === option?.id);
+  const extras: Record<string, number> = {};
+  for (const { id } of residentialExtras) {
+    if (!Object.hasOwn(fields, id)) continue;
+    const count = fields[id];
+    if (!household || typeof count !== "string" || !/^(0|[1-9]\d{0,2})$/.test(count)) return null;
+    extras[id] = Number(count);
+  }
+  const quote = built?.quote ?? (recurring ? quotePricing(option, billing.id, quantity, selection.custom, household ? extras : undefined) : undefined);
   const amount = quote?.amount;
   const monthly = billing.id === monthlyBilling.id;
   const landing = publicMarketingPath(text("website_landing_page", 160));
@@ -78,6 +86,7 @@ function inquiryPayload(fields: Record<string, unknown>) {
       ...(partial && { unresolved_scope: built.scope.join(". ") }),
     }),
     ...(option && {
+      ...(household && { residential_extras: JSON.stringify(extras) }),
       package: option.name, package_id: option.id, published_price_basis: partial ? "Known recurring subtotal only · " + quote?.basis : quote?.basis,
       ...("price" in option && monthlyMinimum(option) && { package_minimum: monthlyMinimum(option) }),
       ...(quantity !== undefined && { requested_quantity: quantity, quantity_label: built ? "Requested computers" : quantityLabel(option) }),

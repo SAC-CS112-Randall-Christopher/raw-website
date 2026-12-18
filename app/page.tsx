@@ -114,7 +114,7 @@ export default function Home() {
       <section className="raw-support-section" aria-labelledby="support-heading">
         <div className="shell raw-support-inner">
           <div><p className="eyebrow">Help that fits</p><h2 id="support-heading">A single fix or a familiar<br />person to call.</h2></div>
-          <div><p>Arrange one-time help, agree on a project or choose ongoing care for the devices and systems your team depends on. Compare what each plan covers.</p><div className="raw-inline-links"><Link className="text-link" href="/pricing">See rates &amp; monthly plans</Link><Link className="text-link" href="/packages/personal-care">Personal Care for one computer</Link><Link className="text-link" href="/how-engagements-work">How working with RAW works</Link></div></div>
+          <div><p>Arrange one-time help, agree on a project or choose ongoing care for the devices and systems your team depends on. Compare what each plan covers.</p><div className="raw-inline-links"><Link className="text-link" href="/pricing">See rates &amp; monthly plans</Link><Link className="text-link" href="/personal-family">Personal &amp; Family</Link><Link className="text-link" href="/how-engagements-work">How working with RAW works</Link></div></div>
         </div>
       </section>
 
