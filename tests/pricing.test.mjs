@@ -478,6 +478,7 @@ test("prepaid context survives coverage and service links, and package metadata 
   for (const label of ["Primary navigation", "Mobile navigation"]) {
     const nav = selectedPlan.match(new RegExp('<nav[^>]*aria-label="' + label + '"[^>]*>([\\s\\S]*?)</nav>'))?.[1];
     assert.ok(nav, label);
+    assert.match(nav, /href="\/packages\/personal-care\?term=12"[^>]*>Personal &amp; Family<\/a>/);
     assert.match(nav, /href="\/pricing\?term=12"[^>]*>Pricing<\/a>/);
     assert.match(nav, /href="\/pricing\?term=12#monthly-it-care"[^>]*>Monthly IT Care<\/a>/);
   }
