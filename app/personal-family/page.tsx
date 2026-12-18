@@ -6,7 +6,7 @@ import { includedWebProtection, offerContactHref, residentialExtras, residential
 import { siteUrl } from "../../lib/discovery";
 
 const title = "Personal & Family Tech Support | RAW";
-const description = "Get help with your computer, tablet or phone at home. Compare monthly support for one person or two, computer backups and additional devices.";
+const description = "Get help with your computer or tablet at home. Compare monthly support for one person or two, computer backups and additional devices.";
 const url = siteUrl + "/personal-family";
 export const metadata: Metadata = {
   title: { absolute: title }, description, alternates: { canonical: url },
@@ -54,9 +54,15 @@ export default async function HouseholdPage({ searchParams }: Props) {
       </div>)}
     </section>
     <section className="content-section">
+      <h2>Email protection &amp; backup</h2>
+      <p><strong>Optional add-on · Separate quote</strong></p>
+      <p>Want help securing your Gmail or Microsoft account and backing up your email? Select the email option on either plan’s quote form. Chris will check which protections and recovery options your account supports, including Outlook.com.</p>
+      <p>Neither plan includes email protection or mailbox backup. Your computer backup allowance covers computer files only.</p>
+    </section>
+    <section className="content-section">
       <h2>How help at home works</h2>
       <p>Tell Chris which devices you use. He’ll confirm compatibility, setup costs and rates for extra time in writing before service starts.</p>
-      <p>Phone and tablet support means guidance while you’re present. Mobile backups use your own Apple or Google account. The backup space above applies only to a covered computer.</p>
+      <p>Tablet support includes guidance while you’re present. Tablet backups use your own Apple or Google account. The backup space above applies only to a covered computer.</p>
       <p>Paying for a parent? They decide when to accept help and what to share.</p>
       <Link className="text-link" href={billingHref("/pricing#monthly-it-care", term)}>Compare business IT plans</Link>
     </section>

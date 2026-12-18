@@ -723,6 +723,10 @@ test("server and VM options use catalog prices and separate workload scope", asy
 
 test("residential quotes include only requested extras and stay separate from business plans", async t => {
   const page = (await render("/personal-family")).replaceAll("<!-- -->", "");
+  assert.doesNotMatch(page, /phones? or tablets?|plus a phone|phone and tablet support/i);
+  assert.match(page, /One computer or tablet/);
+  assert.match(page, /One computer and up to three tablets/);
+  assert.match(page, /Additional tablet/);
   assertWebProtection(page);
   assertWebProtection(await render("/pricing"));
   assert.doesNotMatch(await render("/pricing"), /Personal Care|packages\/personal-care|offer=residential-/);
@@ -739,12 +743,22 @@ test("residential quotes include only requested extras and stay separate from bu
     const fields = Object.fromEntries(link.searchParams);
     assert.equal((await submit(fields)).status, 200);
     assert.equal(lead.regular_monthly_cents, base);
-    assert.equal((await submit({ ...fields, extraComputer: "1", extraMobile: "2", term: "12" })).status, 200);
+    assert.equal(lead.pricing_status, "published_price");
+    assert.equal(lead.unresolved_scope, undefined);
+    assert.equal((await submit({ ...fields, emailProtection: "yes", extraTablet: "1" })).status, 200);
+    assert.equal(lead.pricing_status, "scope_quote_required");
+    assert.match(lead.unresolved_scope, /Email protection and backup/);
+    assert.match(lead.recurring_service_total, /Known subtotal only/);
+    assert.equal(lead.regular_monthly_cents, base + 1000);
+    assert.equal((await submit({ ...fields, extraComputer: "1", extraTablet: "2", term: "12" })).status, 200);
     assert.equal(lead.service_total_cents, (base + 5900) * 12 * 9 / 10);
     assert.deepEqual(JSON.parse(lead.quote_lines).map(line => line.quantity), [1, 1, 2]);
   }
-  for (const extraMobile of ["-1", "0.5", 2, "1000"]) {
-    assert.equal((await submit({ offer: "residential-personal", extraMobile })).status, 400);
+  assert.equal((await submit({ offer: "residential-family", extraMobile: "1" })).status, 400);
+  assert.equal((await submit({ offer: "it-essentials", emailProtection: "yes" })).status, 400);
+  assert.equal((await submit({ offer: "residential-family", emailProtection: "free" })).status, 400);
+  for (const extraTablet of ["-1", "0.5", 2, "1000"]) {
+    assert.equal((await submit({ offer: "residential-personal", extraTablet })).status, 400);
   }
   assert.equal((await submit({ offer: "it-essentials", extraComputer: "1" })).status, 400);
   assert.equal((await submit({ offer: "personal-care", term: "monthly" })).status, 400);

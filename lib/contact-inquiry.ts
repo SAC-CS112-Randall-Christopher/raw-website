@@ -37,7 +37,6 @@ function inquiryPayload(fields: Record<string, unknown>) {
   const billing = billingTerm(suppliedTerm || monthlyBilling.id);
   if (!billing || (config && !suppliedTerm)) return null;
   const built = config && planQuote(config, billing.id);
-  const partial = Boolean(built?.scope.length);
   const suppliedOffer = config?.plan ?? text("offer", 100);
   const suppliedQuantity = config?.computers.toString() ?? text("quantity", 16);
   const selection = inquirySelection(new URLSearchParams({
@@ -51,7 +50,12 @@ function inquiryPayload(fields: Record<string, unknown>) {
 
   const quantity = selection.quantity ? Number(selection.quantity) : undefined;
   const plan = corePlans.find(item => item.id === option?.id);
+  // Older forms combined phones and tablets. Never reinterpret a device choice.
+  if (Object.hasOwn(fields, "extraMobile")) return null;
   const household = residentialPlans.some(item => item.id === option?.id);
+  const emailQuote = Object.hasOwn(fields, "emailProtection");
+  if (emailQuote && (!household || fields.emailProtection !== "yes")) return null;
+  const partial = Boolean(built?.scope.length) || emailQuote;
   const extras: Record<string, number> = {};
   for (const { id } of residentialExtras) {
     if (!Object.hasOwn(fields, id)) continue;
@@ -86,6 +90,7 @@ function inquiryPayload(fields: Record<string, unknown>) {
       ...(partial && { unresolved_scope: built.scope.join(". ") }),
     }),
     ...(option && {
+      ...(emailQuote && { unresolved_scope: "Email protection and backup requested separately. Confirm account eligibility, recovery options and cost before quoting." }),
       ...(household && { residential_extras: JSON.stringify(extras) }),
       package: option.name, package_id: option.id, published_price_basis: partial ? "Known recurring subtotal only · " + quote?.basis : quote?.basis,
       ...("price" in option && monthlyMinimum(option) && { package_minimum: monthlyMinimum(option) }),
