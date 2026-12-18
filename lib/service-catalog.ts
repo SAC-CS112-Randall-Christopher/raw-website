@@ -50,7 +50,7 @@ export const backupGB = (gb: number) => gb.toLocaleString("en-US") + " GB";
 export const corePlans: readonly CorePlan[] = [
   {
     id: "personal-care", name: "Personal Care", service: "it", price: monthly(99_00), computers: 1,
-    summary: "Ongoing protection and backup for your everyday computer. For home, remote work or a solo business. No company required.",
+    summary: "Ongoing protection and backup for your everyday computer. For home, remote work or a solo business. No company required. If your family uses several computers, tell Chris how many you’d like covered and ask for a custom quote.",
     approachTitle: "Know which files you can get back",
     approach: "Choose the personal or work folders you want to protect on one supported desktop or laptop running Windows, macOS or Linux. Chris monitors device health, reviews exceptions each week and checks a sample file each quarter. Your monthly summary flags any gaps.",
     storageGB: 512, historyDays: 30, protectedData: "Agreed personal or work folders on the covered computer.",
