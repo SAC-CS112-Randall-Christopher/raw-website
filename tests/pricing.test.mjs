@@ -735,6 +735,7 @@ test("residential quotes include only requested extras and stay separate from bu
   for (const [id, base] of [["residential-personal", 5900], ["residential-family", 9900]]) {
     const link = [...page.matchAll(/href="([^"]+)"/g)].map(m => new URL(m[1].replaceAll("&amp;", "&"), origin))
       .find(url => url.pathname === "/contact" && url.searchParams.get("offer") === id);
+    assert.equal(link.hash, "#inquiry");
     const fields = Object.fromEntries(link.searchParams);
     assert.equal((await submit(fields)).status, 200);
     assert.equal(lead.regular_monthly_cents, base);

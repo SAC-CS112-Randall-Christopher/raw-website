@@ -350,7 +350,7 @@ h1, h2 { font-family: var(--font-sans), sans-serif; font-weight: 600; letter-spa
 .reveal { animation: reveal .55s ease-out both; }
 @keyframes reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
-@media (max-width: 1050px) {
+@media (max-width: 1180px) {
   .desktop-nav { display: none; }
   .mobile-nav { display: block; }
   .mobile-nav summary { cursor: pointer; padding: 10px 14px; border: 1px solid var(--blue); border-radius: 8px; color: var(--blue); font-weight: 750; list-style: none; }
@@ -362,6 +362,8 @@ h1, h2 { font-family: var(--font-sans), sans-serif; font-weight: 600; letter-spa
   .mobile-nav .nav-submenu { position: static; width: auto; padding: 0 0 0 12px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: var(--paper); box-shadow: none; }
   .mobile-nav .nav-submenu::before { display: none; }
   .mobile-nav .nav-submenu a { padding-left: 20px; border-radius: 0; font-size: 14px; }
+}
+@media (max-width: 1050px) {
   .hero-grid { min-height: auto; grid-template-columns: 1fr; }
   .hero-copy { padding-right: 0; }
   .hero-visual { min-height: 550px; margin: 0 calc((100vw - min(100vw - 48px, var(--max-width))) / -2); border-radius: 0; }

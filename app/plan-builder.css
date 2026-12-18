@@ -134,3 +134,13 @@
 @media (max-width: 480px) {
   .household .raw-price-row { grid-template-columns: 1fr; gap: 4px; }
 }
+.household .card-details { width: 100%; }
+.household .content-section p + p { margin-top: 12px; }
+.contact-form fieldset:has([name="extraComputer"]) {
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--raw-radius-card);
+  padding: 16px;
+}

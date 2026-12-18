@@ -38,7 +38,7 @@ export default async function HouseholdPage({ searchParams }: Props) {
             <li>{plan.backupGB} GB of computer backup</li>
             <li>{plan.scheduling}</li>
           </ul>
-          <Link className="button button-primary" href={billingHref(offerContactHref(plan), term)}>Request {name} quote</Link>
+          <Link className="button button-primary" href={billingHref(offerContactHref(plan) + "#inquiry", term)}>Request {name} quote</Link>
         </article>;
       })}
     </div>
