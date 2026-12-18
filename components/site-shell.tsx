@@ -15,7 +15,7 @@ export const bookingLink = "https://calendar.app.google/Qwnjw6tS5TdDo5Hh7";
 export const primaryNav = [
   { href: "/it-services", label: "IT Services" },
   { href: "/pricing#monthly-it-care", label: "Monthly IT Care" },
-  { href: "/packages/personal-care", label: "Personal & Family" },
+  { href: "/personal-family", label: "Personal & Family" },
   { href: "/services", label: "All Services" },
   { href: "/pricing", label: "Pricing" },
   { href: "/demos", label: "Demos", fullDocument: true },
@@ -86,7 +86,7 @@ export function Footer() {
           <Link href="/affiliate-program">Affiliate Program</Link>
           <Link href="/how-engagements-work">How it works</Link>
           <TermLink href="/pricing">Pricing</TermLink>
-          <TermLink href="/packages/personal-care">Personal Care</TermLink>
+          <TermLink href="/personal-family">Personal &amp; Family</TermLink>
           <TermLink href="/build-your-plan">Build your own package</TermLink>
           <Link href="/frequently-asked-questions">Common questions</Link>
           <Link href="/workflow-automation-examples">Examples</Link>

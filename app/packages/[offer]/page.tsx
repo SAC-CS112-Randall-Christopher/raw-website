@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { inquiryHref, inquiryQuery, inquirySelection, type InquirySearchParams } from "../../../lib/contact-services";
 import { builderQuery, configHref, customizeHref, readBuilderQuery } from "../../../lib/plan-builder";
 import { BillingTermSelector } from "../../../components/launch-promotion";
@@ -40,6 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PackagePage({ params, searchParams }: Props) {
   const offer = offerById((await params).offer);
+  if ((await params).offer === "personal-care") redirect("/personal-family");
   if (!offer) notFound();
   const paramsQuery = await searchParams;
   const query = inquiryQuery(paramsQuery);

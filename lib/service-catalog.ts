@@ -49,19 +49,6 @@ export const backupGB = (gb: number) => gb.toLocaleString("en-US") + " GB";
 
 export const corePlans: readonly CorePlan[] = [
   {
-    id: "personal-care", name: "Personal Care", service: "it", price: monthly(99_00), computers: 1,
-    summary: "Ongoing protection and backup for your everyday computer. For home, remote work or a solo business. No company required. If your family uses several computers, tell Chris how many you’d like covered and ask for a custom quote.",
-    approachTitle: "Know which files you can get back",
-    approach: "Choose the personal or work folders you want to protect on one supported desktop or laptop running Windows, macOS or Linux. Chris monitors device health, reviews exceptions each week and checks a sample file each quarter. Your monthly summary flags any gaps.",
-    storageGB: 512, historyDays: 30, protectedData: "Agreed personal or work folders on the covered computer.",
-    fileTest: "Quarterly sample-file recovery.",
-    machineTest: "Full-machine recovery is quoted separately.",
-    report: "A concise health, protection and backup summary.",
-    supportHours: 0, accounts: "Initial baseline for agreed accounts.",
-    review: "Written recommendations in your report.", onboarding: null,
-    included: [], extra: "Requested troubleshooting is billed separately at RAW’s existing rates. Setup is quoted before service begins.",
-  },
-  {
     id: "it-essentials", name: "IT Essentials", service: "it", price: monthly(199_00), computers: 2,
     summary: "For an owner or small team that needs routine computer maintenance and file backups. Requested remote support is billed separately.",
     approachTitle: "When a computer or a folder needs attention",
@@ -232,7 +219,21 @@ export const packageCombinations: readonly PackageCombination[] = [
 ];
 
 export type QuoteOption = RecurringOffer | PackageCombination;
-export const quoteOptions: readonly QuoteOption[] = [...offers, ...hostingOffers, ...packageCombinations];
+export const residentialPlans = [
+  { id: "residential-personal", name: "Residential Personal", service: "it", price: monthly(59_00),
+    members: "One person", devices: "One computer or tablet, plus a phone", backupGB: 256,
+    support: "15 minutes of help each month", scheduling: "Standard scheduling" },
+  { id: "residential-family", name: "Residential Family", service: "it", price: monthly(99_00),
+    members: "Up to two people", devices: "One computer and up to three phones or tablets", backupGB: 512,
+    support: "30 minutes of shared help each month", scheduling: "Priority scheduling and a quarterly review" },
+] as const;
+
+export const residentialExtras = [
+  { id: "extraComputer", name: "Additional computer", price: monthly(39_00, "computer") },
+  { id: "extraMobile", name: "Additional phone or tablet", price: monthly(10_00) },
+] as const;
+
+export const quoteOptions: readonly QuoteOption[] = [...offers, ...hostingOffers, ...packageCombinations, ...residentialPlans];
 
 export function quoteOptionById(id: string | null | undefined) {
   return quoteOptions.find(option => option.id === id);
@@ -312,9 +313,8 @@ export const widerScope = "Servers, NAS, unsupported operating systems, database
 
 
 export const careFaqs = [
-  { question: "Can I get care for one computer at home?", answer: "Yes. Personal Care covers one supported Windows, Mac or Linux desktop or laptop, including daily backup of agreed personal or work folders. You don’t need a business. RAW confirms compatibility for other devices with a quote." },
   { question: "What does ongoing IT care cover?", answer: `All core plans include monitoring, scheduled updates, managed endpoint threat protection and daily backup. ${recurringScope}` },
-  { question: "Does unused support time roll over?", answer: `Business Care and Business Plus include remote support. ${rolloverScope} ${rolloverDetail(1)} Personal Care and IT Essentials bill requested help separately.` },
+  { question: "Does unused support time roll over?", answer: `Business Care and Business Plus include remote support. ${rolloverScope} ${rolloverDetail(1)} IT Essentials bills requested help separately.` },
   { question: "Can I customize a package?", answer: "Yes. Start with a core plan or a specialized service and tell Chris which computers, accounts, sites or applications need care. You receive a written scope and price before onboarding." },
   { question: "How do backup capacity and recovery history work?", answer: backupScope },
   { question: "How quickly can you restore a file or computer?", answer: recoveryScope },

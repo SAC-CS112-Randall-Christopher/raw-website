@@ -1,5 +1,5 @@
 import { calculateRecurringPrice, formatCents, type BillingTermId } from "./launch-offer";
-import { corePlans, extraBackup, monthlyPrice, quoteOptionById, type QuoteOption } from "./service-catalog";
+import { residentialExtras, corePlans, extraBackup, monthlyPrice, quoteOptionById, type QuoteOption } from "./service-catalog";
 
 export function quantityLabel(option: QuoteOption) {
   if ("items" in option || !option.price) return;
@@ -25,7 +25,7 @@ export function needsQuantityQuote(option: QuoteOption, quantity: number) {
   return plan ? quantity > plan.computers : ["site", "website", "application"].includes(option.price.unit) && quantity > 1;
 }
 
-export function quotePricing(option: QuoteOption | undefined, term: BillingTermId, quantity?: number, custom = false) {
+export function quotePricing(option: QuoteOption | undefined, term: BillingTermId, quantity?: number, custom = false, extras?: Record<string, number>) {
   const combination = option && "items" in option ? option : undefined;
   const offer = option && "price" in option ? option : undefined;
   const pricedItems = combination
@@ -39,9 +39,14 @@ export function quotePricing(option: QuoteOption | undefined, term: BillingTermI
     id: offer.id, name: offer.name, unit: price.unit, quantity, ...(price.from && { from: true }),
     regularMonthlyCents: price.amountCents * quantity,
   }));
+  for (const extra of residentialExtras) {
+    const count = extras?.[extra.id];
+    if (count) items.push({ id: extra.id, name: extra.name, unit: extra.price.unit, quantity: count,
+      regularMonthlyCents: count * extra.price.amountCents });
+  }
   const from = pricedItems.some(item => item.price.from);
   const regularMonthlyCents = items.reduce((sum, item) => sum + item.regularMonthlyCents, 0);
-  const basis = combination ? (from ? "From " : "") + formatCents(regularMonthlyCents) + "/month" : offer ? monthlyPrice(offer) : undefined;
+  const basis = combination || extras ? (from ? "From " : "") + formatCents(regularMonthlyCents) + "/month" : offer ? monthlyPrice(offer) : undefined;
   const requiresScope = custom || (option && quantity !== undefined && needsQuantityQuote(option, quantity));
   const amount = items.length && !requiresScope ? calculateRecurringPrice(items.map(item => item.regularMonthlyCents), term) : undefined;
   return { items, basis, from, amount };

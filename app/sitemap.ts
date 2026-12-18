@@ -14,7 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "utilities-and-special-districts": "2026-12-07",
     "hosted-ai-deployments": "2026-12-07",
     "responsible-ai-and-security": "2026-12-07",
-    pricing: "2026-12-14",
+    pricing: "2026-12-18",
     services: "2026-12-07",
     cybersecurity: "2026-12-11",
     "it-services": "2026-12-15",
@@ -34,6 +34,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     terms: "2026-09-30",
   };
   return [
+    { url: base + "/personal-family", changeFrequency: "monthly", priority: .9, lastModified: "2026-12-18" },
     { url: base, changeFrequency: "monthly", priority: 1, lastModified: "2026-12-14" },
     ...indexablePages.map((page) => ({
       url: `${base}/${page.slug}`,

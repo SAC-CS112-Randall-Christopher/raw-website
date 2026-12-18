@@ -28,6 +28,7 @@ export function CorePlanComparison({ term }: { term: BillingTermId }) {
       <h2 id="monthly-it-care-heading">Monthly IT care plans</h2>
       <p>{platformScope} Every plan includes managed threat protection, monitoring and scheduled updates. Prices are in USD.</p>
       <Link className="button button-secondary" href={billingHref(customPackageHref, term)}>Build your own package</Link>
+      <p>Looking for help at home? <Link className="text-link" href={billingHref("/personal-family", term)}>Compare Personal &amp; Family plans</Link></p>
       <div className="package-grid core-comparison">
         {corePlans.map(plan => (
           <article className="plain-card package-card" id={plan.id} key={plan.id}>

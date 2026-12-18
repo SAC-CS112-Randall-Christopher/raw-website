@@ -7,12 +7,13 @@ type Props = {
   term: BillingTermId;
   quantity?: number;
   custom?: boolean;
+  extras?: Record<string, number>;
   className?: string;
 };
 
-export function RecurringPrice({ option, term, quantity, custom, className = "package-price" }: Props) {
+export function RecurringPrice({ option, term, quantity, custom, extras, className = "package-price" }: Props) {
   const billing = billingTerm(term) ?? monthlyBilling;
-  const quote = quotePricing(option, billing.id, quantity, custom);
+  const quote = quotePricing(option, billing.id, quantity, custom, extras);
   const offer = option && "price" in option ? option : undefined;
   const minimum = offer && minimumUnits(offer);
   const amount = quote.amount;
