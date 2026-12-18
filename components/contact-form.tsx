@@ -3,7 +3,7 @@
 import { type FormEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { contactLocations, contactServiceOptions, deliveryOptions, engagementOptions, inquirySelection, isOutsideOnSiteArea, type InquirySelection } from "../lib/contact-services";
 import { billingTerm, billingTermLabel, billingTerms, launchOffer, monthlyBilling, separateChargeNote } from "../lib/launch-offer";
-import { residentialPlans, residentialExtras, corePlans, customPackageHref, onboardingLabel, retainedStorage, hostingOffers, offers, packageCombinations, quoteOptionById } from "../lib/service-catalog";
+import { residentialPlans, residentialExtras, residentialSupportScope, corePlans, customPackageHref, onboardingLabel, retainedStorage, hostingOffers, offers, packageCombinations, quoteOptionById } from "../lib/service-catalog";
 import { quantityLabel, validQuantity } from "../lib/quote-pricing";
 import { configHref, encodeConfig, planConflict, readBuilderQuery } from "../lib/plan-builder";
 import { PlanBuilder } from "./plan-builder";
@@ -233,8 +233,9 @@ export function ContactForm() {
           </optgroup>
         </select>
       </label>
-      {household && <fieldset>
+      {household && <fieldset aria-describedby="household-device-note">
         <legend>Optional devices beyond your plan</legend>
+        <p id="household-device-note" className="form-note">{residentialSupportScope} Tablet backups use your own Apple or Google account.</p>
         {residentialExtras.map(extra => <label key={extra.id}>{extra.name} (${extra.price.amountCents / 100} each per month)
           <input type="number" name={extra.id} min={0} max={999} step={1} required
             value={counts[extra.id] ?? "0"} onChange={event => {

@@ -724,8 +724,16 @@ test("server and VM options use catalog prices and separate workload scope", asy
 test("residential quotes include only requested extras and stay separate from business plans", async t => {
   const page = (await render("/personal-family")).replaceAll("<!-- -->", "");
   assert.doesNotMatch(page, /phones? or tablets?|plus a phone|phone and tablet support/i);
-  assert.match(page, /One computer or tablet/);
-  assert.match(page, /One computer and up to three tablets/);
+  assert.match(page, /One supported computer or tablet/);
+  const familyCard = page.match(/<article[^>]*>\s*<h2>Family<\/h2>[\s\S]*?<\/article>/)?.[0];
+  assert.ok(familyCard);
+  assert.match(familyCard, /One supported computer/);
+  assert.match(familyCard, /30 minutes of shared, scheduled remote help each month/);
+  assert.doesNotMatch(familyCard, /tablet/i);
+  assert.match(page, /up to 512 GB of computer file backup/i);
+  assert.match(page, /use your support time to get help restoring it/);
+  assert.match(page, /checking iCloud or Google backup settings while you use the tablet/);
+  assert.match(page, /Extra devices share the plan’s monthly support time/);
   assert.match(page, /Additional tablet/);
   assertWebProtection(page);
   assertWebProtection(await render("/pricing"));
