@@ -725,13 +725,22 @@ test("residential quotes include only requested extras and stay separate from bu
   const page = (await render("/personal-family")).replaceAll("<!-- -->", "");
   assert.doesNotMatch(page, /phones? or tablets?|plus a phone|phone and tablet support/i);
   assert.match(page, /One supported computer or tablet/);
-  const familyCard = page.match(/<article[^>]*>\s*<h2>Family<\/h2>[\s\S]*?<\/article>/)?.[0];
-  assert.ok(familyCard);
+  const cards = [...page.matchAll(/<article[^>]*>\s*<h2>(Personal|Family)<\/h2>[\s\S]*?<\/article>/g)].map(match => match[0]);
+  assert.equal(cards.length, 2);
+  const [personalCard, familyCard] = cards;
+  for (const card of cards) {
+    assert.match(card, /Computer monitoring with Level RMM/);
+    assert.match(card, /low disk space/);
+    assert.match(card, /Microsoft Defender Antivirus/);
+    assert.match(card, /Planned customer portal/);
+    assert.match(card, /health, free disk space and last check-in/);
+  }
+  assert.match(personalCard, /Choose a tablet for guided help/);
   assert.match(familyCard, /One supported computer/);
   assert.match(familyCard, /30 minutes of shared, scheduled remote help each month/);
   assert.doesNotMatch(familyCard, /tablet/i);
   assert.match(page, /up to 512 GB of computer file backup/i);
-  assert.match(page, /use your support time to get help restoring it/);
+  assert.match(page, /Help restoring a backed-up file uses your support time/);
   assert.match(page, /checking iCloud or Google backup settings while you use the tablet/);
   assert.match(page, /Extra devices share the plan’s monthly support time/);
   assert.match(page, /Additional tablet/);
