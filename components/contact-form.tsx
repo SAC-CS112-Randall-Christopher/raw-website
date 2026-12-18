@@ -43,6 +43,7 @@ export function ContactForm() {
   const sent = useRef(false);
   const resultRef = useRef<HTMLParagraphElement>(null);
   const [counts, setCounts] = useState<Record<string, string>>({});
+  const [emailQuote, setEmailQuote] = useState(false);
   const household = residentialPlans.some(item => item.id === selection.offer);
   const extras = household ? Object.fromEntries(residentialExtras.map(({ id }) => [id, Number(counts[id] || 0)])) : undefined;
   const selected = quoteOptionById(selection.offer);
@@ -242,6 +243,11 @@ export function ContactForm() {
             }} />
         </label>)}
       </fieldset>}
+      {household && <label className="consent">
+        <input type="checkbox" name="emailProtection" value="yes" checked={emailQuote}
+          onChange={event => setEmailQuote(event.target.checked)} />
+        <span>Request a separate quote for email protection and backup (Gmail or Microsoft, including Outlook.com).</span>
+      </label>}
       {recurring && <label>
         Billing term
         <select name="term" value={selection.term} onChange={event => {
@@ -270,6 +276,7 @@ export function ContactForm() {
             </label>
           )}
           <div id="package-details" aria-live="polite">
+            {household && emailQuote && <p><strong>Email protection and backup will be quoted separately.</strong> Any amounts below exclude this add-on.</p>}
             {selection.quantity && !validRequestedQuantity
               ? <p>Enter a quantity from {selection.custom ? 1 : minimum} to 999, or leave it blank.</p>
               : <RecurringPrice extras={extras} option={selected} term={selection.term} quantity={requestedQuantity} custom={selection.custom} />}
