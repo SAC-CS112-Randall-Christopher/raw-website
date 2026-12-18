@@ -5,7 +5,9 @@ import ts from "typescript";
 import worker from "../dist/server/index.js";
 
 function assertWebProtection(html) {
-  assert.match(html, /Quad9 DNS and Microsoft Edge Scareware Blocker at no extra charge where supported/);
+  for (const feature of ["at no extra charge", "Where supported", "Quad9 DNS", "phishing and download warnings", "uBlock Origin Lite", "In Microsoft Edge, we also enable Scareware Blocker"]) {
+    assert.ok(html.includes(feature), feature);
+  }
 }
 
 const origin = "https://randallautomationworks.com";
