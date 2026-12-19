@@ -2,7 +2,7 @@ import Link from "next/link";
 import { remoteServiceArea } from "../lib/discovery";
 import { billingHref, billingTerm, currency, launchOffer, monthlyBilling, type BillingTermId } from "../lib/launch-offer";
 import { quotePricing } from "../lib/quote-pricing";
-import { backupScope, computerCoverage, corePlans, onboardingLabel, platformScope, requestedSupport, retainedStorage, hostingOffers, offerContactHref, offers, packageCombinations, recoveryScope, recurringScope, specializedOffers, supportScope, widerScope, type Offer, type CorePlan, type QuoteOption, includedWebProtection, monitoringScope, securityScope, rolloverScope, packageHref, customPackageHref, serverOffers } from "../lib/service-catalog";
+import { backupScope, computerCoverage, corePlans, computerSetup, platformScope, requestedSupport, retainedStorage, hostingOffers, offerContactHref, offers, packageCombinations, recoveryScope, recurringScope, specializedOffers, supportScope, widerScope, type Offer, type CorePlan, type QuoteOption, includedWebProtection, monitoringScope, securityScope, rolloverScope, packageHref, customPackageHref, serverOffers } from "../lib/service-catalog";
 import { customizeHref } from "../lib/plan-builder";
 import { RecurringPrice } from "./recurring-price";
 
@@ -17,7 +17,7 @@ export function CoreCoverageDetails({ plan }: { plan: CorePlan }) {
       <div><dt>Requested remote support</dt><dd>{plan.supportHours ? `${plan.supportHours} new ${plan.supportHours === 1 ? "hour" : "hours"} each month.` : "Billed separately."} {rolloverScope(plan)}</dd></div>
       <div><dt>Account access</dt><dd>{plan.accounts}</dd></div>
       <div><dt>Quarterly review</dt><dd>{plan.review}</dd></div>
-      <div><dt>Onboarding</dt><dd>{onboardingLabel(plan)}</dd></div>
+      <div><dt>One-time setup</dt><dd>{computerSetup}</dd></div>
     </dl>
   );
 }
@@ -152,7 +152,7 @@ function structuredOffer(option: QuoteOption, href: string, pageUrl: string, pro
   if (quantity !== undefined) offerUrl.searchParams.set("quantity", String(quantity));
   if (custom) offerUrl.searchParams.set("custom", "yes");
   const plan = corePlans.find(item => item.id === option.id);
-  const description = plan ? [plan.summary, computerCoverage(plan), platformScope, retainedStorage(plan), "Daily backup with a " + plan.historyDays + "-day history policy", requestedSupport(plan), "Setup · " + onboardingLabel(plan)].join(" · ")
+  const description = plan ? [plan.summary, computerCoverage(plan), platformScope, retainedStorage(plan), "Daily backup with a " + plan.historyDays + "-day history policy", requestedSupport(plan), "One-time setup · " + computerSetup].join(" · ")
     : "summary" in option ? option.summary : "description" in option ? option.description : undefined;
   return {
     "@type": "Offer",

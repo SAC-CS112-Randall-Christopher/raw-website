@@ -34,7 +34,6 @@ export type CorePlan = Offer & {
   supportHours: number;
   accounts: string;
   review: string;
-  onboarding: number | null;
 };
 
 const monthly = (amountCents: number, unit: MonthlyPrice["unit"] = "plan", minimum = 1, from = false): MonthlyPrice => ({ amountCents, unit, minimum, from });
@@ -58,7 +57,7 @@ export const corePlans: readonly CorePlan[] = [
     machineTest: "Full-machine recovery exercises are quoted separately.",
     report: "Health and protection summary with next actions.",
     supportHours: 0, accounts: "Initial baseline for agreed accounts.",
-    review: "Written recommendations in your report.", onboarding: 299,
+    review: "Written recommendations in your report.",
     included: [], extra: "Requested support is billed separately.",
   },
   {
@@ -71,7 +70,7 @@ export const corePlans: readonly CorePlan[] = [
     machineTest: "Full-machine recovery exercises are quoted separately.",
     report: "Health and protection summary, recovery result and support usage.",
     supportHours: 1, accounts: "Basic ongoing administration within your support allowance.",
-    review: "Written recommendations in your report.", onboarding: 599,
+    review: "Written recommendations in your report.",
     included: ["Review recurring failures and backup capacity growth."], extra: "Additional support is quoted or billed at agreed rates.",
   },
   {
@@ -86,7 +85,6 @@ export const corePlans: readonly CorePlan[] = [
     report: "Health and protection summary, critical-system recovery status and priorities.",
     supportHours: 2, accounts: "Basic ongoing administration within your support allowance and a quarterly priorities review.",
     review: "One combined technology, access and recovery review per quarter, up to 20 minutes.",
-    onboarding: 999,
     included: ["Review recurring failures, backup capacity growth and the readiness of critical computers.", "Priority scheduling within agreed service availability."],
     extra: "Additional support is quoted or billed at agreed rates.",
   },
@@ -165,7 +163,7 @@ export const specializedOffers: readonly Offer[] = [
       "Protection review, a monthly summary and rotating quarterly sample-file recovery.",
       "Separate from the workstation plans' retained-capacity model. Use it in place of overlapping file protection on the same computer.",
     ],
-    extra: "Setup is quoted separately. This offer covers eligible files. Full-machine protection, servers, NAS and cloud tenants are separately scoped.",
+    extra: "Standard setup applies once per newly enrolled computer. This offer covers eligible files. Full-machine protection, servers, NAS and cloud tenants are separately scoped.",
   },
 ];
 
@@ -173,11 +171,13 @@ export const offers: readonly Offer[] = [...corePlans, ...specializedOffers];
 
 type HostingOffer = RecurringOffer & { description: string };
 export const serverProtectionId = "business-server-protection";
-export const serverSetup = "Setup from " + formatCents(299_00);
+export const setupRates = { device: 99_00, physicalServer: 199_00 } as const;
+export const computerSetup = formatCents(setupRates.device) + " per computer";
+export const serverSetup = formatCents(setupRates.physicalServer) + " per physical server";
 export const serverOffers: readonly HostingOffer[] = [
   {
     id: serverProtectionId, name: "Business server protection", service: "cloud", price: monthly(149_00, "server", 1, true),
-    description: serverSetup + ". Server backups, supported immutable storage, monitoring and documented recovery procedures.",
+    description: "Physical servers only. Server backups, supported immutable storage, monitoring and documented recovery procedures.",
   },
   {
     id: "managed-linux-vm-2gb", name: "Managed Linux VM — 2 GB RAM", service: "cloud", price: monthly(149_00, "plan", 1, true),
@@ -278,10 +278,6 @@ export function retainedStorage(plan: CorePlan) {
   return storageLabel(plan.storageGB) + (plan.computers === 1 ? " retained backup" : " shared retained backup");
 }
 
-export function onboardingLabel(plan: CorePlan) {
-  return plan.onboarding === null ? "Quoted before service begins" : "From " + dollars(plan.onboarding);
-}
-
 export function requestedSupport(plan: CorePlan) {
   return plan.supportHours ? plan.supportHours + (plan.supportHours === 1 ? " hour" : " hours") + " of remote support per month" : "Requested troubleshooting billed separately";
 }
@@ -328,5 +324,5 @@ export const careFaqs = [
   { question: "How quickly can you restore a file or computer?", answer: recoveryScope },
   { question: "Do routine checks use my support hours?", answer: supportScope },
   { question: "Do workstation backups cover Microsoft 365 or Google Workspace?", answer: widerScope },
-  { question: "What happens during onboarding?", answer: "We record which devices, accounts and folders are covered, check capacity and recovery prerequisites, and agree on support days, response expectations and the scope before care begins. You can send an inquiry about any plan today." },
+  { question: "What happens during onboarding?", answer: `Standard setup is ${computerSetup} or tablet and ${serverSetup}. Each new device is charged once, even with multiple services. Prepayment discounts apply to recurring service only. We confirm coverage and recovery requirements before setup. Migrations, repairs and hardware are quoted separately.` },
 ];

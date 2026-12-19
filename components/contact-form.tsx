@@ -3,7 +3,7 @@
 import { type FormEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { contactLocations, contactServiceOptions, deliveryOptions, engagementOptions, inquirySelection, isOutsideOnSiteArea, type InquirySelection } from "../lib/contact-services";
 import { billingTerm, billingTermLabel, billingTerms, launchOffer, monthlyBilling, separateChargeNote } from "../lib/launch-offer";
-import { residentialPlans, residentialExtras, residentialSupportScope, corePlans, customPackageHref, onboardingLabel, retainedStorage, hostingOffers, offers, packageCombinations, quoteOptionById } from "../lib/service-catalog";
+import { residentialPlans, residentialExtras, residentialSupportScope, corePlans, customPackageHref, retainedStorage, hostingOffers, offers, packageCombinations, quoteOptionById } from "../lib/service-catalog";
 import { quantityLabel, validQuantity } from "../lib/quote-pricing";
 import { configHref, encodeConfig, planConflict, readBuilderQuery } from "../lib/plan-builder";
 import { PlanBuilder } from "./plan-builder";
@@ -266,7 +266,7 @@ export function ContactForm() {
         <div className="inquiry-selection">
           <h3>{launchOffer.label}</h3>
           {selected && <p><strong>{selection.custom ? "Starting package: " : ""}{selected.name}</strong></p>}
-          {directPlan && <p>{retainedStorage(directPlan)} · Setup · {onboardingLabel(directPlan)}</p>}
+          {directPlan && <p>{retainedStorage(directPlan)}</p>}
           {selected && "items" in selected && <ul className="card-details">
             {selected.items.map(item => <li key={item.id}>{quoteOptionById(item.id)?.name} · Quantity {item.quantity}</li>)}
           </ul>}

@@ -8,7 +8,7 @@ import {
 } from "../lib/plan-builder";
 import {
   includedWebProtection, backupGB, backupScope, computerCoverage, corePlans, extraBackup, extraBackupRate, customPackageHref, monthlyMinimum, monthlyPrice, packageHref, platformScope,
-  requestedSupport, retainedStorage, rolloverScope, serverOffers, storageLabel,
+  requestedSupport, retainedStorage, rolloverScope, serverOffers, serverSetup, storageLabel,
 } from "../lib/service-catalog";
 import { PlanSummary } from "./plan-summary";
 
@@ -158,7 +158,7 @@ export function PlanBuilder({ initial, onReview }: { initial: Choice; onReview?:
         </fieldset>)}
         <fieldset id="servers-and-vms" className="plan-extras plan-servers">
           <legend>Servers &amp; virtual machines (VMs)</legend>
-          <p className="plan-help">Protect an existing server or add a managed Linux VM. Each has its own backup scope. Count each workload once.</p>
+          <p className="plan-help">One-time setup is {serverSetup}. Count each physical host once. Managed VMs do not incur this fee.</p>
           {serverOffers.map(offer => {
             const selected = Object.hasOwn(config.services, offer.id);
             const count = config.services[offer.id];
@@ -170,7 +170,7 @@ export function PlanBuilder({ initial, onReview }: { initial: Choice; onReview?:
               </label>
               {selected && <div className="plan-extra-info">
                 <p>{offer.description}</p>
-                {offer.price && <Count label={vm ? "Number of VMs for " + offer.name : "Number of servers"}
+                {offer.price && <Count label={vm ? "Number of VMs for " + offer.name : "Number of physical servers"}
                   value={count} onChange={n => updateService(offer.id, n)} />}
                 {vm && count > 1 && <p>Only the first VM of this size is priced. Chris will quote the additional VMs.</p>}
                 {!offer.price && <p>Describe your workload in the inquiry notes.</p>}

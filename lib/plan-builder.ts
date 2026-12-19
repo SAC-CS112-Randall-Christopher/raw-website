@@ -1,6 +1,6 @@
 import { contactLocation, deliveryOption, type InquirySearchParams } from "./contact-services";
 import { billingHref, billingTerm, type BillingTermId } from "./launch-offer";
-import { corePlans, customPackageHref, extraBackup, serverOffers, serverProtectionId, serverSetup, specializedOffers, type RecurringOffer } from "./service-catalog";
+import { corePlans, customPackageHref, extraBackup, serverOffers, specializedOffers, type RecurringOffer } from "./service-catalog";
 import { needsQuantityQuote, quotePricing } from "./quote-pricing";
 
 export const platforms = [
@@ -161,8 +161,7 @@ export function planQuote(config: PlanConfig, term: BillingTermId) {
     if (covered) items.push({ id: offer.id, quantity: covered });
     requested.push({ id: offer.id, name: offer.name, quantity, unit, covered });
   }
-  const serverOnboarding = config.services[serverProtectionId] ? serverSetup : undefined;
   const planBackupGB = plan.storageGB + config.extraGB;
-  const quote = quotePricing({ id: plan.id, name: plan.name, service: plan.service, items }, term);
-  return { plan, platform, requested, scope, quote, serverOnboarding, planBackupGB };
+  const quote = quotePricing({ id: plan.id, name: plan.name, service: plan.service, items }, term, config.computers);
+  return { plan, platform, requested, scope, quote, planBackupGB };
 }

@@ -17,6 +17,7 @@ export function RecurringPrice({ option, term, quantity, custom, extras, classNa
   const offer = option && "price" in option ? option : undefined;
   const minimum = offer && minimumUnits(offer);
   const amount = quote.amount;
+  const setup = quote.setup && <p>One-time setup · {quote.setup.label}</p>;
   const cents = (value: number) => formatCents(value, true);
 
   if (!amount) return <div className="recurring-price">
@@ -25,11 +26,13 @@ export function RecurringPrice({ option, term, quantity, custom, extras, classNa
     <p>{billing.id === "monthly"
       ? "Chris will confirm the recurring service price with you."
       : "Save " + billing.discountBps / 100 + "% on the recurring fee after you agree on scope and price. The full term is paid upfront."}</p>
+    {setup}
     <small>{termChargeNote}</small>
   </div>;
 
   if (billing.id === "monthly") return <div className="recurring-price">
     <p className={className}>{quote.basis}</p>
+    {setup}
     {offer && monthlyMinimum(offer) && <p><strong>{monthlyMinimum(offer)}</strong></p>}
     {quantity !== undefined && offer?.price && offer.price.unit !== "plan" &&
       <p>{quote.from ? "From " : ""}{formatCents(amount.serviceTotalCents)}/month for {quantity} {offer.price.unit}{quantity !== 1 ? "s" : ""}</p>}
@@ -40,6 +43,7 @@ export function RecurringPrice({ option, term, quantity, custom, extras, classNa
     <p>Equivalent to {quote.from ? "from " : ""}{cents(amount.monthlyEquivalentCents)}/month</p>
     <p>Save {cents(amount.discountCents)} compared with {billing.months} months at the regular {quote.from ? "starting " : ""}price.</p>
     <p>Regular rate {quote.basis}{minimum && <> · {minimum}</>}{quantity !== undefined && offer?.price && offer.price.unit !== "plan" && <> · {quantity} selected</>}</p>
+    {setup}
     <small>{termChargeNote}</small>
   </div>;
 }

@@ -10,7 +10,7 @@ import { TerrainPreload } from "../../../components/terrain-preload";
 import { CoreCoverageDetails, packageStructuredOffer } from "../../../components/service-packages";
 import { publicSearchRobots, serializeStructuredData, siteUrl } from "../../../lib/discovery";
 import {
-  backupScope, computerCoverage, corePlans, customPackageHref, onboardingLabel, monitoringScope, monthlyMinimum, monthlyPrice, offerById,
+  backupScope, computerCoverage, corePlans, customPackageHref, monitoringScope, monthlyMinimum, monthlyPrice, offerById,
   offers, packageHref, platformScope, recoveryScope, recurringScope, rolloverDetail, retainedStorage, supportScope,
 } from "../../../lib/service-catalog";
 
@@ -72,7 +72,7 @@ export default async function PackagePage({ params, searchParams }: Props) {
       <div className="care-quote">
         <BillingTermSelector href={termHref} term={selection.term} />
         <RecurringPrice option={offer} term={selection.term} quantity={quantity} custom={selection.custom} className="care-rate" />
-        {plan && <><p>{computerCoverage(plan)}<br />{retainedStorage(plan)} · {plan.historyDays}-day history</p><p>Separate setup · {onboardingLabel(plan)}</p></>}
+        {plan && <p>{computerCoverage(plan)}<br />{retainedStorage(plan)} · {plan.historyDays}-day history</p>}
         {offer.id === "critical-workstation-recovery" && <p>Add to a core plan for each selected PC.</p>}
         {built && <p>This page shows the individual service rate. Review your complete package before sending.</p>}
         <Link className="button button-primary" href={contactHref}>{built ? "Review my package request" : launchOffer.quote}</Link>
