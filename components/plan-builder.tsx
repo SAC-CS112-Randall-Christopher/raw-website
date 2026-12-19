@@ -7,8 +7,8 @@ import {
   configHref, extraGroups, extras, initialConfig, maxExtraGB, planConflict, platforms, validBackupGB, type PlanConfig,
 } from "../lib/plan-builder";
 import {
-  includedWebProtection, backupGB, backupScope, computerCoverage, corePlans, extraBackup, extraBackupRate, customPackageHref, monthlyMinimum, monthlyPrice, packageHref, platformScope,
-  requestedSupport, retainedStorage, rolloverScope, serverOffers, storageLabel,
+  includedWebProtection, backupGB, backupScope, localImageScope, computerCoverage, corePlans, extraBackup, extraBackupRate, customPackageHref, monthlyMinimum, monthlyPrice, packageHref, platformScope,
+  requestedSupport, retainedStorage, rolloverScope, serverOffers, serverSetup, storageLabel,
 } from "../lib/service-catalog";
 import { PlanSummary } from "./plan-summary";
 
@@ -122,12 +122,13 @@ export function PlanBuilder({ initial, onReview }: { initial: Choice; onReview?:
           <h3>Included with {plan.name}</h3>
           <p>{computerCoverage(plan)} · {retainedStorage(plan)}<br />
             Daily backup · {plan.historyDays}-day history · {requestedSupport(plan)}</p>
-          {plan.id === "business-plus" && <p>Full-machine backups cover two named Windows PCs. Ask Chris about other recovery needs.</p>}
+          {plan.id === "business-plus" && <p>Off-site full-machine backups cover two named Windows PCs. Ask Chris about other recovery needs.</p>}
           <details>
             <summary>Protection, testing and support</summary>
             <p>Managed threat protection, monitoring, scheduled updates and weekly exception reviews. {includedWebProtection} {plan.protectedData} {plan.fileTest} {plan.machineTest}</p>
-            <p>Maintenance, reports and scheduled tests are separate from requested help. {plan.supportHours > 0 && rolloverScope}</p>
+            <p>Maintenance, reports and scheduled tests are separate from requested help. {rolloverScope(plan)}</p>
             <p>{backupScope}</p>
+            {["windows", "mixed"].includes(config.platform) && <p>{localImageScope}</p>}
           </details>
           {!onReview && !conflict && <Link className="text-link" href={configHref(packageHref(plan), config, term, visit)}>Explore {plan.name}</Link>}
         </div>
@@ -158,7 +159,7 @@ export function PlanBuilder({ initial, onReview }: { initial: Choice; onReview?:
         </fieldset>)}
         <fieldset id="servers-and-vms" className="plan-extras plan-servers">
           <legend>Servers &amp; virtual machines (VMs)</legend>
-          <p className="plan-help">Protect an existing server or add a managed Linux VM. Each has its own backup scope. Count each workload once.</p>
+          <p className="plan-help">One-time setup is {serverSetup}. Count each physical host once. Managed VMs do not incur this fee.</p>
           {serverOffers.map(offer => {
             const selected = Object.hasOwn(config.services, offer.id);
             const count = config.services[offer.id];
@@ -170,7 +171,7 @@ export function PlanBuilder({ initial, onReview }: { initial: Choice; onReview?:
               </label>
               {selected && <div className="plan-extra-info">
                 <p>{offer.description}</p>
-                {offer.price && <Count label={vm ? "Number of VMs for " + offer.name : "Number of servers"}
+                {offer.price && <Count label={vm ? "Number of VMs for " + offer.name : "Number of physical servers"}
                   value={count} onChange={n => updateService(offer.id, n)} />}
                 {vm && count > 1 && <p>Only the first VM of this size is priced. Chris will quote the additional VMs.</p>}
                 {!offer.price && <p>Describe your workload in the inquiry notes.</p>}

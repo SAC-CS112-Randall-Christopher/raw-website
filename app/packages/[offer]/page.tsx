@@ -10,7 +10,7 @@ import { TerrainPreload } from "../../../components/terrain-preload";
 import { CoreCoverageDetails, packageStructuredOffer } from "../../../components/service-packages";
 import { publicSearchRobots, serializeStructuredData, siteUrl } from "../../../lib/discovery";
 import {
-  backupScope, computerCoverage, corePlans, customPackageHref, onboardingLabel, monitoringScope, monthlyMinimum, monthlyPrice, offerById,
+  backupScope, computerCoverage, corePlans, customPackageHref, monitoringScope, monthlyMinimum, monthlyPrice, offerById,
   offers, packageHref, platformScope, recoveryScope, recurringScope, rolloverDetail, retainedStorage, supportScope,
 } from "../../../lib/service-catalog";
 
@@ -72,7 +72,7 @@ export default async function PackagePage({ params, searchParams }: Props) {
       <div className="care-quote">
         <BillingTermSelector href={termHref} term={selection.term} />
         <RecurringPrice option={offer} term={selection.term} quantity={quantity} custom={selection.custom} className="care-rate" />
-        {plan && <><p>{computerCoverage(plan)}<br />{retainedStorage(plan)} · {plan.historyDays}-day history</p><p>Separate setup · {onboardingLabel(plan)}</p></>}
+        {plan && <p>{computerCoverage(plan)}<br />{retainedStorage(plan)} · {plan.historyDays}-day history</p>}
         {offer.id === "critical-workstation-recovery" && <p>Add to a core plan for each selected PC.</p>}
         {built && <p>This page shows the individual service rate. Review your complete package before sending.</p>}
         <Link className="button button-primary" href={contactHref}>{built ? "Review my package request" : launchOffer.quote}</Link>
@@ -93,7 +93,7 @@ export default async function PackagePage({ params, searchParams }: Props) {
           <h3>Who watches for threats?</h3><p>{monitoringScope} We use Level to track workstation health and schedule approved updates. Identity monitoring for Microsoft 365 and office firewall management have their own scopes.</p>
           <h3>Where are backups kept?</h3><p>RAW uses Veeam Data Cloud Vault for off-site computer backups on core plans. {backupScope}</p>
           <h3>What happens between reports?</h3><p>{recurringScope}</p>
-          {plan.supportHours > 0 && <><h3>How does support time carry over?</h3><p>{supportScope} {rolloverDetail(plan.supportHours)}</p></>}
+          {plan.supportHours > 0 && <><h3>How does support time carry over?</h3><p>{rolloverDetail(plan)}</p><p>{supportScope}</p></>}
         </>}
         {!plan && <><h3>When does Chris follow up?</h3><p>Chris reviews actionable outage or backup alerts on agreed support days. Routine care and the listed tests are included. Requested incident recovery uses applicable support time or a separately agreed charge.</p></>}
         {offer.id === "critical-workstation-recovery" && <p>{recoveryScope}</p>}

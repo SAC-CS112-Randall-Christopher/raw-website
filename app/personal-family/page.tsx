@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { RecurringPrice } from "../../components/recurring-price";
 import { billingHref, billingTerm, formatCents } from "../../lib/launch-offer";
-import { includedWebProtection, offerContactHref, residentialExtras, residentialPlans, residentialSupportScope } from "../../lib/service-catalog";
+import { includedWebProtection, offerContactHref, residentialExtras, residentialPlans, residentialSupportScope, setupRates } from "../../lib/service-catalog";
 import { siteUrl } from "../../lib/discovery";
 
 const title = "Personal & Family Tech Support | RAW";
@@ -60,7 +60,7 @@ export default async function HouseholdPage({ searchParams }: Props) {
     </section>
     <section className="content-section">
       <h2>Optional extra devices</h2>
-      <p>{residentialSupportScope} Enter the extra devices on the quote form so Chris can confirm compatibility and backup needs.</p>
+      <p>Each additional computer or tablet has a one-time {formatCents(setupRates.device)} setup fee. {residentialSupportScope} Enter the extra devices on the quote form so Chris can confirm compatibility and backup needs.</p>
       {residentialExtras.map(extra => <div className="raw-price-row" key={extra.id}>
         <strong>{extra.name}</strong><span className="raw-price-value">{formatCents(extra.price.amountCents)}/month each</span>
       </div>)}
@@ -73,7 +73,7 @@ export default async function HouseholdPage({ searchParams }: Props) {
     </section>
     <section className="content-section">
       <h2>How help at home works</h2>
-      <p>Chris confirms any separate setup costs and rates for extra time in writing before service starts. When a job needs more time than the plan includes, you can approve the extra work before it goes ahead.</p>
+      <p>Setup is {formatCents(setupRates.device)} per computer or tablet, charged once per device. Prepayment discounts apply only to monthly service. Chris confirms rates for extra time before service starts. When a job needs more time than the plan includes, you can approve the extra work before it goes ahead.</p>
       <p>Paying for a parent? They decide when to accept help and what to share.</p>
       <Link className="text-link" href={billingHref("/pricing#monthly-it-care", term)}>Compare business IT plans</Link>
     </section>

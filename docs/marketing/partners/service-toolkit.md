@@ -4,17 +4,21 @@
 
 Randall Automation Works helps small businesses with business email, Windows devices, endpoint protection and backup recovery. Ask Chris to scope a single issue, scheduled care or a project. Describe the problem, the computers and people it affects and your next deadline. [Talk with Chris](https://randallautomationworks.com/contact)
 
-| Plan | Monthly price and onboarding from | Included Windows workstations | Requested remote help | Recovery checks |
+| Plan | Monthly price | Supported computers, up to | Requested remote help | Recovery checks |
 | --- | --- | ---: | --- | --- |
-| IT Essentials | $199 / $299 | 2 | Quoted or billed separately | Quarterly sample-file restore |
-| Business Care | $449 / $599 | 5 | 1 new hour per month | Monthly rotating file recovery |
-| Business Plus | $849 / $999 | 10 | 2 new hours per month | Monthly file recovery and a quarterly isolated recovery exercise alternating two named critical PCs |
+| IT Essentials | $199 | 2 | Quoted or billed separately | Quarterly sample-file restore |
+| Business Care | $449 | 5 | 1 new hour per month | Monthly rotating file recovery |
+| Business Plus | $849 | 10 | 2 new hours per month | Monthly file recovery and a quarterly isolated recovery exercise alternating two named critical PCs |
 
-All three include workstation monitoring, scheduled security updates, endpoint protection and backups of agreed data. RAW lists 500 GB / 30 days, 2 TB / 60 days and 5 TB / 90 days of retained storage and history by tier. Care and Plus bank half of unused new support time. Ask about coverage for shared workstations, Microsoft 365, servers, NAS, special apps, travel and exceptional recovery. Eligible recurring service paid upfront receives 5% off six months or 10% off twelve months. Setup and separately quoted items stay separate. [Full current pricing](https://randallautomationworks.com/pricing)
+**One-time setup** costs $99 per computer or tablet and $199 per physical server. Count each newly enrolled device once. Five computers on Business Care cost $495 to set up and $449 monthly, or $944 to start on monthly billing. Prepay discounts apply only to recurring service. Virtual machines do not incur the physical server fee.
+
+All three include workstation monitoring, scheduled security updates, endpoint protection and backups of agreed data. RAW lists 1 TB / 30 days, 2 TB / 60 days and 5 TB / 90 days of retained storage and history by tier. For new agreements, bank half of each month’s unused support, up to 3 hours on Care or 6 hours on Plus. Saved time never expires. Use the current month’s allowance first. Prepaying leaves those limits unchanged. Ask about coverage for shared workstations, Microsoft 365, servers, NAS, special apps, travel and exceptional recovery. Eligible recurring service paid upfront receives 5% off six months or 10% off twelve months. Setup and separately quoted items stay separate. [Full current pricing](https://randallautomationworks.com/pricing)
+
+**Local recovery option.** Ask which Windows PCs have an external drive. Offer a compatibility review for an encrypted full-PC image alongside the plan’s off-site Vault coverage. Once verified, standard local image setup adds no monthly charge. Hardware is separate. Restore labor follows the agreement. Confirm successful recovery before making claims about downtime.
 
 ## Fit checklist
 
-- Count staff who request help and the actual Windows PCs to care for, including shared machines.
+- Count staff who request help and the actual computers to care for, including shared machines.
 - Identify the business folders, mailboxes or full PCs you would need after an outage.
 - Note where company data lives and who can verify account access.
 - Estimate how often the team needs help with an actual task.
@@ -26,7 +30,7 @@ All three include workstation monitoring, scheduled security updates, endpoint p
 | Owner asks | Partner reply |
 | --- | --- |
 | We already have someone. | Ask them what you are missing today. RAW can discuss a specific gap or leave the current arrangement in place if it covers your needs. |
-| We are too small. | Essentials is designed for up to two supported Windows workstations, and a single job may be appropriate too. |
+| We are too small. | Essentials is designed for up to two supported computers, and a single job may be appropriate too. |
 | We only call when something breaks. | One-time support is available. Routine care and recovery checks are options when interruptions recur or an important file would be hard to replace. |
 | Is this antivirus? | Workstation protection and scheduled updates are part of the named plans. Backup and recovery checks cover different needs. Confirm what applies to your accounts and devices. |
 | Is support unlimited? | Essentials bills requested help separately. Care and Plus include one and two new remote hours per month, respectively. The written agreement defines additional support. |

@@ -208,6 +208,49 @@ test("linked package pages preserve the offer and the editable custom quote thro
   }
 });
 
+test("support banks are capped separately from the current allowance on every term", async () => {
+  for (const path of ["/pricing", "/it-services", "/frequently-asked-questions"]) {
+    const html = await render(path);
+    assert.match(html, /Business Care can bank up to 3 hours/);
+    assert.match(html, /Business Plus can bank up to 6 hours/);
+    assert.doesNotMatch(html, /no balance cap|without a cap|unlimited rollover/i);
+  }
+  for (const [id, limit, total] of [["business-care", 3, 4], ["business-plus", 6, 8]]) {
+    const config = id + ":business:1:windows:0:0:0";
+    for (const term of ["", "6", "12"]) {
+      const query = new URLSearchParams(term ? { term } : {});
+      const detail = await render("/packages/" + id + "?" + query);
+      assert.ok(detail.includes(`up to ${limit} banked hours`));
+      assert.ok(detail.includes(`${total} hours available in total`));
+      assert.match(detail, /Banked time never expires/);
+      assert.match(detail, /current month’s allowance is separate/);
+      query.set("config", config);
+      const builder = await render("/build-your-plan?" + query);
+      assert.ok(builder.includes(`up to ${limit} banked hours`));
+    }
+  }
+  for (const path of ["/packages/it-essentials", "/personal-family", "/build-your-plan"]) {
+    assert.doesNotMatch(await render(path), /banked hours|Banked time never expires/i);
+  }
+});
+
+test("core plans distinguish optional local images from off-site Vault coverage", async () => {
+  for (const id of ["it-essentials", "business-care", "business-plus"]) {
+    const html = await render("/packages/" + id);
+    assert.match(html, /Veeam Data Cloud Vault/);
+    assert.match(html, /encrypted full-PC backup/);
+    assert.match(html, /eligible Windows PCs/);
+    assert.match(html, /Restore assistance follows your support agreement/);
+  }
+  for (const path of ["/pricing", "/cloud-backups", "/packages/standalone-managed-file-backup"]) {
+    assert.doesNotMatch(await render(path), /Backblaze/i);
+  }
+  assert.match(await render("/build-your-plan"), /encrypted full-PC backup/);
+  const mac = new URLSearchParams({ config: "business-care:business:3:mac:0:0:0" });
+  assert.doesNotMatch(await render("/build-your-plan?" + mac), /encrypted full-PC backup/);
+  assert.doesNotMatch(await render("/personal-family"), /encrypted full-PC backup/);
+});
+
 test("coverage links keep package, scope and location while choosing a delivery preference", async t => {
   const preselected = { location: "Outside Colorado", quantity: "5", custom: "yes", term: "6" };
   const packageQuery = new URLSearchParams({ ...preselected, offer: "business-plus", delivery: "remote" });
@@ -442,6 +485,8 @@ test("all recurring offers and combinations follow the quote path, including quo
   assert.equal((await submit({ offer: "business-server-protection", quantity: "2", term: "12" })).status, 200);
   assert.equal(lead.requested_quantity, 2);
   assert.equal(lead.service_total_cents, 321840);
+  assert.equal(lead.setup_total_cents, 39800);
+  assert.equal(lead.server_setup, "2 physical servers × $199");
   assert.equal((await submit({ engagement: "ongoing", custom: "yes", term: "12" })).status, 200);
   assert.equal(lead.inquiry_type, "Custom package quote");
   assert.equal(lead.pricing_status, "scope_quote_required");
@@ -571,7 +616,7 @@ test("builder inquiries recalculate plans and extras once, with quoted setup sep
     if (config.startsWith(essentials)) {
       assert.equal(lead.included_retained_backup_gb, 1000);
     }
-    assert.match(lead.setup, /^From \$/);
+    assert.equal(lead.setup_total_cents, Number(config.split(":")[2]) * 9900);
   }
 
   for (const platform of ["windows", "mac", "linux", "mixed"]) {
@@ -636,7 +681,7 @@ test("builder refuses malformed, duplicate, overlapping or conflicting requests 
     essentials + ",__proto__:1", essentials + ",microsoft-365-identity-recovery:1000", "x".repeat(321),
   ]) assert.equal((await submit({ config, term: "monthly" })).status, 400, JSON.stringify(config));
   for (const fields of [
-    { requested_additional_backup_gb: 256 }, { server_setup: "free" }, { plan_backup_gb: 1024 },
+    { requested_additional_backup_gb: 256 }, { server_setup: "free" }, { setup_total_cents: 0 }, { plan_backup_gb: 1024 },
     { term: "" }, { term: "3" }, { offer: "it-essentials" }, { quantity: "2" }, { custom: "yes" }, { service: "cloud" },
     { engagement: "project" }, { price: 0 }, { discount_bps: 9900 }, { quote_lines: [] }, { service_total_cents: 1 },
     { config: "it-essentials:home:1:windows:0:0:1", message: "" },
@@ -684,6 +729,40 @@ test("storage steps are recurring line items and preserve decimal core allowance
   }
 });
 
+test("setup counts enrolled devices once and leaves prepaid service totals separate", async t => {
+  let lead;
+  t.mock.method(globalThis, "fetch", async (_url, init) => {
+    lead = JSON.parse(init.body);
+    return Response.json({ ok: true });
+  });
+  const pricing = await render("/pricing");
+  assert.ok(pricing.includes("$99 per computer"));
+  assert.ok(pricing.includes("$199 per physical server"));
+  for (const offer of ["business-care", "contractor-office", "standalone-managed-file-backup"]) {
+    assert.equal((await submit({ offer, term: "monthly" })).status, 200);
+    assert.equal(lead.setup, "$99 per computer");
+    assert.equal(lead.setup_total_cents, undefined);
+  }
+  for (const term of ["monthly", "6", "12"]) {
+    assert.equal((await submit({ offer: "business-plus", quantity: "3", term })).status, 200);
+    assert.equal(lead.setup_total_cents, 29700);
+    const config = "business-care:business:5:windows:0:0:0,microsoft-365-identity-recovery:5";
+    const query = new URLSearchParams({ config, term });
+    const html = (await render("/build-your-plan?" + query)).replaceAll("<!-- -->", "");
+    assert.ok(html.includes("$495 · 5 computers × $99"));
+    assert.equal((await submit({ config, term })).status, 200);
+    assert.equal(lead.setup_total_cents, 49500);
+    if (term === "12") {
+      assert.equal(lead.service_total_cents, 695520);
+      assert.ok(html.includes("$7,450.20"));
+    }
+  }
+  assert.equal((await submit({ config: essentials + ",critical-workstation-recovery:1", term: "monthly" })).status, 200);
+  assert.equal(lead.setup_total_cents, 9900);
+  assert.equal((await submit({ offer: "managed-linux-vm-2gb", term: "monthly" })).status, 200);
+  assert.equal(lead.setup_total_cents, undefined);
+});
+
 test("server and VM options use catalog prices and separate workload scope", async t => {
   let lead;
   t.mock.method(globalThis, "fetch", async (_url, init) => {
@@ -697,8 +776,10 @@ test("server and VM options use catalog prices and separate workload scope", asy
   assert.ok(html.includes("From $696/month") && html.includes("From $7,516.80") && html.includes("1,512 GB plan total"));
   assert.equal((await submit({ config, term: "12" })).status, 200);
   assert.equal(lead.pricing_status, "starting_price");
-  assert.equal(lead.setup, "From $299");
-  assert.equal(lead.server_setup, "Setup from $299");
+  assert.equal(lead.setup, "2 computers × $99");
+  assert.equal(lead.server_setup, "2 physical servers × $199");
+  assert.equal(lead.setup_total_cents, 59600);
+  assert.ok(html.includes("$596 · 2 computers × $99 + 2 physical servers × $199"));
   assert.equal(lead.service_total_cents, 751680);
   assert.equal(lead.plan_backup_gb, 1512);
   assert.deepEqual(JSON.parse(lead.quote_lines).map(item => [item.id, item.quantity, item.regularMonthlyCents]), [
@@ -760,6 +841,7 @@ test("residential quotes include only requested extras and stay separate from bu
     const fields = Object.fromEntries(link.searchParams);
     assert.equal((await submit(fields)).status, 200);
     assert.equal(lead.regular_monthly_cents, base);
+    assert.equal(lead.setup_total_cents, 9900);
     assert.equal(lead.pricing_status, "published_price");
     assert.equal(lead.unresolved_scope, undefined);
     assert.equal((await submit({ ...fields, emailProtection: "yes", extraTablet: "1" })).status, 200);
@@ -767,8 +849,10 @@ test("residential quotes include only requested extras and stay separate from bu
     assert.match(lead.unresolved_scope, /Email protection and backup/);
     assert.match(lead.recurring_service_total, /Known subtotal only/);
     assert.equal(lead.regular_monthly_cents, base + 1000);
+    assert.equal(lead.setup_total_cents, 19800);
     assert.equal((await submit({ ...fields, extraComputer: "1", extraTablet: "2", term: "12" })).status, 200);
     assert.equal(lead.service_total_cents, (base + 5900) * 12 * 9 / 10);
+    assert.equal(lead.setup_total_cents, 39600);
     assert.deepEqual(JSON.parse(lead.quote_lines).map(line => line.quantity), [1, 1, 2]);
   }
   assert.equal((await submit({ offer: "residential-family", extraMobile: "1" })).status, 400);

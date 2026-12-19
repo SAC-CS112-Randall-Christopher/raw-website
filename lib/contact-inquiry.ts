@@ -2,7 +2,7 @@ import { contactLocation, contactServiceLabel, deliveryOption, engagementLabel, 
 import { billingTerm, currency, formatCents, launchOffer, monthlyBilling, separateChargeNote } from "./launch-offer";
 import { needsQuantityQuote, quantityLabel, quotePricing, validQuantity } from "./quote-pricing";
 import { decodeConfig, planConflict, planQuote } from "./plan-builder";
-import { residentialPlans, residentialExtras, corePlans, monthlyMinimum, onboardingLabel, quoteOptionById } from "./service-catalog";
+import { residentialPlans, residentialExtras, corePlans, monthlyMinimum, quoteOptionById } from "./service-catalog";
 import { acquisitionCampaigns, marketingCampaigns, marketingChannels, publicMarketingPath } from "./marketing-events";
 import { handleWebsiteSubmission, submissionText, type WebsiteIntake } from "./website-submission";
 
@@ -11,7 +11,7 @@ const quoteOverrideFields = [
   "regular_monthly_cents", "term_subtotal_cents", "discount_cents", "service_total_cents",
   "monthly_equivalent_cents", "quote_lines", "total_due_cents", "published_price_basis", "pricing_status",
   "requested_additional_backup_gb", "plan_backup_gb", "server_setup", "requested_services",
-  "recurring_service_total", "price_currency", "setup", "known_subtotal_cents", "billing_term_months",
+  "recurring_service_total", "price_currency", "setup", "setup_total_cents", "known_subtotal_cents", "billing_term_months",
 ];
 
 function inquiryPayload(fields: Record<string, unknown>) {
@@ -80,11 +80,15 @@ function inquiryPayload(fields: Record<string, unknown>) {
     consent: "Agreed to use these details to respond to this inquiry",
     service: contactServiceLabel(selection.service), service_id: selection.service || "general",
     engagement: engagementLabel(selection.engagement), engagement_id: selection.engagement || "general",
-    ...(plan && { setup: onboardingLabel(plan), included_retained_backup_gb: plan.storageGB, included_computers: plan.computers }),
+    ...(quote?.setup && {
+      ...(quote.setup.deviceLine && { setup: quote.setup.deviceLine }),
+      ...(quote.setup.serverLine && { server_setup: quote.setup.serverLine }),
+      ...(quote.setup.totalCents !== undefined && { setup_total_cents: quote.setup.totalCents }),
+    }),
+    ...(plan && { included_retained_backup_gb: plan.storageGB, included_computers: plan.computers }),
     ...(built && config && {
       audience: config.audience, platform: built.platform.name, platform_id: built.platform.id,
       requested_additional_backup_gb: config.extraGB, plan_backup_gb: built.planBackupGB,
-      ...(built.serverOnboarding && { server_setup: built.serverOnboarding }),
       additional_support_hours_per_month: config.extraHours,
       requested_services: JSON.stringify(built.requested), other_needs: config.other,
       ...(partial && { unresolved_scope: built.scope.join(". ") }),

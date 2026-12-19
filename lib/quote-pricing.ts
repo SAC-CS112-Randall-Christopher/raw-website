@@ -1,5 +1,5 @@
 import { calculateRecurringPrice, formatCents, type BillingTermId } from "./launch-offer";
-import { residentialExtras, corePlans, extraBackup, monthlyPrice, quoteOptionById, type QuoteOption } from "./service-catalog";
+import { computerSetup, residentialPlans, serverProtectionId, serverSetup, setupRates, residentialExtras, corePlans, extraBackup, monthlyPrice, quoteOptionById, type QuoteOption } from "./service-catalog";
 
 export function quantityLabel(option: QuoteOption) {
   if ("items" in option || !option.price) return;
@@ -10,7 +10,7 @@ export function quantityLabel(option: QuoteOption) {
     case "site": return "Number of offices";
     case "website": return "Number of websites";
     case "application": return "Number of applications";
-    case "server": return "Number of servers";
+    case "server": return "Number of physical servers";
   }
 }
 
@@ -23,6 +23,33 @@ export function needsQuantityQuote(option: QuoteOption, quantity: number) {
   if ("items" in option || !option.price) return false;
   const plan = corePlans.find(item => item.id === option.id);
   return plan ? quantity > plan.computers : ["site", "website", "application"].includes(option.price.unit) && quantity > 1;
+}
+
+// Setup uses newly enrolled equipment, never the plan ceiling or a count of services.
+// Missing counts on direct inquiries should show the rate without assuming a full plan.
+function setupQuote(option: QuoteOption | undefined, quantity?: number, extras?: Record<string, number>) {
+  if (!option) return;
+  const items = "items" in option ? option.items : [];
+  const household = residentialPlans.some(plan => plan.id === option.id);
+  const computers = corePlans.some(plan => plan.id === option.id || items.some(item => item.id === plan.id))
+    || option.id === "standalone-managed-file-backup";
+  const server = option.id === serverProtectionId;
+  const servers = server ? quantity : items.find(item => item.id === serverProtectionId)?.quantity;
+  const devices = household ? 1 + (extras?.extraComputer ?? 0) + (extras?.extraTablet ?? 0)
+    : computers ? quantity : undefined;
+  if (!household && !computers && !server && !servers) return;
+
+  const deviceLine = devices ? `${devices} ${household ? "device" : "computer"}${devices === 1 ? "" : "s"} × ${formatCents(setupRates.device)}`
+    : computers ? computerSetup : undefined;
+  const serverLine = servers ? `${servers} physical server${servers === 1 ? "" : "s"} × ${formatCents(setupRates.physicalServer)}`
+    : server ? serverSetup : undefined;
+  const totalCents = (computers && !devices) || (server && !servers) ? undefined
+    : (devices ?? 0) * setupRates.device + (servers ?? 0) * setupRates.physicalServer;
+  const lines = [deviceLine, serverLine].filter(Boolean).join(" + ");
+  const label = totalCents === undefined ? lines : devices === 1 && !servers
+    ? formatCents(totalCents) + (household ? " for one device" : " for one computer")
+    : servers === 1 && !devices ? serverSetup : formatCents(totalCents) + " · " + lines;
+  return { deviceLine, serverLine, totalCents, label };
 }
 
 export function quotePricing(option: QuoteOption | undefined, term: BillingTermId, quantity?: number, custom = false, extras?: Record<string, number>) {
@@ -49,5 +76,5 @@ export function quotePricing(option: QuoteOption | undefined, term: BillingTermI
   const basis = combination || extras ? (from ? "From " : "") + formatCents(regularMonthlyCents) + "/month" : offer ? monthlyPrice(offer) : undefined;
   const requiresScope = custom || (option && quantity !== undefined && needsQuantityQuote(option, quantity));
   const amount = items.length && !requiresScope ? calculateRecurringPrice(items.map(item => item.regularMonthlyCents), term) : undefined;
-  return { items, basis, from, amount };
+  return { items, basis, from, amount, setup: setupQuote(option, quantity, extras) };
 }

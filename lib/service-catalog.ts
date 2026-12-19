@@ -34,7 +34,6 @@ export type CorePlan = Offer & {
   supportHours: number;
   accounts: string;
   review: string;
-  onboarding: number | null;
 };
 
 const monthly = (amountCents: number, unit: MonthlyPrice["unit"] = "plan", minimum = 1, from = false): MonthlyPrice => ({ amountCents, unit, minimum, from });
@@ -58,7 +57,7 @@ export const corePlans: readonly CorePlan[] = [
     machineTest: "Full-machine recovery exercises are quoted separately.",
     report: "Health and protection summary with next actions.",
     supportHours: 0, accounts: "Initial baseline for agreed accounts.",
-    review: "Written recommendations in your report.", onboarding: 299,
+    review: "Written recommendations in your report.",
     included: [], extra: "Requested support is billed separately.",
   },
   {
@@ -71,7 +70,7 @@ export const corePlans: readonly CorePlan[] = [
     machineTest: "Full-machine recovery exercises are quoted separately.",
     report: "Health and protection summary, recovery result and support usage.",
     supportHours: 1, accounts: "Basic ongoing administration within your support allowance.",
-    review: "Written recommendations in your report.", onboarding: 599,
+    review: "Written recommendations in your report.",
     included: ["Review recurring failures and backup capacity growth."], extra: "Additional support is quoted or billed at agreed rates.",
   },
   {
@@ -80,13 +79,12 @@ export const corePlans: readonly CorePlan[] = [
     approachTitle: "Prove a critical PC can be recovered",
     approach: "Choose two Windows PCs that would interrupt your business if they failed. RAW backs up the whole machine on each. Each quarter we exercise one recovery in isolation, record the result and alternate to the other PC next quarter.",
     storageGB: 5000, historyDays: 90,
-    protectedData: "Full-machine backups of two named critical Windows PCs, plus agreed business folders on the other covered workstations. Files are recoverable from the two machine images.",
+    protectedData: "Off-site full-machine backups of two named critical Windows PCs, plus agreed business folders on the other covered workstations. Files are recoverable from the two machine images.",
     fileTest: "Monthly sample-file recovery across rotating devices.",
     machineTest: "One representative isolated recovery exercise per quarter, alternating the two named PCs.",
     report: "Health and protection summary, critical-system recovery status and priorities.",
     supportHours: 2, accounts: "Basic ongoing administration within your support allowance and a quarterly priorities review.",
     review: "One combined technology, access and recovery review per quarter, up to 20 minutes.",
-    onboarding: 999,
     included: ["Review recurring failures, backup capacity growth and the readiness of critical computers.", "Priority scheduling within agreed service availability."],
     extra: "Additional support is quoted or billed at agreed rates.",
   },
@@ -159,13 +157,13 @@ export const specializedOffers: readonly Offer[] = [
     id: "standalone-managed-file-backup", name: "Standalone Managed File Backup", service: "cloud", price: monthly(39_00, "computer", 2),
     summary: "Managed file protection on computers that need backup without a core IT plan.",
     approachTitle: "Recover an earlier version of a work file",
-    approach: "RAW uses Backblaze Computer Backup for eligible files on covered computers. We review protection and rotate a sample file recovery across devices each quarter. The service suits a business that already manages its PCs and wants help operating file backups.",
+    approach: "We confirm the files, retained capacity and off-site storage in your written quote before enrollment. We review protection and rotate a sample file recovery across devices each quarter. The service suits a business that already manages its PCs and wants help operating file backups.",
     included: [
-      "Eligible-file protection with Backblaze Computer Backup and an enabled one-year version-history policy.",
+      "Eligible-file protection with a one-year version-history policy. We verify storage requirements before accepting coverage.",
       "Protection review, a monthly summary and rotating quarterly sample-file recovery.",
       "Separate from the workstation plans' retained-capacity model. Use it in place of overlapping file protection on the same computer.",
     ],
-    extra: "Setup is quoted separately. This offer covers eligible files. Full-machine protection, servers, NAS and cloud tenants are separately scoped.",
+    extra: "Standard setup applies once per newly enrolled computer. This offer covers eligible files. Full-machine protection, servers, NAS and cloud tenants are separately scoped.",
   },
 ];
 
@@ -173,11 +171,13 @@ export const offers: readonly Offer[] = [...corePlans, ...specializedOffers];
 
 type HostingOffer = RecurringOffer & { description: string };
 export const serverProtectionId = "business-server-protection";
-export const serverSetup = "Setup from " + formatCents(299_00);
+export const setupRates = { device: 99_00, physicalServer: 199_00 } as const;
+export const computerSetup = formatCents(setupRates.device) + " per computer";
+export const serverSetup = formatCents(setupRates.physicalServer) + " per physical server";
 export const serverOffers: readonly HostingOffer[] = [
   {
     id: serverProtectionId, name: "Business server protection", service: "cloud", price: monthly(149_00, "server", 1, true),
-    description: serverSetup + ". Server backups, supported immutable storage, monitoring and documented recovery procedures.",
+    description: "Physical servers only. Server backups, supported immutable storage, monitoring and documented recovery procedures.",
   },
   {
     id: "managed-linux-vm-2gb", name: "Managed Linux VM — 2 GB RAM", service: "cloud", price: monthly(149_00, "plan", 1, true),
@@ -278,10 +278,6 @@ export function retainedStorage(plan: CorePlan) {
   return storageLabel(plan.storageGB) + (plan.computers === 1 ? " retained backup" : " shared retained backup");
 }
 
-export function onboardingLabel(plan: CorePlan) {
-  return plan.onboarding === null ? "Quoted before service begins" : "From " + dollars(plan.onboarding);
-}
-
 export function requestedSupport(plan: CorePlan) {
   return plan.supportHours ? plan.supportHours + (plan.supportHours === 1 ? " hour" : " hours") + " of remote support per month" : "Requested troubleshooting billed separately";
 }
@@ -295,33 +291,40 @@ export function offerContactHref(offer: QuoteOption, custom = false) {
   return `/contact?${query}`;
 }
 
+export const localImageScope = "Ask about an encrypted full-PC backup on a compatible external drive. For eligible Windows PCs, standard setup includes this option at no extra monthly charge once we verify the drive and backup configuration. Bring your own drive or request a quote for a RAW-supplied SSD. The drive must be connected for local backups. Restore assistance follows your support agreement.";
 export const backupScope = "Capacity is shared across covered computers and counts retained versions and protected data. Live storage, file sync and application storage are separate. Onboarding records the folders and computers covered, required capacity and how far back you can recover. History builds from the first successful backup. Extra computer backup is available on core plans for " + extraBackupRate + ". We agree on additional capacity or coverage before changing the scope.";
 export const recoveryScope = "The backup schedule says how often we run a job. Restore time depends on available hardware, connectivity, data volume, applications and the conditions we can test. A representative recovery exercise checks one agreed scenario, and other machines remain on their scheduled checks.";
 export const platformScope = "Supported Windows, Mac and Linux desktops and laptops qualify at the same plan price.";
 export const includedWebProtection = "Every plan includes safer browsing setup at no extra charge. Where supported, we configure Quad9 DNS to block known malicious sites, enable built-in phishing and download warnings, and set up uBlock Origin Lite to filter ads that can lead to scams. In Microsoft Edge, we also enable Scareware Blocker to help spot fake full-screen security alerts.";
 export const securityScope = "Managed endpoint threat protection and scheduled security updates on covered computers.";
 export const monitoringScope = "Huntress analysts monitor enrolled endpoints for threats around the clock. RAW reviews alerts, coordinates follow-up and helps you during the support hours in your agreement.";
-export const rolloverScope = "Bank 50% of each month’s unused included remote support time. Banked time never expires and has no balance cap.";
-export function rolloverDetail(supportHours: number) {
-  const unusedMinutes = supportHours * 60 - 20;
-  const allowance = supportHours === 2 ? "two-hour" : `${supportHours}-hour`;
-  const example = supportHours === 1
-    ? "If you use 20 minutes of a one-hour allowance, 20 minutes go into your bank."
-    : `If you use 20 minutes of your ${allowance} monthly allowance, ${unusedMinutes} minutes remain unused and ${unusedMinutes / 2} minutes go into your support bank.`;
-  return `We use your current monthly allowance first, then any banked time. Each month’s unused allowance earns credit once. ${example} Your monthly summary shows time earned, used and remaining.`;
+const bankLimit = (plan: CorePlan) => plan.supportHours * 3;
+const planLimits = corePlans.filter(plan => plan.supportHours > 0)
+  .map(plan => `${plan.name} can bank up to ${bankLimit(plan)} hours.`).join(" ");
+
+export function rolloverScope(plan: CorePlan) {
+  if (!plan.supportHours) return "";
+  return `Bank 50% of each month’s unused remote support time, up to ${bankLimit(plan)} banked hours. Banked time never expires. Your current month’s allowance is separate.`;
 }
-export const supportScope = `Scheduled maintenance, reporting and the listed recovery tests are included separately from requested remote support. ${rolloverScope} Incident response and recovery outside routine care use applicable support hours or an agreed additional charge.`;
+
+export function rolloverDetail(plan: CorePlan) {
+  if (!plan.supportHours) return "";
+  const minutes = plan.supportHours * 60;
+  return `We use this month’s hours first, then saved time. With a full bank, you have ${plan.supportHours + bankLimit(plan)} hours available in total. If you use 20 of your ${minutes} monthly minutes, you can save up to ${(minutes - 20) / 2} minutes. We credit only the room left in your bank at month-end. Any excess is lost. Your monthly summary shows time earned, used and remaining.`;
+}
+export const supportScope = "Scheduled maintenance, reporting and the listed recovery tests are included separately from requested remote support. Incident response and recovery outside routine care use applicable support hours or an agreed additional charge.";
 export const recurringScope = "We collect automated alerts, review actionable backup and outage alerts on agreed support days, and review device, update and backup exceptions each week. Care and Plus also review recurring failures and growing storage use. Plus checks critical-machine readiness. Your written agreement sets support days and response expectations.";
 export const widerScope = "Servers, NAS, unsupported operating systems, database-specific protection, migrations, major remediation, equipment and larger environments are quoted for the workload. Workstation backups do not cover an entire Microsoft 365 or Google Workspace tenant.";
 
 
 export const careFaqs = [
   { question: "What does ongoing IT care cover?", answer: `All core plans include monitoring, scheduled updates, managed endpoint threat protection and daily backup. ${recurringScope}` },
-  { question: "Does unused support time roll over?", answer: `Business Care and Business Plus include remote support. ${rolloverScope} ${rolloverDetail(1)} IT Essentials bills requested help separately.` },
+  { question: "Does unused support time roll over?", answer: `Yes. We credit 50% of unused monthly support once, up to three times your monthly allowance. ${planLimits} We use current hours first. Saved hours never expire. A full bank earns no more time until you use some. Prepaying leaves these limits unchanged. IT Essentials bills requested help separately. Existing agreements keep their terms.` },
   { question: "Can I customize a package?", answer: "Yes. Start with a core plan or a specialized service and tell Chris which computers, accounts, sites or applications need care. You receive a written scope and price before onboarding." },
+  { question: "Can I also keep a full backup on an external drive?", answer: localImageScope },
   { question: "How do backup capacity and recovery history work?", answer: backupScope },
   { question: "How quickly can you restore a file or computer?", answer: recoveryScope },
   { question: "Do routine checks use my support hours?", answer: supportScope },
   { question: "Do workstation backups cover Microsoft 365 or Google Workspace?", answer: widerScope },
-  { question: "What happens during onboarding?", answer: "We record which devices, accounts and folders are covered, check capacity and recovery prerequisites, and agree on support days, response expectations and the scope before care begins. You can send an inquiry about any plan today." },
+  { question: "What happens during onboarding?", answer: `Standard setup is ${computerSetup} or tablet and ${serverSetup}. Each new device is charged once, even with multiple services. Prepayment discounts apply to recurring service only. We confirm coverage and recovery requirements before setup. Migrations, repairs and hardware are quoted separately.` },
 ];
