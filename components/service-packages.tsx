@@ -14,7 +14,7 @@ export function CoreCoverageDetails({ plan }: { plan: CorePlan }) {
       <div><dt>Daily backups</dt><dd>{retainedStorage(plan)} · {plan.historyDays}-day recovery-history policy. {plan.protectedData}</dd></div>
       <div><dt>Recovery checks</dt><dd>{plan.fileTest} {plan.machineTest}</dd></div>
       <div><dt>Monthly deliverable</dt><dd>{plan.report}</dd></div>
-      <div><dt>Requested remote support</dt><dd>{plan.supportHours ? `${plan.supportHours} new ${plan.supportHours === 1 ? "hour" : "hours"} each month.` : "Billed separately."} {plan.supportHours > 0 && rolloverScope}</dd></div>
+      <div><dt>Requested remote support</dt><dd>{plan.supportHours ? `${plan.supportHours} new ${plan.supportHours === 1 ? "hour" : "hours"} each month.` : "Billed separately."} {rolloverScope(plan)}</dd></div>
       <div><dt>Account access</dt><dd>{plan.accounts}</dd></div>
       <div><dt>Quarterly review</dt><dd>{plan.review}</dd></div>
       <div><dt>Onboarding</dt><dd>{onboardingLabel(plan)}</dd></div>

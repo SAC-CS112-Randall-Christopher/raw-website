@@ -208,6 +208,32 @@ test("linked package pages preserve the offer and the editable custom quote thro
   }
 });
 
+test("support banks are capped separately from the current allowance on every term", async () => {
+  for (const path of ["/pricing", "/it-services", "/frequently-asked-questions"]) {
+    const html = await render(path);
+    assert.match(html, /Business Care can bank up to 3 hours/);
+    assert.match(html, /Business Plus can bank up to 6 hours/);
+    assert.doesNotMatch(html, /no balance cap|without a cap|unlimited rollover/i);
+  }
+  for (const [id, limit, total] of [["business-care", 3, 4], ["business-plus", 6, 8]]) {
+    const config = id + ":business:1:windows:0:0:0";
+    for (const term of ["", "6", "12"]) {
+      const query = new URLSearchParams(term ? { term } : {});
+      const detail = await render("/packages/" + id + "?" + query);
+      assert.ok(detail.includes(`up to ${limit} banked hours`));
+      assert.ok(detail.includes(`${total} hours available in total`));
+      assert.match(detail, /Banked time never expires/);
+      assert.match(detail, /current month’s allowance is separate/);
+      query.set("config", config);
+      const builder = await render("/build-your-plan?" + query);
+      assert.ok(builder.includes(`up to ${limit} banked hours`));
+    }
+  }
+  for (const path of ["/packages/it-essentials", "/personal-family", "/build-your-plan"]) {
+    assert.doesNotMatch(await render(path), /banked hours|Banked time never expires/i);
+  }
+});
+
 test("coverage links keep package, scope and location while choosing a delivery preference", async t => {
   const preselected = { location: "Outside Colorado", quantity: "5", custom: "yes", term: "6" };
   const packageQuery = new URLSearchParams({ ...preselected, offer: "business-plus", delivery: "remote" });

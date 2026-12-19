@@ -10,7 +10,7 @@ Randall Automation Works helps small businesses with business email, Windows dev
 | Business Care | $449 / $599 | 5 | 1 new hour per month | Monthly rotating file recovery |
 | Business Plus | $849 / $999 | 10 | 2 new hours per month | Monthly file recovery and a quarterly isolated recovery exercise alternating two named critical PCs |
 
-All three include workstation monitoring, scheduled security updates, endpoint protection and backups of agreed data. RAW lists 500 GB / 30 days, 2 TB / 60 days and 5 TB / 90 days of retained storage and history by tier. Care and Plus bank half of unused new support time. Ask about coverage for shared workstations, Microsoft 365, servers, NAS, special apps, travel and exceptional recovery. Eligible recurring service paid upfront receives 5% off six months or 10% off twelve months. Setup and separately quoted items stay separate. [Full current pricing](https://randallautomationworks.com/pricing)
+All three include workstation monitoring, scheduled security updates, endpoint protection and backups of agreed data. RAW lists 1 TB / 30 days, 2 TB / 60 days and 5 TB / 90 days of retained storage and history by tier. For new agreements, bank half of each month’s unused support, up to 3 hours on Care or 6 hours on Plus. Saved time never expires. Use the current month’s allowance first. Prepaying leaves those limits unchanged. Ask about coverage for shared workstations, Microsoft 365, servers, NAS, special apps, travel and exceptional recovery. Eligible recurring service paid upfront receives 5% off six months or 10% off twelve months. Setup and separately quoted items stay separate. [Full current pricing](https://randallautomationworks.com/pricing)
 
 ## Fit checklist
 

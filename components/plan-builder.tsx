@@ -126,7 +126,7 @@ export function PlanBuilder({ initial, onReview }: { initial: Choice; onReview?:
           <details>
             <summary>Protection, testing and support</summary>
             <p>Managed threat protection, monitoring, scheduled updates and weekly exception reviews. {includedWebProtection} {plan.protectedData} {plan.fileTest} {plan.machineTest}</p>
-            <p>Maintenance, reports and scheduled tests are separate from requested help. {plan.supportHours > 0 && rolloverScope}</p>
+            <p>Maintenance, reports and scheduled tests are separate from requested help. {rolloverScope(plan)}</p>
             <p>{backupScope}</p>
           </details>
           {!onReview && !conflict && <Link className="text-link" href={configHref(packageHref(plan), config, term, visit)}>Explore {plan.name}</Link>}

@@ -301,23 +301,28 @@ export const platformScope = "Supported Windows, Mac and Linux desktops and lapt
 export const includedWebProtection = "Every plan includes safer browsing setup at no extra charge. Where supported, we configure Quad9 DNS to block known malicious sites, enable built-in phishing and download warnings, and set up uBlock Origin Lite to filter ads that can lead to scams. In Microsoft Edge, we also enable Scareware Blocker to help spot fake full-screen security alerts.";
 export const securityScope = "Managed endpoint threat protection and scheduled security updates on covered computers.";
 export const monitoringScope = "Huntress analysts monitor enrolled endpoints for threats around the clock. RAW reviews alerts, coordinates follow-up and helps you during the support hours in your agreement.";
-export const rolloverScope = "Bank 50% of each month’s unused included remote support time. Banked time never expires and has no balance cap.";
-export function rolloverDetail(supportHours: number) {
-  const unusedMinutes = supportHours * 60 - 20;
-  const allowance = supportHours === 2 ? "two-hour" : `${supportHours}-hour`;
-  const example = supportHours === 1
-    ? "If you use 20 minutes of a one-hour allowance, 20 minutes go into your bank."
-    : `If you use 20 minutes of your ${allowance} monthly allowance, ${unusedMinutes} minutes remain unused and ${unusedMinutes / 2} minutes go into your support bank.`;
-  return `We use your current monthly allowance first, then any banked time. Each month’s unused allowance earns credit once. ${example} Your monthly summary shows time earned, used and remaining.`;
+const bankLimit = (plan: CorePlan) => plan.supportHours * 3;
+const planLimits = corePlans.filter(plan => plan.supportHours > 0)
+  .map(plan => `${plan.name} can bank up to ${bankLimit(plan)} hours.`).join(" ");
+
+export function rolloverScope(plan: CorePlan) {
+  if (!plan.supportHours) return "";
+  return `Bank 50% of each month’s unused remote support time, up to ${bankLimit(plan)} banked hours. Banked time never expires. Your current month’s allowance is separate.`;
 }
-export const supportScope = `Scheduled maintenance, reporting and the listed recovery tests are included separately from requested remote support. ${rolloverScope} Incident response and recovery outside routine care use applicable support hours or an agreed additional charge.`;
+
+export function rolloverDetail(plan: CorePlan) {
+  if (!plan.supportHours) return "";
+  const minutes = plan.supportHours * 60;
+  return `We use this month’s hours first, then saved time. With a full bank, you have ${plan.supportHours + bankLimit(plan)} hours available in total. If you use 20 of your ${minutes} monthly minutes, you can save up to ${(minutes - 20) / 2} minutes. We credit only the room left in your bank at month-end. Any excess is lost. Your monthly summary shows time earned, used and remaining.`;
+}
+export const supportScope = "Scheduled maintenance, reporting and the listed recovery tests are included separately from requested remote support. Incident response and recovery outside routine care use applicable support hours or an agreed additional charge.";
 export const recurringScope = "We collect automated alerts, review actionable backup and outage alerts on agreed support days, and review device, update and backup exceptions each week. Care and Plus also review recurring failures and growing storage use. Plus checks critical-machine readiness. Your written agreement sets support days and response expectations.";
 export const widerScope = "Servers, NAS, unsupported operating systems, database-specific protection, migrations, major remediation, equipment and larger environments are quoted for the workload. Workstation backups do not cover an entire Microsoft 365 or Google Workspace tenant.";
 
 
 export const careFaqs = [
   { question: "What does ongoing IT care cover?", answer: `All core plans include monitoring, scheduled updates, managed endpoint threat protection and daily backup. ${recurringScope}` },
-  { question: "Does unused support time roll over?", answer: `Business Care and Business Plus include remote support. ${rolloverScope} ${rolloverDetail(1)} IT Essentials bills requested help separately.` },
+  { question: "Does unused support time roll over?", answer: `Yes. We credit 50% of unused monthly support once, up to three times your monthly allowance. ${planLimits} We use current hours first. Saved hours never expire. A full bank earns no more time until you use some. Prepaying leaves these limits unchanged. IT Essentials bills requested help separately. Existing agreements keep their terms.` },
   { question: "Can I customize a package?", answer: "Yes. Start with a core plan or a specialized service and tell Chris which computers, accounts, sites or applications need care. You receive a written scope and price before onboarding." },
   { question: "How do backup capacity and recovery history work?", answer: backupScope },
   { question: "How quickly can you restore a file or computer?", answer: recoveryScope },
