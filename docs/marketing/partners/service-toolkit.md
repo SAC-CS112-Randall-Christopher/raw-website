@@ -14,6 +14,8 @@ Randall Automation Works helps small businesses with business email, Windows dev
 
 All three include workstation monitoring, scheduled security updates, endpoint protection and backups of agreed data. RAW lists 1 TB / 30 days, 2 TB / 60 days and 5 TB / 90 days of retained storage and history by tier. For new agreements, bank half of each month’s unused support, up to 3 hours on Care or 6 hours on Plus. Saved time never expires. Use the current month’s allowance first. Prepaying leaves those limits unchanged. Ask about coverage for shared workstations, Microsoft 365, servers, NAS, special apps, travel and exceptional recovery. Eligible recurring service paid upfront receives 5% off six months or 10% off twelve months. Setup and separately quoted items stay separate. [Full current pricing](https://randallautomationworks.com/pricing)
 
+**Local recovery option.** Ask which Windows PCs have an external drive. Offer a compatibility review for an encrypted full-PC image alongside the plan’s off-site Vault coverage. Once verified, standard local image setup adds no monthly charge. Hardware is separate. Restore labor follows the agreement. Confirm successful recovery before making claims about downtime.
+
 ## Fit checklist
 
 - Count staff who request help and the actual computers to care for, including shared machines.

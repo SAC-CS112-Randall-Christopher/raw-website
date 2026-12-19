@@ -2,7 +2,7 @@ import Link from "next/link";
 import { remoteServiceArea } from "../lib/discovery";
 import { billingHref, billingTerm, currency, launchOffer, monthlyBilling, type BillingTermId } from "../lib/launch-offer";
 import { quotePricing } from "../lib/quote-pricing";
-import { backupScope, computerCoverage, corePlans, computerSetup, platformScope, requestedSupport, retainedStorage, hostingOffers, offerContactHref, offers, packageCombinations, recoveryScope, recurringScope, specializedOffers, supportScope, widerScope, type Offer, type CorePlan, type QuoteOption, includedWebProtection, monitoringScope, securityScope, rolloverScope, packageHref, customPackageHref, serverOffers } from "../lib/service-catalog";
+import { backupScope, localImageScope, computerCoverage, corePlans, computerSetup, platformScope, requestedSupport, retainedStorage, hostingOffers, offerContactHref, offers, packageCombinations, recoveryScope, recurringScope, specializedOffers, supportScope, widerScope, type Offer, type CorePlan, type QuoteOption, includedWebProtection, monitoringScope, securityScope, rolloverScope, packageHref, customPackageHref, serverOffers } from "../lib/service-catalog";
 import { customizeHref } from "../lib/plan-builder";
 import { RecurringPrice } from "./recurring-price";
 
@@ -12,6 +12,7 @@ export function CoreCoverageDetails({ plan }: { plan: CorePlan }) {
       <div><dt>Computers</dt><dd>{computerCoverage(plan)}. {platformScope}</dd></div>
       <div><dt>Security included</dt><dd>{securityScope} {includedWebProtection}</dd></div>
       <div><dt>Daily backups</dt><dd>{retainedStorage(plan)} · {plan.historyDays}-day recovery-history policy. {plan.protectedData}</dd></div>
+      <div><dt>Optional local image</dt><dd>{localImageScope}</dd></div>
       <div><dt>Recovery checks</dt><dd>{plan.fileTest} {plan.machineTest}</dd></div>
       <div><dt>Monthly deliverable</dt><dd>{plan.report}</dd></div>
       <div><dt>Requested remote support</dt><dd>{plan.supportHours ? `${plan.supportHours} new ${plan.supportHours === 1 ? "hour" : "hours"} each month.` : "Billed separately."} {rolloverScope(plan)}</dd></div>
@@ -38,8 +39,9 @@ export function CorePlanComparison({ term }: { term: BillingTermId }) {
             <p>{computerCoverage(plan)}</p>
             <ul className="card-details">
               <li>Daily backup · {plan.historyDays}-day history</li>
+              <li>Local image option for eligible Windows PCs</li>
               <li>{requestedSupport(plan)}</li>
-              {plan.id === "business-plus" && <li>Full-machine backups for two named Windows PCs</li>}
+              {plan.id === "business-plus" && <li>Off-site full-machine backups for two named Windows PCs</li>}
             </ul>
             <details><summary>Coverage and setup</summary><p>{plan.summary}</p><CoreCoverageDetails plan={plan} />
               {plan.included.map(detail => <p key={detail}>{detail}</p>)}<p>{plan.extra}</p>

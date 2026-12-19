@@ -79,7 +79,7 @@ export const corePlans: readonly CorePlan[] = [
     approachTitle: "Prove a critical PC can be recovered",
     approach: "Choose two Windows PCs that would interrupt your business if they failed. RAW backs up the whole machine on each. Each quarter we exercise one recovery in isolation, record the result and alternate to the other PC next quarter.",
     storageGB: 5000, historyDays: 90,
-    protectedData: "Full-machine backups of two named critical Windows PCs, plus agreed business folders on the other covered workstations. Files are recoverable from the two machine images.",
+    protectedData: "Off-site full-machine backups of two named critical Windows PCs, plus agreed business folders on the other covered workstations. Files are recoverable from the two machine images.",
     fileTest: "Monthly sample-file recovery across rotating devices.",
     machineTest: "One representative isolated recovery exercise per quarter, alternating the two named PCs.",
     report: "Health and protection summary, critical-system recovery status and priorities.",
@@ -157,9 +157,9 @@ export const specializedOffers: readonly Offer[] = [
     id: "standalone-managed-file-backup", name: "Standalone Managed File Backup", service: "cloud", price: monthly(39_00, "computer", 2),
     summary: "Managed file protection on computers that need backup without a core IT plan.",
     approachTitle: "Recover an earlier version of a work file",
-    approach: "RAW uses Backblaze Computer Backup for eligible files on covered computers. We review protection and rotate a sample file recovery across devices each quarter. The service suits a business that already manages its PCs and wants help operating file backups.",
+    approach: "We confirm the files, retained capacity and off-site storage in your written quote before enrollment. We review protection and rotate a sample file recovery across devices each quarter. The service suits a business that already manages its PCs and wants help operating file backups.",
     included: [
-      "Eligible-file protection with Backblaze Computer Backup and an enabled one-year version-history policy.",
+      "Eligible-file protection with a one-year version-history policy. We verify storage requirements before accepting coverage.",
       "Protection review, a monthly summary and rotating quarterly sample-file recovery.",
       "Separate from the workstation plans' retained-capacity model. Use it in place of overlapping file protection on the same computer.",
     ],
@@ -291,6 +291,7 @@ export function offerContactHref(offer: QuoteOption, custom = false) {
   return `/contact?${query}`;
 }
 
+export const localImageScope = "Ask about an encrypted full-PC backup on a compatible external drive. For eligible Windows PCs, standard setup includes this option at no extra monthly charge once we verify the drive and backup configuration. Bring your own drive or request a quote for a RAW-supplied SSD. The drive must be connected for local backups. Restore assistance follows your support agreement.";
 export const backupScope = "Capacity is shared across covered computers and counts retained versions and protected data. Live storage, file sync and application storage are separate. Onboarding records the folders and computers covered, required capacity and how far back you can recover. History builds from the first successful backup. Extra computer backup is available on core plans for " + extraBackupRate + ". We agree on additional capacity or coverage before changing the scope.";
 export const recoveryScope = "The backup schedule says how often we run a job. Restore time depends on available hardware, connectivity, data volume, applications and the conditions we can test. A representative recovery exercise checks one agreed scenario, and other machines remain on their scheduled checks.";
 export const platformScope = "Supported Windows, Mac and Linux desktops and laptops qualify at the same plan price.";
@@ -320,6 +321,7 @@ export const careFaqs = [
   { question: "What does ongoing IT care cover?", answer: `All core plans include monitoring, scheduled updates, managed endpoint threat protection and daily backup. ${recurringScope}` },
   { question: "Does unused support time roll over?", answer: `Yes. We credit 50% of unused monthly support once, up to three times your monthly allowance. ${planLimits} We use current hours first. Saved hours never expire. A full bank earns no more time until you use some. Prepaying leaves these limits unchanged. IT Essentials bills requested help separately. Existing agreements keep their terms.` },
   { question: "Can I customize a package?", answer: "Yes. Start with a core plan or a specialized service and tell Chris which computers, accounts, sites or applications need care. You receive a written scope and price before onboarding." },
+  { question: "Can I also keep a full backup on an external drive?", answer: localImageScope },
   { question: "How do backup capacity and recovery history work?", answer: backupScope },
   { question: "How quickly can you restore a file or computer?", answer: recoveryScope },
   { question: "Do routine checks use my support hours?", answer: supportScope },

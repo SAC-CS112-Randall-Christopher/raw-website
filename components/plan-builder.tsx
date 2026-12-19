@@ -7,7 +7,7 @@ import {
   configHref, extraGroups, extras, initialConfig, maxExtraGB, planConflict, platforms, validBackupGB, type PlanConfig,
 } from "../lib/plan-builder";
 import {
-  includedWebProtection, backupGB, backupScope, computerCoverage, corePlans, extraBackup, extraBackupRate, customPackageHref, monthlyMinimum, monthlyPrice, packageHref, platformScope,
+  includedWebProtection, backupGB, backupScope, localImageScope, computerCoverage, corePlans, extraBackup, extraBackupRate, customPackageHref, monthlyMinimum, monthlyPrice, packageHref, platformScope,
   requestedSupport, retainedStorage, rolloverScope, serverOffers, serverSetup, storageLabel,
 } from "../lib/service-catalog";
 import { PlanSummary } from "./plan-summary";
@@ -122,12 +122,13 @@ export function PlanBuilder({ initial, onReview }: { initial: Choice; onReview?:
           <h3>Included with {plan.name}</h3>
           <p>{computerCoverage(plan)} · {retainedStorage(plan)}<br />
             Daily backup · {plan.historyDays}-day history · {requestedSupport(plan)}</p>
-          {plan.id === "business-plus" && <p>Full-machine backups cover two named Windows PCs. Ask Chris about other recovery needs.</p>}
+          {plan.id === "business-plus" && <p>Off-site full-machine backups cover two named Windows PCs. Ask Chris about other recovery needs.</p>}
           <details>
             <summary>Protection, testing and support</summary>
             <p>Managed threat protection, monitoring, scheduled updates and weekly exception reviews. {includedWebProtection} {plan.protectedData} {plan.fileTest} {plan.machineTest}</p>
             <p>Maintenance, reports and scheduled tests are separate from requested help. {rolloverScope(plan)}</p>
             <p>{backupScope}</p>
+            {["windows", "mixed"].includes(config.platform) && <p>{localImageScope}</p>}
           </details>
           {!onReview && !conflict && <Link className="text-link" href={configHref(packageHref(plan), config, term, visit)}>Explore {plan.name}</Link>}
         </div>

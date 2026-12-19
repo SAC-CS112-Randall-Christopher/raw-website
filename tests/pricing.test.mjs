@@ -234,6 +234,23 @@ test("support banks are capped separately from the current allowance on every te
   }
 });
 
+test("core plans distinguish optional local images from off-site Vault coverage", async () => {
+  for (const id of ["it-essentials", "business-care", "business-plus"]) {
+    const html = await render("/packages/" + id);
+    assert.match(html, /Veeam Data Cloud Vault/);
+    assert.match(html, /encrypted full-PC backup/);
+    assert.match(html, /eligible Windows PCs/);
+    assert.match(html, /Restore assistance follows your support agreement/);
+  }
+  for (const path of ["/pricing", "/cloud-backups", "/packages/standalone-managed-file-backup"]) {
+    assert.doesNotMatch(await render(path), /Backblaze/i);
+  }
+  assert.match(await render("/build-your-plan"), /encrypted full-PC backup/);
+  const mac = new URLSearchParams({ config: "business-care:business:3:mac:0:0:0" });
+  assert.doesNotMatch(await render("/build-your-plan?" + mac), /encrypted full-PC backup/);
+  assert.doesNotMatch(await render("/personal-family"), /encrypted full-PC backup/);
+});
+
 test("coverage links keep package, scope and location while choosing a delivery preference", async t => {
   const preselected = { location: "Outside Colorado", quantity: "5", custom: "yes", term: "6" };
   const packageQuery = new URLSearchParams({ ...preselected, offer: "business-plus", delivery: "remote" });

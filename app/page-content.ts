@@ -797,11 +797,11 @@ export const pages: PageContent[] = [
             "linkLabel": "Build your own package"
           },
           {
-            "title": "Backblaze B2 Cloud Storage",
-            "label": "Alternative off-site backup storage",
-            "text": "Keep a backup copy away from the equipment it protects. Where the setup supports it, Object Lock can protect selected copies from changes or deletion for an agreed retention period.",
-            "href": "https://www.backblaze.com/cloud-storage/integrations/veeam",
-            "linkLabel": "See how Backblaze B2 works with Veeam"
+            "title": "Local full-PC backup",
+            "label": "Optional on eligible Windows PCs",
+            "text": "An encrypted image on an approved external drive can help restore Windows, applications and files. Your off-site Vault coverage continues separately. Ask about using your own drive or getting a supplied SSD.",
+            "href": "/pricing#monthly-it-care",
+            "linkLabel": "Compare computer backup options"
           }
         ]
       },
