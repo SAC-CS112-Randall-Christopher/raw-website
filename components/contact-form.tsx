@@ -4,7 +4,7 @@ import { type FormEvent, useEffect, useRef, useState, useSyncExternalStore } fro
 import { contactLocations, contactServiceOptions, deliveryOptions, engagementOptions, inquirySelection, isOutsideOnSiteArea, type InquirySelection } from "../lib/contact-services";
 import { billingTerm, billingTermLabel, billingTerms, launchOffer, monthlyBilling, separateChargeNote } from "../lib/launch-offer";
 import { residentialPlans, residentialExtras, residentialSupportScope, corePlans, customPackageHref, retainedStorage, hostingOffers, offers, packageCombinations, quoteOptionById } from "../lib/service-catalog";
-import { quantityLabel, validQuantity } from "../lib/quote-pricing";
+import { enrollmentField, scopeReview, homeEquipment, type HomeEquipment, quantityLabel, validQuantity } from "../lib/quote-pricing";
 import { configHref, encodeConfig, planConflict, readBuilderQuery } from "../lib/plan-builder";
 import { PlanBuilder } from "./plan-builder";
 import { PlanSummary } from "./plan-summary";
@@ -42,15 +42,39 @@ export function ContactForm() {
   const inFlight = useRef(false);
   const sent = useRef(false);
   const resultRef = useRef<HTMLParagraphElement>(null);
-  const [counts, setCounts] = useState<Record<string, string>>({});
-  const [emailQuote, setEmailQuote] = useState(false);
-  const household = residentialPlans.some(item => item.id === selection.offer);
-  const extras = household ? Object.fromEntries(residentialExtras.map(({ id }) => [id, Number(counts[id] || 0)])) : undefined;
+  const [changedCounts, setCounts] = useState<Record<string, string>>();
+  const counts = changedCounts ?? Object.fromEntries(residentialExtras.map(({ id }) => {
+    const count = query.get(id) ?? "0";
+    return [id, /^(0|[1-9]\d{0,2})$/.test(count) ? count : ""];
+  }));
+  const [emailChoice, setEmailQuote] = useState<boolean>();
+  const emailQuote = emailChoice ?? query.get("emailProtection") === "yes";
+  const household = residentialPlans.find(item => item.id === selection.offer);
+  const [chosen, setDevice] = useState<"computer" | "tablet">();
+  const device = chosen ?? (query.get("homeDevice") === "tablet" ? "tablet" : "computer");
+  const [enrolling, setEnrolling] = useState<string>();
+  const [initialPlan, setInitialPlan] = useState(true);
+  const home: HomeEquipment = {
+    extraComputer: Number(counts.extraComputer || 0), extraTablet: Number(counts.extraTablet || 0),
+    homeDevice: household?.tabletInstead ? device : "computer",
+  };
+  const totalDevices = household ? homeEquipment(household.id, home)!.devices : 0;
+  function newCount(field: string, total: number) {
+    const count = enrolling ?? (initialPlan ? query.get(field) : null) ?? String(total);
+    return /^(0|[1-9]\d{0,3})$/.test(count) ? count : "";
+  }
+  const newDevices = newCount("newDevices", totalDevices);
+  const countError = !!household && (newDevices === "" || Number(newDevices) > totalDevices || Object.values(counts).includes(""));
+  const extras = household && !countError ? { ...home, newDevices: Number(newDevices) } : undefined;
   const selected = quoteOptionById(selection.offer);
   const quantityName = selected && quantityLabel(selected);
   const minimum = selected && "price" in selected ? selected.price?.minimum ?? 1 : 1;
   const validRequestedQuantity = !!selected && validQuantity(selection.quantity, selected, selection.custom);
   const requestedQuantity = validRequestedQuantity ? Number(selection.quantity) : undefined;
+  const directField = requestedQuantity === undefined ? undefined : enrollmentField(selected?.id);
+  const directCount = directField && requestedQuantity !== undefined ? newCount(directField, requestedQuantity) : "";
+  const enrollment = directField && directCount !== "" && requestedQuantity !== undefined && Number(directCount) <= requestedQuantity ? { [directField]: Number(directCount) } : undefined;
+  const review = scopeReview(selected?.id, requestedQuantity);
   const recurring = !!built || selection.engagement === "ongoing";
   const directPlan = corePlans.find(plan => plan.id === selected?.id);
   const messageRequired = !built || built.config.other;
@@ -60,6 +84,8 @@ export function ContactForm() {
   }, [status]);
 
   function changeOffer(id: string) {
+    setInitialPlan(false);
+    setEnrolling(undefined);
     const offer = quoteOptionById(id);
     setSelection(offer
       ? { ...selection, service: offer.service, engagement: "ongoing", offer: offer.id, quantity: "" }
@@ -234,7 +260,13 @@ export function ContactForm() {
         </select>
       </label>
       {household && <fieldset aria-describedby="household-device-note">
-        <legend>Optional devices beyond your plan</legend>
+        <legend>Devices for {household.name}</legend>
+        {household.tabletInstead ? <label>Included device
+          <select name="homeDevice" value={device} onChange={e => setDevice(e.target.value === "tablet" ? "tablet" : "computer")}>
+            <option value="computer">Computer</option><option value="tablet">Tablet · guided help only</option>
+          </select>
+        </label> : <p>{household.devices} included.</p>}
+        <p>Tablet help is guided only. Tablets use your own cloud account and receive no PC agent, monitoring, computer file backup or system image.</p>
         <p id="household-device-note" className="form-note">{residentialSupportScope} Tablet backups use your own Apple or Google account.</p>
         {residentialExtras.map(extra => <label key={extra.id}>{extra.name} (${extra.price.amountCents / 100} each per month)
           <input type="number" name={extra.id} min={0} max={999} step={1} required
@@ -243,6 +275,11 @@ export function ContactForm() {
               if (/^\d{0,3}$/.test(value)) setCounts({ ...counts, [extra.id]: value && String(Number(value)) });
             }} />
         </label>)}
+        <label>New devices to enroll (up to {totalDevices})
+          <input type="number" min={0} max={totalDevices} step={1} required name="newDevices" value={newDevices}
+            onChange={e => { if (/^\d{0,4}$/.test(e.target.value)) setEnrolling(e.target.value && String(Number(e.target.value))); }} />
+        </label>
+        <p className="form-note">Setup applies once per new device. Reduce this number for devices already enrolled.</p>
       </fieldset>}
       {household && <label className="consent">
         <input type="checkbox" name="emailProtection" value="yes" checked={emailQuote}
@@ -276,11 +313,17 @@ export function ContactForm() {
                 value={selection.quantity} aria-describedby="package-details" onChange={event => setSelection({ ...selection, quantity: event.target.value })} />
             </label>
           )}
+          {directField && <label>New {directField === "newServers" ? "physical servers" : "computers"} to enroll (up to {requestedQuantity})
+            <input type="number" name={directField} min={0} max={requestedQuantity} step={1} required value={directCount}
+              onChange={event => { const value = event.target.value; if (/^\d{0,3}$/.test(value)) setEnrolling(value && String(Number(value))); }} />
+            <small>Only new equipment incurs setup. Enter zero if everything is already enrolled.</small>
+          </label>}
           <div id="package-details" aria-live="polite">
+            {review && <p>{review} Prices below cover the published service only.</p>}
             {household && emailQuote && <p><strong>Email protection and backup will be quoted separately.</strong> Any amounts below exclude this add-on.</p>}
-            {selection.quantity && !validRequestedQuantity
+            {countError || (directField && !enrollment) ? <p role="alert">Check the device counts. Enter zero for no extras and count each new device once.</p> : selection.quantity && !validRequestedQuantity
               ? <p>Enter a quantity from {selection.custom ? 1 : minimum} to 999, or leave it blank.</p>
-              : <RecurringPrice extras={extras} option={selected} term={selection.term} quantity={requestedQuantity} custom={selection.custom} />}
+              : <RecurringPrice enrollment={enrollment} partial={!!review || (!!household && emailQuote)} extras={extras} option={selected} term={selection.term} quantity={requestedQuantity} custom={selection.custom} />}
           </div>
           {selection.custom && <p>Describe the changes you’d like in your message.</p>}
           <small>{separateChargeNote} Chris will confirm scope and pricing in writing before service starts.</small>

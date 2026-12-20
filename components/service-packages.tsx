@@ -26,9 +26,9 @@ export function CoreCoverageDetails({ plan }: { plan: CorePlan }) {
 export function CorePlanComparison({ term }: { term: BillingTermId }) {
   return (
     <section className="content-section" id="monthly-it-care" aria-labelledby="monthly-it-care-heading">
-      <h2 id="monthly-it-care-heading">Monthly IT care plans</h2>
-      <p>{platformScope} Every plan includes managed threat protection, monitoring and scheduled updates. {includedWebProtection} Prices are in USD.</p>
-      <Link className="button button-secondary" href={billingHref(customPackageHref, term)}>Build your own package</Link>
+      <h2 id="monthly-it-care-heading">Small Business · Monthly IT care plans</h2>
+      <p>{platformScope} Prices are in USD. Standard setup applies once per newly enrolled computer.</p>
+      <Link className="button button-secondary" href={billingHref(customPackageHref, term)}>Build a custom package</Link> <Link className="text-link" href={billingHref("/whats-included#optional-services", term)}>Add-ons</Link>
       <p>Looking for help at home? <Link className="text-link" href={billingHref("/personal-family", term)}>Compare Personal &amp; Family plans</Link></p>
       <div className="package-grid core-comparison">
         {corePlans.map(plan => (
@@ -39,19 +39,21 @@ export function CorePlanComparison({ term }: { term: BillingTermId }) {
             <p>{computerCoverage(plan)}</p>
             <ul className="card-details">
               <li>Daily backup · {plan.historyDays}-day history</li>
-              <li>Local image option for eligible Windows PCs</li>
+              <li>{plan.fileTest}</li>
               <li>{requestedSupport(plan)}</li>
               {plan.id === "business-plus" && <li>Off-site full-machine backups for two named Windows PCs</li>}
             </ul>
-            <details><summary>Coverage and setup</summary><p>{plan.summary}</p><CoreCoverageDetails plan={plan} />
-              {plan.included.map(detail => <p key={detail}>{detail}</p>)}<p>{plan.extra}</p>
-            </details>
-            <div className="care-links"><Link className="text-link" href={billingHref(packageHref(plan), term)}>Explore {plan.name}</Link>
-              <Link className="text-link" href={customizeHref(plan, undefined, term)!}>Customize {plan.name}</Link>
-              <Link className="button button-primary" aria-label={launchOffer.quote + " for " + plan.name} href={billingHref(offerContactHref(plan), term)}>{launchOffer.quote}</Link></div>
+            <div className="offer-actions">
+              <Link className="button button-primary" aria-label={"Request a quote for " + plan.name} href={billingHref(offerContactHref(plan) + "#inquiry", term)}>Request a quote</Link>
+              <Link className="text-link" aria-label={"See what’s included with " + plan.name} href={billingHref(packageHref(plan), term)}>See what’s included</Link>
+            </div>
           </article>
         ))}
       </div>
+      <h3>On every small business plan</h3>
+      <p>{securityScope} {includedWebProtection}</p>
+      <p>{localImageScope}</p>
+      <Link className="text-link" href={billingHref("/whats-included", term)}>Compare protection, recovery and support</Link>
       <div className="care-custom"><h3>Need a different mix?</h3><p>Choose the computers, people and systems you want covered. Chris will confirm the scope, recurring price, billing term and onboarding costs in writing.</p><Link className="text-link" href={billingHref(customPackageHref, term)}>Build a custom package</Link></div>
       <div className="package-notes">
         <div><h3>Who responds to security alerts?</h3><p>{monitoringScope}</p></div>
@@ -140,7 +142,7 @@ export function packageStructuredOffer(offer: Offer, pageUrl: string, providerId
   return structuredOffer(offer, packageHref(offer), pageUrl, providerId, term, scope);
 }
 
-function structuredOffer(option: QuoteOption, href: string, pageUrl: string, providerId: string, term: BillingTermId, { quantity, custom }: QuoteScope = {}) {
+export function structuredOffer(option: QuoteOption & { description?: string }, href: string, pageUrl: string, providerId: string, term: BillingTermId, { quantity, custom }: QuoteScope = {}) {
   const billing = billingTerm(term) ?? monthlyBilling;
   const quote = quotePricing(option, term, quantity, custom);
   const price = "price" in option ? option.price : undefined;

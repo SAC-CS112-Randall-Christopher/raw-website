@@ -1,23 +1,31 @@
 import { billingTerm, formatCents, monthlyBilling, termChargeNote, type BillingTermId } from "../lib/launch-offer";
 import { minimumUnits, monthlyMinimum, type QuoteOption } from "../lib/service-catalog";
-import { quotePricing } from "../lib/quote-pricing";
+import { quotePricing, type Enrollment, type HomeEquipment } from "../lib/quote-pricing";
 
 type Props = {
   option?: QuoteOption;
   term: BillingTermId;
   quantity?: number;
   custom?: boolean;
-  extras?: Record<string, number>;
+  extras?: HomeEquipment;
+  enrollment?: Enrollment;
+  partial?: boolean;
   className?: string;
 };
 
-export function RecurringPrice({ option, term, quantity, custom, extras, className = "package-price" }: Props) {
+export function RecurringPrice({ option, term, quantity, custom, extras, enrollment, partial, className = "package-price" }: Props) {
   const billing = billingTerm(term) ?? monthlyBilling;
-  const quote = quotePricing(option, billing.id, quantity, custom, extras);
+  const quote = quotePricing(option, billing.id, quantity, custom, extras, enrollment);
   const offer = option && "price" in option ? option : undefined;
   const minimum = offer && minimumUnits(offer);
   const amount = quote.amount;
-  const setup = quote.setup && <p>One-time setup · {quote.setup.label}</p>;
+  const home = quote.setup?.household;
+  const setup = quote.setup && <>
+    <p>One-time setup · {quote.setup.label}</p>
+    {home && extras && <p>{home.computers} computer{home.computers === 1 ? "" : "s"} · {home.tablets} guided tablet{home.tablets === 1 ? "" : "s"}</p>}
+    {amount && quote.setup.totalCents !== undefined && !partial && !quote.from &&
+      <p><strong>{home && !extras ? "Full enrollment example" : "Service plus setup to start"} · {formatCents(amount.totalDueCents)}</strong></p>}
+  </>;
   const cents = (value: number) => formatCents(value, true);
 
   if (!amount) return <div className="recurring-price">

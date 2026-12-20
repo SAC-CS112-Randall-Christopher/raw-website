@@ -29,9 +29,9 @@ export const launchOffer = {
   quote: "Get my launch quote",
 } as const;
 
-export const separateChargeNote = "Onboarding, setup, migration, equipment, one-time and hourly work, travel, taxes, usage and third-party pass-through charges are separate.";
+export const separateChargeNote = "One-time setup is separate from the recurring rate and counted once in any combined total. Migration, equipment, additional work, travel, taxes, usage and third-party pass-through charges are separate.";
 export const serviceCadenceNote = "Prepayment keeps your existing service scope and cadence. Included support time accrues monthly under the usual rollover rules, and backup capacity stays as agreed.";
-export const termChargeNote = "Recurring service only. Setup, equipment and other separately quoted charges are additional.";
+export const termChargeNote = "Prepayment savings apply only to recurring service. Setup stays at the regular rate.";
 
 export const launchOfferFaqs = [
   { question: "When would I pay for a prepaid term?", answer: "Pay the full six- or twelve-month recurring service total upfront after agreeing to a written quote. Monthly billing is available at the regular monthly price." },

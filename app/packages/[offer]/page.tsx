@@ -5,6 +5,7 @@ import { inquiryHref, inquiryQuery, inquirySelection, type InquirySearchParams }
 import { builderQuery, configHref, customizeHref, readBuilderQuery } from "../../../lib/plan-builder";
 import { BillingTermSelector } from "../../../components/launch-promotion";
 import { RecurringPrice } from "../../../components/recurring-price";
+import { enrollmentField, scopeReview } from "../../../lib/quote-pricing";
 import { billingHref, launchOffer, serviceCadenceNote } from "../../../lib/launch-offer";
 import { TerrainPreload } from "../../../components/terrain-preload";
 import { CoreCoverageDetails, packageStructuredOffer } from "../../../components/service-packages";
@@ -40,9 +41,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PackagePage({ params, searchParams }: Props) {
   const offer = offerById((await params).offer);
-  if ((await params).offer === "personal-care") redirect("/personal-family");
-  if (!offer) notFound();
   const paramsQuery = await searchParams;
+  if ((await params).offer === "personal-care") redirect(billingHref("/personal-family", inquirySelection(inquiryQuery(paramsQuery)).term));
+  if (!offer) notFound();
   const query = inquiryQuery(paramsQuery);
   const built = paramsQuery.config !== undefined ? readBuilderQuery(builderQuery(paramsQuery)) : undefined;
   if (paramsQuery.config !== undefined && !built) return <main id="main-content" className="shell plan-page">
@@ -50,12 +51,17 @@ export default async function PackagePage({ params, searchParams }: Props) {
   </main>;
   query.set("offer", offer.id);
   const selection = inquirySelection(query);
+  const field = enrollmentField(offer.id);
+  if (!built && ["newComputers", "newServers"].some(key => query.has(key) && (key !== field || selection[field] === undefined)))
+    return <main id="main-content" className="shell plan-page"><p role="alert">Check the number of new devices. <Link href={billingHref(packageHref(offer), selection.term)}>Review this package</Link></p></main>;
+  const enrollment = built ? built.config : field && selection[field] !== undefined ? { [field]: Number(selection[field]) } : undefined;
   const contactHref = built ? configHref("/contact", built.config, built.term, built.visit) + "#inquiry" : inquiryHref("/contact", selection, "#inquiry");
   const customHref = inquiryHref("/contact", { ...selection, custom: true }, "#inquiry");
   const termHref = built ? configHref(packageHref(offer), built.config, built.term, built.visit) + "#billing-term" : inquiryHref(packageHref(offer), { ...selection, offer: "", service: "", engagement: "" }, "#billing-term");
   const plan = corePlans.find(item => item.id === offer.id);
   const quantity = selection.quantity ? Number(selection.quantity) : undefined;
   const builder = built ? configHref(customPackageHref, built.config, built.term, built.visit) : customizeHref(offer, quantity, selection.term, selection);
+  const review = scopeReview(offer.id, quantity);
   const comparison = billingHref(plan ? "/pricing#monthly-it-care" : "/pricing#specialized-care", selection.term);
   return <main id="main-content">
     <TerrainPreload />
@@ -71,7 +77,8 @@ export default async function PackagePage({ params, searchParams }: Props) {
       </div>
       <div className="care-quote">
         <BillingTermSelector href={termHref} term={selection.term} />
-        <RecurringPrice option={offer} term={selection.term} quantity={quantity} custom={selection.custom} className="care-rate" />
+        {review && <p>{review}</p>}
+        <RecurringPrice enrollment={enrollment} partial={!!review || !!built} option={offer} term={selection.term} quantity={quantity} custom={selection.custom} className="care-rate" />
         {plan && <p>{computerCoverage(plan)}<br />{retainedStorage(plan)} · {plan.historyDays}-day history</p>}
         {offer.id === "critical-workstation-recovery" && <p>Add to a core plan for each selected PC.</p>}
         {built && <p>This page shows the individual service rate. Review your complete package before sending.</p>}
@@ -81,7 +88,10 @@ export default async function PackagePage({ params, searchParams }: Props) {
     </div></header>
     <div className="shell care-body">
       <section className="content-section"><h2>What’s included</h2>
-        {plan && <CoreCoverageDetails plan={plan} />}
+        {plan && <>
+          <CoreCoverageDetails plan={plan} />
+          {!built && !quantity && !selection.custom && <Link className="text-link" href={billingHref("/whats-included?plan=" + plan.id, selection.term)}>How your protection and support work</Link>}
+        </>}
         {offer.included.length > 0 && <ul className="care-inclusions">{offer.included.map(item => <li key={item}>{item}</li>)}</ul>}
         <h3>Scope and extra costs</h3><p>{offer.extra}</p>
         <Link className="text-link" href={built && builder ? builder : customHref}>{built ? "Return to your selections" : "Ask for a custom scope and price"}</Link>

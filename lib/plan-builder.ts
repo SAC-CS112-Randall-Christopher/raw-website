@@ -1,7 +1,7 @@
 import { contactLocation, deliveryOption, type InquirySearchParams } from "./contact-services";
 import { billingHref, billingTerm, type BillingTermId } from "./launch-offer";
-import { corePlans, customPackageHref, extraBackup, serverOffers, specializedOffers, type RecurringOffer } from "./service-catalog";
-import { needsQuantityQuote, quotePricing } from "./quote-pricing";
+import { corePlans, customPackageHref, extraBackup, serverProtectionId, serverOffers, specializedOffers, type RecurringOffer } from "./service-catalog";
+import { enrollmentField, needsQuantityQuote, quotePricing, scopeReview } from "./quote-pricing";
 
 export const platforms = [
   { id: "windows", name: "Windows" },
@@ -27,6 +27,8 @@ export type PlanConfig = {
   plan: string;
   audience: "home" | "business";
   computers: number;
+  newComputers?: number;
+  newServers?: number;
   platform: string;
   extraGB: number;
   extraHours: number;
@@ -49,6 +51,10 @@ export function initialConfig(offer = corePlans[0].id, quantity?: number): PlanC
 // Only catalog choices and counts belong in a shareable URL. Keep notes in the inquiry form.
 export function encodeConfig(config: PlanConfig) {
   const base = [config.plan, config.audience, config.computers, config.platform, config.extraGB, config.extraHours, Number(config.other)];
+  // Keep existing seven-field links valid. Explicit counts can include already enrolled hosts.
+  if (config.newComputers !== undefined || config.newServers !== undefined) {
+    base.push(config.newComputers ?? config.computers, config.newServers ?? config.services[serverProtectionId] ?? 0);
+  }
   return [base.join(":"), ...builderServices.filter(item => Object.hasOwn(config.services, item.id))
     .map(item => item.id + ":" + config.services[item.id])].join(",");
 }
@@ -60,7 +66,7 @@ function validCount(value: string, allowZero = false, max = 999) {
 export function decodeConfig(input: string): PlanConfig | undefined {
   if (!input || input.length > 320) return;
   const [header, ...services] = input.split(",");
-  const [plan, audience, computers, platform, gb, hours, other, overflow] = header.split(":");
+  const [plan, audience, computers, platform, gb, hours, other, newPCs, newHosts, overflow] = header.split(":");
   if (overflow !== undefined || !corePlans.some(item => item.id === plan) ||
     (audience !== "home" && audience !== "business") || !validCount(computers) ||
     !platforms.some(item => item.id === platform) || !validCount(gb, true, maxExtraGB) ||
@@ -73,7 +79,10 @@ export function decodeConfig(input: string): PlanConfig | undefined {
     if (unexpected !== undefined || !offer || Object.hasOwn(quantities, id) || !validCount(count) || (!offer.price && count !== "1")) return;
     quantities[id] = Number(count);
   }
-  return { plan, audience, platform, computers: Number(computers), extraGB: Number(gb), extraHours: Number(hours), other: other === "1", services: quantities };
+  const enrolled = newPCs !== undefined || newHosts !== undefined;
+  if (enrolled && (!validCount(newPCs, true, Number(computers)) || !validCount(newHosts, true, quantities[serverProtectionId] ?? 0))) return;
+  return { plan, audience, platform, computers: Number(computers),
+    ...(enrolled && { newComputers: Number(newPCs), newServers: Number(newHosts) }), extraGB: Number(gb), extraHours: Number(hours), other: other === "1", services: quantities };
 }
 
 export function builderQuery(params: InquirySearchParams) {
@@ -106,8 +115,10 @@ export function configHref(path: string, config: PlanConfig, term: BillingTermId
   return billingHref(path + "?" + query, term);
 }
 
-export function customizeHref(offer: RecurringOffer, quantity: number | undefined, term: BillingTermId, visit?: Visit) {
+export function customizeHref(offer: RecurringOffer, quantity: number | undefined, term: BillingTermId, visit?: Visit & { newComputers?: string; newServers?: string }) {
   const config = initialConfig(offer.id, quantity);
+  const field = enrollmentField(offer.id);
+  if (field && config && visit?.[field] !== undefined) config[field] = Number(visit[field]);
   return config && configHref(customPackageHref, config, term, visit);
 }
 
@@ -124,6 +135,8 @@ export function planQuote(config: PlanConfig, term: BillingTermId) {
   const platform = platforms.find(item => item.id === config.platform)!;
   const items = [{ id: plan.id, quantity: 1 }];
   const scope: string[] = [];
+  const review = scopeReview(plan.id, config.computers, platform.id);
+  if (review) scope.push(review);
   const over = config.computers - plan.computers;
   if (over > 0) scope.push(over + " additional " + (over === 1 ? "computer" : "computers") + " beyond plan capacity");
   if (platform.id === "other") scope.push("Confirm compatibility and coverage for " + platform.name);
@@ -162,6 +175,6 @@ export function planQuote(config: PlanConfig, term: BillingTermId) {
     requested.push({ id: offer.id, name: offer.name, quantity, unit, covered });
   }
   const planBackupGB = plan.storageGB + config.extraGB;
-  const quote = quotePricing({ id: plan.id, name: plan.name, service: plan.service, items }, term, config.computers);
+  const quote = quotePricing({ id: plan.id, name: plan.name, service: plan.service, items }, term, config.computers, false, undefined, config);
   return { plan, platform, requested, scope, quote, planBackupGB };
 }

@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { billingTerms, billingTermLabel, formatCents, serviceCadenceNote, type BillingTermId } from "../lib/launch-offer";
+import { billingHref, billingTerms, billingTermLabel, formatCents, serviceCadenceNote, type BillingTermId } from "../lib/launch-offer";
 import {
   configHref, extraGroups, extras, initialConfig, maxExtraGB, planConflict, platforms, validBackupGB, type PlanConfig,
 } from "../lib/plan-builder";
 import {
   includedWebProtection, backupGB, backupScope, localImageScope, computerCoverage, corePlans, extraBackup, extraBackupRate, customPackageHref, monthlyMinimum, monthlyPrice, packageHref, platformScope,
-  requestedSupport, retainedStorage, rolloverScope, serverOffers, serverSetup, storageLabel,
+  requestedSupport, retainedStorage, rolloverScope, serverProtectionId, serverOffers, serverSetup, storageLabel,
 } from "../lib/service-catalog";
 import { PlanSummary } from "./plan-summary";
 
@@ -67,7 +67,7 @@ export function PlanBuilder({ initial, onReview }: { initial: Choice; onReview?:
   function change(patch: Partial<PlanConfig>, nextTerm = term) {
     const next = { ...config, ...patch };
     setChoice({ config: next, term: nextTerm });
-    if (!onReview) {
+    if (!onReview && !planConflict(next)) {
       window.history.replaceState(window.history.state, "", configHref(customPackageHref, next, nextTerm, visit));
     }
   }
@@ -75,26 +75,29 @@ export function PlanBuilder({ initial, onReview }: { initial: Choice; onReview?:
     const services = { ...config.services };
     if (quantity === undefined) delete services[id];
     else services[id] = quantity;
-    change({ services });
+    change({ services, ...(id === serverProtectionId && quantity === undefined && { newServers: undefined }) });
   }
 
   return <div className="plan-layout">
     <div className="plan-steps">
       <section id="choose-care" tabIndex={-1}>
         <h2><span>01</span> Choose what needs care</h2>
+        <p>This builder prices business plans. For device-based home plans, <Link className="text-link" href={billingHref("/personal-family", term)}>compare Personal &amp; Family</Link>.</p>
         <div className="plan-fields">
           <label>Use
             <select value={config.audience} onChange={event => change({ audience: event.target.value === "home" ? "home" : "business" })}>
-              <option value="home">Personal / home</option><option value="business">Business</option>
+              <option value="home">Business plan for home use</option><option value="business">Business</option>
             </select>
           </label>
           <Count label="Computers" value={config.computers} onChange={computers => change({ computers })} />
+          <Count label="New computers to enroll" min={0} max={config.computers} value={config.newComputers ?? config.computers} onChange={newComputers => change({ newComputers })} />
           <label>Platform
             <select value={config.platform} onChange={event => change({ platform: event.target.value })}>
               {platforms.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select>
           </label>
         </div>
+        <p className="plan-help">Count each newly enrolled computer and physical server once for setup. New counts start at the full total. Reduce them for existing equipment. Check both numbers after a change.</p>
         <p className="plan-help">{config.platform !== "other"
           ? platformScope + " Chris checks the operating system version during setup."
           : "Chris will confirm compatibility, recovery coverage and pricing for your devices with the quote."}</p>
@@ -173,6 +176,8 @@ export function PlanBuilder({ initial, onReview }: { initial: Choice; onReview?:
                 <p>{offer.description}</p>
                 {offer.price && <Count label={vm ? "Number of VMs for " + offer.name : "Number of physical servers"}
                   value={count} onChange={n => updateService(offer.id, n)} />}
+                {offer.id === serverProtectionId && <Count label="New physical servers to enroll" min={0} max={count}
+                  value={config.newServers ?? count} onChange={newServers => change({ newServers })} />}
                 {vm && count > 1 && <p>Only the first VM of this size is priced. Chris will quote the additional VMs.</p>}
                 {!offer.price && <p>Describe your workload in the inquiry notes.</p>}
               </div>}

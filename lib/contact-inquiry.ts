@@ -1,13 +1,13 @@
 import { contactLocation, contactServiceLabel, deliveryOption, engagementLabel, inquirySelection, isOutsideOnSiteArea } from "./contact-services";
 import { billingTerm, currency, formatCents, launchOffer, monthlyBilling, separateChargeNote } from "./launch-offer";
-import { needsQuantityQuote, quantityLabel, quotePricing, validQuantity } from "./quote-pricing";
+import { enrollmentField, scopeReview, type Enrollment, homeEquipment, type HomeEquipment, needsQuantityQuote, quantityLabel, quotePricing, validQuantity } from "./quote-pricing";
 import { decodeConfig, planConflict, planQuote } from "./plan-builder";
-import { residentialPlans, residentialExtras, corePlans, monthlyMinimum, quoteOptionById } from "./service-catalog";
+import { residentialPlans, residentialExtras, serverProtectionId, corePlans, monthlyMinimum, quoteOptionById } from "./service-catalog";
 import { acquisitionCampaigns, marketingCampaigns, marketingChannels, publicMarketingPath } from "./marketing-events";
 import { handleWebsiteSubmission, submissionText, type WebsiteIntake } from "./website-submission";
 
 const quoteOverrideFields = [
-  "price", "price_cents", "discount", "discount_percent", "discount_bps", "coupon", "promotion_id",
+  "new_computers", "new_servers", "home_equipment", "residential_extras", "service_plus_setup_cents", "price", "price_cents", "discount", "discount_percent", "discount_bps", "coupon", "promotion_id",
   "regular_monthly_cents", "term_subtotal_cents", "discount_cents", "service_total_cents",
   "monthly_equivalent_cents", "quote_lines", "total_due_cents", "published_price_basis", "pricing_status",
   "requested_additional_backup_gb", "plan_backup_gb", "server_setup", "requested_services",
@@ -44,26 +44,48 @@ function inquiryPayload(fields: Record<string, unknown>) {
     offer: suppliedOffer, quantity: suppliedQuantity, custom: text("custom", 8), term: billing.id,
   }));
   const option = quoteOptionById(selection.offer);
+  if (!config && option && ((fields.service && fields.service !== option.service) ||
+      (fields.engagement && fields.engagement !== "ongoing"))) return null;
+  if (fields.custom !== undefined && (fields.custom !== "yes" || !selection.custom)) return null;
   const recurring = selection.engagement === "ongoing";
   if ((!recurring && billing.id !== monthlyBilling.id) || (suppliedTerm && suppliedOffer && !option)) return null;
   if (suppliedQuantity && (!option || !validQuantity(suppliedQuantity, option, selection.custom))) return null;
 
   const quantity = selection.quantity ? Number(selection.quantity) : undefined;
+  const enrollment: Enrollment = {};
+  for (const field of ["newComputers", "newServers"] as const) {
+    if (!Object.hasOwn(fields, field)) continue;
+    const count = fields[field];
+    if (building || field !== enrollmentField(option?.id) || quantity === undefined ||
+      typeof count !== "string" || !/^(0|[1-9]\d{0,2})$/.test(count) || Number(count) > quantity) return null;
+    enrollment[field] = Number(count);
+  }
   const plan = corePlans.find(item => item.id === option?.id);
   // Older forms combined phones and tablets. Never reinterpret a device choice.
   if (Object.hasOwn(fields, "extraMobile")) return null;
   const household = residentialPlans.some(item => item.id === option?.id);
   const emailQuote = Object.hasOwn(fields, "emailProtection");
   if (emailQuote && (!household || fields.emailProtection !== "yes")) return null;
-  const partial = Boolean(built?.scope.length) || emailQuote;
-  const extras: Record<string, number> = {};
+  const review = !built && scopeReview(option?.id, quantity);
+  const partial = Boolean(built?.scope.length || review || emailQuote);
+  const extras: HomeEquipment = {};
+  if (Object.hasOwn(fields, "homeDevice")) {
+    if (!residentialPlans.find(item => item.id === option?.id)?.tabletInstead ||
+        (fields.homeDevice !== "computer" && fields.homeDevice !== "tablet")) return null;
+    extras.homeDevice = fields.homeDevice === "tablet" ? "tablet" : "computer";
+  }
   for (const { id } of residentialExtras) {
     if (!Object.hasOwn(fields, id)) continue;
     const count = fields[id];
     if (!household || typeof count !== "string" || !/^(0|[1-9]\d{0,2})$/.test(count)) return null;
     extras[id] = Number(count);
   }
-  const quote = built?.quote ?? (recurring ? quotePricing(option, billing.id, quantity, selection.custom, household ? extras : undefined) : undefined);
+  if (Object.hasOwn(fields, "newDevices")) {
+    if (!household || !option || typeof fields.newDevices !== "string" || !/^(0|[1-9]\d{0,3})$/.test(fields.newDevices)
+        || Number(fields.newDevices) > homeEquipment(option.id, extras)!.devices) return null;
+    extras.newDevices = Number(fields.newDevices);
+  }
+  const quote = built?.quote ?? (recurring ? quotePricing(option, billing.id, quantity, selection.custom, household ? extras : undefined, enrollment) : undefined);
   const amount = quote?.amount;
   const monthly = billing.id === monthlyBilling.id;
   const landing = publicMarketingPath(text("website_landing_page", 160));
@@ -81,12 +103,20 @@ function inquiryPayload(fields: Record<string, unknown>) {
     service: contactServiceLabel(selection.service), service_id: selection.service || "general",
     engagement: engagementLabel(selection.engagement), engagement_id: selection.engagement || "general",
     ...(quote?.setup && {
+      ...(quote.setup.household && { home_equipment: JSON.stringify(quote.setup.household) }),
+      ...(quote.setup.totalCents !== undefined && amount && !partial && !quote.from && {
+        service_plus_setup_cents: amount.serviceTotalCents + quote.setup.totalCents,
+      }),
       ...(quote.setup.deviceLine && { setup: quote.setup.deviceLine }),
       ...(quote.setup.serverLine && { server_setup: quote.setup.serverLine }),
       ...(quote.setup.totalCents !== undefined && { setup_total_cents: quote.setup.totalCents }),
     }),
+    ...(review && { unresolved_scope: review }),
+    ...(!built && enrollment.newComputers !== undefined && { new_computers: enrollment.newComputers }),
+    ...(!built && enrollment.newServers !== undefined && { new_servers: enrollment.newServers }),
     ...(plan && { included_retained_backup_gb: plan.storageGB, included_computers: plan.computers }),
     ...(built && config && {
+      new_computers: config.newComputers ?? config.computers, new_servers: config.newServers ?? config.services[serverProtectionId] ?? 0,
       audience: config.audience, platform: built.platform.name, platform_id: built.platform.id,
       requested_additional_backup_gb: config.extraGB, plan_backup_gb: built.planBackupGB,
       additional_support_hours_per_month: config.extraHours,
@@ -96,7 +126,7 @@ function inquiryPayload(fields: Record<string, unknown>) {
     ...(option && {
       ...(emailQuote && { unresolved_scope: "Email protection and backup requested separately. Confirm account eligibility, recovery options and cost before quoting." }),
       ...(household && { residential_extras: JSON.stringify(extras) }),
-      package: option.name, package_id: option.id, published_price_basis: partial ? "Known recurring subtotal only · " + quote?.basis : quote?.basis,
+      package: option.name, package_id: option.id, published_price_basis: partial && !review ? "Known recurring subtotal only · " + quote?.basis : quote?.basis,
       ...("price" in option && monthlyMinimum(option) && { package_minimum: monthlyMinimum(option) }),
       ...(quantity !== undefined && { requested_quantity: quantity, quantity_label: built ? "Requested computers" : quantityLabel(option) }),
       ...(quantity !== undefined && needsQuantityQuote(option, quantity) && { scope_note: "Requested quantity needs a separate scope quote." }),

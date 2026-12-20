@@ -221,11 +221,11 @@ export const packageCombinations: readonly PackageCombination[] = [
 export type QuoteOption = RecurringOffer | PackageCombination;
 export const residentialPlans = [
   { id: "residential-personal", name: "Residential Personal", service: "it", price: monthly(59_00),
-    members: "One person", devices: "One supported computer or tablet", backupGB: 256,
+    includedComputers: 1, tabletInstead: true, devices: "One supported computer or tablet", backupGB: 256,
     support: "15 minutes of scheduled remote help each month", scheduling: "Standard scheduling" },
   { id: "residential-family", name: "Residential Family", service: "it", price: monthly(99_00),
-    members: "Up to two people", devices: "One supported computer", backupGB: 512,
-    support: "30 minutes of shared, scheduled remote help each month", scheduling: "Priority scheduling and a quarterly check-in" },
+    includedComputers: 2, tabletInstead: false, devices: "Two supported computers", backupGB: 512,
+    support: "30 minutes of shared, scheduled remote help each month", scheduling: "Priority scheduling and a quarterly check-in within that time" },
 ] as const;
 
 export const residentialSupportScope = "Extra devices share the plan’s monthly support time. Covered computers share one backup allowance.";
@@ -291,13 +291,13 @@ export function offerContactHref(offer: QuoteOption, custom = false) {
   return `/contact?${query}`;
 }
 
-export const localImageScope = "Ask about an encrypted full-PC backup on a compatible external drive. For eligible Windows PCs, standard setup includes this option at no extra monthly charge once we verify the drive and backup configuration. Bring your own drive or request a quote for a RAW-supplied SSD. The drive must be connected for local backups. Restore assistance follows your support agreement.";
+export const localImageScope = "Already have an external drive? Ask for a compatibility review for an encrypted full-PC backup. For eligible Windows PCs, standard setup adds no monthly service fee after we verify the drive, encryption, recovery key handling and backup configuration. Keep the drive connected for backups. Hardware costs extra, including a RAW-supplied encrypted SSD. Restore assistance follows your support agreement.";
 export const backupScope = "Capacity is shared across covered computers and counts retained versions and protected data. Live storage, file sync and application storage are separate. Onboarding records the folders and computers covered, required capacity and how far back you can recover. History builds from the first successful backup. Extra computer backup is available on core plans for " + extraBackupRate + ". We agree on additional capacity or coverage before changing the scope.";
 export const recoveryScope = "The backup schedule says how often we run a job. Restore time depends on available hardware, connectivity, data volume, applications and the conditions we can test. A representative recovery exercise checks one agreed scenario, and other machines remain on their scheduled checks.";
 export const platformScope = "Supported Windows, Mac and Linux desktops and laptops qualify at the same plan price.";
-export const includedWebProtection = "Every plan includes safer browsing setup at no extra charge. Where supported, we configure Quad9 DNS to block known malicious sites, enable built-in phishing and download warnings, and set up uBlock Origin Lite to filter ads that can lead to scams. In Microsoft Edge, we also enable Scareware Blocker to help spot fake full-screen security alerts.";
+export const includedWebProtection = "Safer browsing setup is available on eligible computers at no extra charge. Where supported, we review Quad9 DNS, phishing and download warnings, uBlock Origin Lite and Microsoft Edge Scareware Blocker with you. Existing managed settings may limit changes. Setup does not include continuous checks of every browser profile.";
 export const securityScope = "Managed endpoint threat protection and scheduled security updates on covered computers.";
-export const monitoringScope = "Huntress analysts monitor enrolled endpoints for threats around the clock. RAW reviews alerts, coordinates follow-up and helps you during the support hours in your agreement.";
+export const monitoringScope = "Where licensed and activated, Huntress analysts monitor enrolled computers for threats around the clock. RAW reviews alerts and coordinates follow-up during the support hours in your agreement.";
 const bankLimit = (plan: CorePlan) => plan.supportHours * 3;
 const planLimits = corePlans.filter(plan => plan.supportHours > 0)
   .map(plan => `${plan.name} can bank up to ${bankLimit(plan)} hours.`).join(" ");
@@ -307,10 +307,17 @@ export function rolloverScope(plan: CorePlan) {
   return `Bank 50% of each month’s unused remote support time, up to ${bankLimit(plan)} banked hours. Banked time never expires. Your current month’s allowance is separate.`;
 }
 
+// Quote illustration only. Signed allowances and month-end posting belong to the agreement.
+export function monthEndCredit(plan: CorePlan, currentUsedMinutes: number, bankMinutes: number) {
+  const allowance = plan.supportHours * 60;
+  if (![currentUsedMinutes, bankMinutes].every(n => Number.isFinite(n) && n >= 0)) throw new RangeError("Invalid minutes");
+  return Math.max(0, Math.min((allowance - currentUsedMinutes) / 2, bankLimit(plan) * 60 - bankMinutes));
+}
+
 export function rolloverDetail(plan: CorePlan) {
   if (!plan.supportHours) return "";
   const minutes = plan.supportHours * 60;
-  return `We use this month’s hours first, then saved time. With a full bank, you have ${plan.supportHours + bankLimit(plan)} hours available in total. If you use 20 of your ${minutes} monthly minutes, you can save up to ${(minutes - 20) / 2} minutes. We credit only the room left in your bank at month-end. Any excess is lost. Your monthly summary shows time earned, used and remaining.`;
+  return `We use this month’s hours first, then saved time. With a full bank, you have ${plan.supportHours + bankLimit(plan)} hours available in total. If you use 20 of your ${minutes} monthly minutes, you can save up to ${monthEndCredit(plan, 20, 0)} minutes. We credit only the room left in your bank at month-end. Saved time earns no further credit. Any excess is lost. Your monthly summary shows time earned, used and remaining.`;
 }
 export const supportScope = "Scheduled maintenance, reporting and the listed recovery tests are included separately from requested remote support. Incident response and recovery outside routine care use applicable support hours or an agreed additional charge.";
 export const recurringScope = "We collect automated alerts, review actionable backup and outage alerts on agreed support days, and review device, update and backup exceptions each week. Care and Plus also review recurring failures and growing storage use. Plus checks critical-machine readiness. Your written agreement sets support days and response expectations.";
