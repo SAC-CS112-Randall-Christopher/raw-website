@@ -302,3 +302,16 @@ test("Microsoft 365 offboarding guide reflects approved access and is reachable 
   for (const link of ["/it-services", "/contact?service=it", "/insights/business-email-domain-handoff-checklist"]) assert.ok(html.includes(`href="${link}"`));
   for (const page of ["/insights", "/insights/business-email-domain-handoff-checklist"]) assert.ok((await render(page)).includes(`href="${route}"`));
 });
+
+test("external sharing checklist has canonical Article metadata and two incoming links", async () => {
+  const route = "/insights/external-file-sharing-checklist";
+  const html = await render(route);
+  const article = schemas(html).find(node => node["@type"] === "Article");
+  assert.equal(article.datePublished, "2026-12-20");
+  assert.equal(article.mainEntityOfPage, `https://randallautomationworks.com${route}`);
+  assert.match(html, /https:\/\/randallautomationworks\.com\/insights\/external-file-sharing-checklist/);
+  assert.match(html, /another authorized test identity/);
+  assert.match(html, /support\.google\.com\/drive/);
+  assert.match(html, /learn\.microsoft\.com\/sharepoint/);
+  for (const page of ["/insights", "/insights/microsoft-365-employee-offboarding-checklist"]) assert.ok((await render(page)).includes(`href="${route}"`));
+});

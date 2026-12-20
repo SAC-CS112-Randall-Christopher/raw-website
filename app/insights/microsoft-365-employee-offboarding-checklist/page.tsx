@@ -19,7 +19,7 @@ export default function Page() {
     headline: guide.title,
     description: guide.description,
     datePublished: published,
-    dateModified: published,
+    dateModified: guide.dateModified,
     author: { "@id": siteUrl + "/#business" },
     publisher: { "@id": siteUrl + "/#business" },
   };
@@ -41,6 +41,7 @@ export default function Page() {
             <nav><a href="#scope">Decide what stays</a><a href="#access">Close access and hand off work</a><a href="#test">Test the handoff</a><a href="#receipt">Verify before retiring the account</a></nav>
           </aside>
           <div className="article-body">
+            <p>Working with a named outside accountant or vendor instead? Use the <Link href="/insights/external-file-sharing-checklist">external file sharing checklist</Link>.</p>
         <section id="scope">
           <h2>Decide what the business needs to keep</h2>
           <p>When an employee leaves, your IT provider should solve two separate problems: stop that person’s access at the agreed time, and keep approved work available to the people taking it over. Deleting a user or reclaiming a license does not, by itself, do both.</p>
