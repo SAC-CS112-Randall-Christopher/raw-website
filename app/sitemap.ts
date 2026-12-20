@@ -49,7 +49,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: base + affiliateProgramPath, changeFrequency: "monthly", priority: .6, lastModified: "2026-12-07" },
     { url: `${base}/demos`, changeFrequency: "monthly", priority: .6, lastModified: "2026-12-10" },
     { url: `${base}/gis-modernization`, changeFrequency: "monthly", priority: .9, lastModified: "2026-12-07" },
-    { url: `${base}/insights`, changeFrequency: "weekly", priority: .7, lastModified: "2026-12-13" },
+    { url: `${base}/insights`, changeFrequency: "weekly", priority: .7, lastModified: "2026-12-20" },
     ...Object.values(itCareGuides).map(guide => ({ url: base + "/insights/" + guide.slug, changeFrequency: "monthly" as const, priority: .8, lastModified: "dateModified" in guide ? guide.dateModified : guide.date })),
     { url: `${base}/insights/quote-to-job-handoff-checklist`, changeFrequency: "monthly", priority: .9, lastModified: "2026-11-29" },
     { url: `${base}/insights/offline-field-inspection-sync-checklist`, changeFrequency: "monthly", priority: .9, lastModified: "2026-11-22" },

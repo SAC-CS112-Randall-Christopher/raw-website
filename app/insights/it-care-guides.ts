@@ -2,9 +2,19 @@ import { launchOffer } from "../../lib/launch-offer";
 import { backupScope, computerCoverage, corePlans, monthlyPrice, recoveryScope, supportScope } from "../../lib/service-catalog";
 
 export const itCareGuides = {
+  externalSharing: {
+    slug: "external-file-sharing-checklist",
+    date: "2026-12-20",
+    category: "Cloud files and access",
+    title: "External File Sharing Checklist for Small Businesses",
+    description: "Share files with an outside accountant or vendor without exposing the whole folder. Check guest access, verify what opens and plan how to remove it.",
+    sections: [],
+    next: { href: "/microsoft-365-google-workspace", label: "Explore Microsoft 365 and Google Workspace support" },
+  },
   offboarding: {
     slug: "microsoft-365-employee-offboarding-checklist",
     date: "2026-12-13",
+    dateModified: "2026-12-20",
     category: "Microsoft 365 and IT support",
     title: "Microsoft 365 Employee Offboarding Checklist for Small Businesses",
     description: "Plan a Microsoft 365 offboarding that blocks former access while preserving business email, active work and the right people’s access to shared files.",
