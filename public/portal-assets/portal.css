@@ -53,6 +53,17 @@ details+details{margin-top:.65rem}
 details summary{cursor:pointer;font-weight:750;padding:.35rem 0;color:var(--blue)}
 pre,.message{white-space:pre-wrap;overflow-wrap:anywhere}
 pre{font-size:.85rem}
+.inquiry{overflow-wrap:anywhere}
+.submission{border-top:1px solid var(--line)}
+.submission summary{min-height:44px;align-content:center}
+.submission h3{font-size:1rem;color:var(--copper);margin:1rem 0 .25rem}
+.submission dl{margin:0 0 1rem}
+.submission dl>div{display:grid;grid-template-columns:min(36%,13rem) minmax(0,1fr);gap:.15rem .85rem;padding:.55rem 0;border-bottom:1px solid var(--line)}
+.submission dt{color:var(--muted);font-size:.9rem}
+.submission dd{margin:0;white-space:pre-wrap;font-weight:600;font-variant-numeric:tabular-nums}
+.submission details+details{margin:0;border-top:1px solid var(--line)}
+@media(max-width:40rem){.submission dl>.long-value{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:22rem){.submission dl>div{grid-template-columns:minmax(0,1fr)}}
 .thread{padding:0;list-style:none;display:grid;gap:.65rem}
 .thread li{border:1px solid var(--line);border-radius:.55rem;padding:.7rem}
 .thread time{color:var(--muted);margin-left:.6rem;font-size:.9rem}
