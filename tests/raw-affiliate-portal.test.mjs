@@ -422,6 +422,45 @@ test("portal mail follows saved events to the correct inbox once, including an i
   assert.equal((await f.visit("/portal/analytics", partner)).status, 404);
 });
 
+test("owner sees the original inquiry and quote even when the package has since changed", async t => {
+  const f = await environment(t);
+  const owner = (await f.signup("owner-google-subject", ownerEmail)).cookie;
+  const id = randomUUID();
+  const original = JSON.stringify({
+    name: "Sample Visitor", email: "visitor@example.invalid", phone: "", message: "Call after 3\n<sample>",
+    package: "Personal Care", included_computers: 1, included_retained_backup_gb: 512,
+    recurring_service_total: "$99 per month", discount_bps: 0, service: "IT Setup & Support",
+    quote_lines: JSON.stringify([{ name: "Care & support", quantity: 1, serviceTotalCents: 9900 }]),
+    historical_note: "Kept exactly",
+  });
+  f.portal.raw.prepare(`INSERT INTO portal_intake
+    (id, source, channel, source_method, attribution, name, email, business, message, permission,
+     original_json, received_at, received_day, request_hash)
+    VALUES (?, 'website', 'direct', 'unknown', 'none', 'Sample Visitor', 'visitor@example.invalid', '',
+      'Call after 3', 'Consented', ?, '2026-12-01T10:00:00Z', '2026-12-01', 'fixture')`).run(id, original);
+  const view = async () => (await f.visit("/portal/referrals/" + id, owner)).text();
+  const html = await view();
+  assert.match(html, /<dt>Package<\/dt><dd>Personal Care<\/dd>/);
+  assert.match(html, /<dd>512 GB<\/dd>/);
+  assert.match(html, /<dd>\$99 per month<\/dd>/);
+  assert.match(html, /<dd>0%<\/dd>/);
+  assert.match(html, /<dt>Phone<\/dt><dd>Not provided<\/dd>/);
+  assert.match(html, /Call after 3\n&lt;sample&gt;/);
+  assert.match(html, /Care &amp; support<\/dt><dd>Qty 1 · \$99\.00/);
+  assert.match(html, /<summary>Raw JSON<\/summary><pre>.*Kept exactly/);
+  assert.equal(f.portal.raw.prepare("SELECT original_json FROM portal_intake WHERE id=?").get(id).original_json, original);
+
+  const update = f.portal.raw.prepare("UPDATE portal_intake SET original_json=? WHERE id=?");
+  update.run(JSON.stringify({ pricing_status: "scope_quote_required", recurring_service_total: "Known subtotal only · $49 per month",
+    unresolved_scope: "Confirm storage", quote_lines: "unreadable" }), id);
+  const partial = await view();
+  assert.match(partial, /<dd>Known subtotal only · \$49 per month<\/dd>/);
+  assert.match(partial, /<dd>Confirm storage<\/dd>/);
+  assert.doesNotMatch(partial, /<h3>Quote items/);
+  update.run("Old note </pre>", id);
+  assert.match(await view(), /<pre>Old note &lt;\/pre&gt;<\/pre>/);
+});
+
 test("ordinary partner and owner actions isolate referrals and return accurate cash and commission evidence", async t => {
   const f = await environment(t);
   const owner = (await f.signup("owner-google-subject", ownerEmail)).cookie;
@@ -568,6 +607,11 @@ test("ordinary partner and owner actions isolate referrals and return accurate c
   const intake = f.portal.raw.prepare("SELECT affiliate_id, channel FROM portal_intake WHERE id = ?").get(submitted.submission_id);
   assert.equal(intake.affiliate_id, b.id);
   assert.equal(intake.channel, "google");
+  const linked = "/portal/referrals/" + submitted.submission_id;
+  assert.match(await (await f.visit(linked, owner)).text(), /<dt>Location<\/dt><dd>Montrose<\/dd>/);
+  const partnerDetail = await f.visit(linked, b.cookie);
+  assert.equal(partnerDetail.status, 200);
+  assert.doesNotMatch(await partnerDetail.text(), /Original submission values|site@example.invalid|Raw JSON|Can we discuss device care/);
   // Simulate a retry of an inquiry that reached the prior Worker but lost its response.
   for (const link of ["", "linkedin"]) {
     const form = { ...submitted, referral_code: "", submission_id: randomUUID(), contact_source: link,

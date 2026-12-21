@@ -319,6 +319,106 @@ function paymentForm(item: Intake) {
 type Payment = { id: string; reference: string; period: string; plan: string; term: keyof typeof termLabels; cents: number; award_cents: number; cleared_day: string; due_day: string | null; payout_id: string | null; classification: string; note: string; resolution: string | null };
 const paymentLabels: Record<string, string> = { earned: "Qualified", "service-only": "Service cash", excluded: "Excluded charge", review: "Needs review" };
 
+// Website forms store some collections as JSON strings inside the original payload.
+function readSubmissionValue(value: unknown): unknown {
+  if (typeof value !== "string") return value;
+  try { return JSON.parse(value); } catch { return null; }
+}
+
+function isSubmissionRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function submittedText(value: unknown) {
+  if (typeof value === "string") return value.trim();
+  return typeof value === "number" && Number.isFinite(value) ? String(value) : "";
+}
+
+function submissionGroup(title: string, fields: [string, unknown][]) {
+  const rows = fields.map(([label, value]) => {
+    const text = submittedText(value);
+    if (!text) return "";
+    const wide = text.length > 32 || text.includes("\n") || text.includes("@");
+    return `<div${wide ? ' class="long-value"' : ""}><dt>${h(label)}</dt><dd>${h(text)}</dd></div>`;
+  }).join("");
+  if (!rows) return "";
+  return (title ? `<h3>${h(title)}</h3>` : "") + `<dl>${rows}</dl>`;
+}
+
+function submissionLines(title: string, value: unknown) {
+  const items = readSubmissionValue(value);
+  if (!Array.isArray(items)) return "";
+  const rows: [string, string][] = [];
+  for (const item of items) {
+    if (!isSubmissionRecord(item)) continue;
+    const name = submittedText(item.name) || submittedText(item.id);
+    if (!name) continue;
+    const quantity = submittedText(item.quantity);
+    const unit = submittedText(item.unit);
+    const covered = submittedText(item.covered);
+    const cents = item.serviceTotalCents;
+    const price = typeof cents === "number" && Number.isSafeInteger(cents)
+      ? (item.from === true ? "From " : "") + money(cents) : "";
+    const countLabel = quantity && (unit ? quantity + " × " + unit : "Qty " + quantity);
+    rows.push([name, [countLabel, covered && covered + " covered", price].filter(Boolean).join(" · ")]);
+  }
+  return submissionGroup(title, rows);
+}
+
+function originalSubmission(item: Intake) {
+  const original = item.original_json;
+  if (!original) return "";
+  const raw = `<pre>${h(original)}</pre>`;
+  if (item.source !== "website") return `<details><summary>Permission record</summary>${raw}</details>`;
+  const data = readSubmissionValue(original);
+  const summary = '<details class="submission"><summary>Original submission values</summary>';
+  if (!isSubmissionRecord(data)) return summary + raw + "</details>";
+
+  // Use the saved terms, including historical prices and any subtotal qualifiers.
+  const gb = (value: unknown) => {
+    const size = submittedText(value);
+    return size && size + " GB";
+  };
+  const discount = typeof data.discount_bps === "number" ? data.discount_bps / 100 + "%" : "";
+  const savedExtras = readSubmissionValue(data.residential_extras);
+  const extras = isSubmissionRecord(savedExtras) ? savedExtras : {};
+  const request = submissionGroup("Service request", [
+    ["Service", data.service], ["Engagement", data.engagement], ["Package", data.package],
+    ["Delivery", data.delivery], ["Coverage area", data.delivery_note],
+    [submittedText(data.quantity_label) || "Quantity", data.requested_quantity],
+    ["Computers included", data.included_computers], ["Backup included", gb(data.included_retained_backup_gb)],
+    ["Extra computers", extras.extraComputer], ["Extra tablets", extras.extraTablet],
+    ["Platform", data.platform], ["Extra backup", gb(data.requested_additional_backup_gb)],
+    ["Total backup", gb(data.plan_backup_gb)], ["Extra hours per month", data.additional_support_hours_per_month],
+  ]);
+  const pricing = submissionGroup("Pricing at submission", [
+    ["Status", data.pricing_status === "scope_quote_required" ? "Written quote required" : ""],
+    ["Service amount", data.recurring_service_total], ["Billing", data.billing], ["Discount", discount],
+    ["Setup", data.setup], ["Server setup", data.server_setup], ["Minimum", data.package_minimum],
+    ["Needs review", data.unresolved_scope], ["Scope", data.scope_note],
+  ]);
+  const contact = submissionGroup("Contact", [
+    ["Name", data.name], ["Email", data.email], ["Phone", data.phone === "" ? "Not provided" : data.phone],
+    ["Organization", data.organization], ["Location", data.location], ["Message", data.message], ["Consent", data.consent],
+  ]);
+  const breakdown = submissionLines("Quote items", data.quote_lines)
+    + submissionLines("Requested services", data.requested_services)
+    + submissionLines("Package components", data.package_components)
+    + submissionGroup("Terms", [
+      ["Quote type", data.inquiry_type], ["Price basis", data.published_price_basis],
+      ["Offer", data.promotion], ["Pricing notes", data.pricing_note], ["Separate charges", data.separate_charges],
+    ]);
+  const source = submissionGroup("", [
+    ["Source", data.website_source], ["Landing page", data.website_landing_page],
+    ["Campaign", data.website_campaign], ["Service link", data.website_service_link],
+  ]);
+  if (!request && !pricing && !contact && !breakdown && !source) return summary + raw + "</details>";
+  return summary + request + pricing + contact
+    + (breakdown ? `<details><summary>Quote breakdown and terms</summary>${breakdown}</details>` : "")
+    + (source ? `<details><summary>Website source</summary>${source}</details>` : "")
+    + `<details><summary>Raw JSON</summary>${raw}</details></details>`;
+}
+
 export async function referralView(db: D1Database, actor: Actor, url: URL, id: string | null, crmOrigin: string | null) {
   const forOwner = actor.role === "owner";
   const affiliate = actor.role === "affiliate" ? actor.affiliate : null;
@@ -346,9 +446,11 @@ export async function referralView(db: D1Database, actor: Actor, url: URL, id: s
   const item = await record<Intake>(db, `SELECT i.*, a.name AS affiliate_name FROM portal_intake i
     LEFT JOIN portal_affiliates a ON a.id = i.affiliate_id WHERE i.id = ? AND (? IS NULL OR i.affiliate_id = ?)`, id, affiliateId, affiliateId);
   if (!item) return null;
+  const progress = item.stage === "received" && item.credit === "received"
+    ? "" : `${h(creditLabels[item.credit])} · ${h(portalStages[item.stage])} · `;
   const status = `<p><a href="/portal/referrals">${forOwner ? "All inquiries and referrals" : "My referrals"}</a></p>
-    <section class="panel"><h2>${h(item.business || "Website inquiry")}</h2>
-    <p>${h(creditLabels[item.credit])} · ${h(portalStages[item.stage])} · Received ${h(item.received_day)}</p>`;
+    <section class="panel inquiry"><h2>${h(item.business || "Website inquiry")}</h2>
+    <p class="muted">${progress}Received ${h(item.received_day)}</p>`;
   if (!forOwner) {
     return status + `<p class="message">${h(item.partner_note || "Updates Chris shares will appear here.")}</p></section>`
       + (affiliate?.status === "approved" ? `<p><a href="/portal/questions?referral=${h(id)}">Ask Chris about this referral</a></p>` : "");
@@ -368,7 +470,7 @@ export async function referralView(db: D1Database, actor: Actor, url: URL, id: s
     <p class="message">${h(item.message)}</p><p class="muted">${h(item.permission)}</p>
     <p class="muted">${h(portalChannels[item.channel])} · ${h(item.source_method)} · ${h(deliveryLabels[item.delivery])}</p>
     ${item.supplied_code ? `<p>Supplied code <code>${h(item.supplied_code)}</code>${item.attribution === "check-code" ? " · No active match" : ""}</p>` : ""}
-    ${item.original_json ? `<details><summary>Original submission values</summary><pre>${h(item.original_json)}</pre></details>` : ""}
+    ${originalSubmission(item)}
     </section>` + (candidates.length ? panel("Check for competing introductions",
       "<p>These entries share an email or business name. Confirm the actual customer in CF before accepting credit.</p>" +
       table(["Business", "Received", "Credit"], candidates.map(row => [detailLink("referrals", row.id, row.business || "Website inquiry"),
