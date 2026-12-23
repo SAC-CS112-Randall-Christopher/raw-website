@@ -219,9 +219,9 @@ test("backup tools and Level appear with their relevant services", async () => {
   assert.match(cloud, /<h1>Be ready to get your data back\.<\/h1>/);
   assert.match(cloud, /Veeam Backup &amp; Replication/);
   assert.match(cloud, /Veeam Data Cloud Vault/);
-  assert.match(cloud, /Backblaze B2 Cloud Storage/);
+  assert.doesNotMatch(cloud, /backblaze/i);
+  assert.match(cloud, /confirm the folders, storage and recovery checks/);
   assert.match(cloud, /href="\/contact\?service=cloud"/);
-  assert.ok(cloud.includes('href="https://www.backblaze.com/cloud-storage/integrations/veeam"'));
 
   const it = await render("/it-services");
   assert.match(it, /<h1>IT support that keeps your team working\.<\/h1>/);

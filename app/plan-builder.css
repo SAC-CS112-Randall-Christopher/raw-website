@@ -118,6 +118,17 @@
 }
 
 .household { max-width: 1040px; }
+.household .home-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-block: 28px; }
+.package-card .offer-actions { display: grid; gap: 12px; width: 100%; margin-top: auto; padding-top: 18px; align-items: center; }
+.offer-actions .text-link { margin: 0; text-align: center; }
+.package-card .offer-actions .button { text-align: center; justify-content: center; white-space: normal; }
+.included-guide { max-width: 920px; }
+.included-guide nav { display: flex; gap: 10px 22px; flex-wrap: wrap; margin-block: 22px; }
+.included-guide section[id], .package-card[id] { scroll-margin-top: 8rem; }
+.included-guide section[id]:focus-visible, .package-card[id]:focus-visible { outline: 3px solid var(--raw-blue-deep); outline-offset: 5px; }
+.included-guide .content-section { border-top: 1px solid var(--line); padding-top: 24px; margin-top: 28px; }
+.included-guide .content-section p { max-width: 72ch; }
+@media (max-width: 740px) { .household .home-comparison { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
 .household header p { max-width: 66ch; }
 .household .package-card {
   background: #fbfaf8;

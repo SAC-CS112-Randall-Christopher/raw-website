@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 
-const publishedRouteCount = 59;
+const publishedRouteCount = 60;
 const productionTitle = /<title>Small Business IT, AI &amp; Cybersecurity \| RAW<\/title>/i;
 const developmentPreviewMeta = /<meta(?=[^>]*\bname=["']codex-preview["'])[^>]*>/i;
 const productionCanonical = /<link(?=[^>]*\brel=["']canonical["'])(?=[^>]*\bhref=["']https:\/\/randallautomationworks\.com\/?["'])[^>]*>/i;
@@ -577,7 +577,7 @@ test("preserves unique indexable metadata for every sitemap route", async () => 
     assert.doesNotMatch(metaContent(html, "robots") ?? "", /noindex/, path);
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1, path);
   }
-  for (const [path, date] of [["pricing", "2026-12-18"], ["personal-family", "2026-12-18"], ["build-your-plan", "2026-12-14"], ["workflow-automation-examples", "2026-12-06"], ["insights", "2026-12-20"], ["insights/external-file-sharing-checklist", "2026-12-20"], ["insights/microsoft-365-employee-offboarding-checklist", "2026-12-20"], ["insights/business-email-domain-handoff-checklist", "2026-12-13"], ["small-businesses", "2026-12-11"], ["insights/quote-to-job-handoff-checklist", "2026-11-29"], ["gis-and-field-operations", "2026-12-07"], ["insights/offline-field-inspection-sync-checklist", "2026-11-22"], ["services", "2026-12-07"], ["cybersecurity", "2026-12-11"], ["it-services", "2026-12-15"], ["ai-services", "2026-12-07"], ["cloud-backups", "2026-12-15"], ["business-software", "2026-12-07"], ["insights/ai-assistant-pilot-acceptance-tests", "2026-11-15"], ["insights/ai-assistant-action-approval", "2026-12-11"], ["insights/ai-integration-readiness-checklist", "2026-10-18"], ["local-ai-deployments", "2026-12-07"], ["insights/local-vs-hosted-ai-assistants", "2026-10-11"], ["insights/prepare-sops-for-ai-assistant", "2026-10-04"], ["privacy", "2026-12-11"], ["demos", "2026-12-10"], ["terms", "2026-09-30"]]) {
+  for (const [path, date] of [["pricing", "2026-12-20"], ["personal-family", "2026-12-20"], ["whats-included", "2026-12-20"], ["build-your-plan", "2026-12-20"], ["workflow-automation-examples", "2026-12-06"], ["insights", "2026-12-20"], ["insights/external-file-sharing-checklist", "2026-12-20"], ["insights/microsoft-365-employee-offboarding-checklist", "2026-12-20"], ["insights/business-email-domain-handoff-checklist", "2026-12-13"], ["small-businesses", "2026-12-11"], ["insights/quote-to-job-handoff-checklist", "2026-11-29"], ["gis-and-field-operations", "2026-12-07"], ["insights/offline-field-inspection-sync-checklist", "2026-11-22"], ["services", "2026-12-07"], ["cybersecurity", "2026-12-11"], ["it-services", "2026-12-15"], ["ai-services", "2026-12-07"], ["cloud-backups", "2026-12-15"], ["business-software", "2026-12-07"], ["insights/ai-assistant-pilot-acceptance-tests", "2026-11-15"], ["insights/ai-assistant-action-approval", "2026-12-11"], ["insights/ai-integration-readiness-checklist", "2026-10-18"], ["local-ai-deployments", "2026-12-07"], ["insights/local-vs-hosted-ai-assistants", "2026-10-11"], ["insights/prepare-sops-for-ai-assistant", "2026-10-04"], ["privacy", "2026-12-11"], ["demos", "2026-12-10"], ["terms", "2026-09-30"]]) {
     assert.match(sitemap, new RegExp(`<loc>https://randallautomationworks\\.com/${path}</loc>\\s*<lastmod>${date}</lastmod>`), path);
   }
 });

@@ -1,6 +1,6 @@
 import { publicServices, serviceTowns } from "./discovery";
 import { billingTerm, monthlyBilling, type BillingTermId } from "./launch-offer";
-import { validQuantity } from "./quote-pricing";
+import { enrollmentField, validQuantity } from "./quote-pricing";
 import { quoteOptionById } from "./service-catalog";
 
 export const contactServiceOptions = [
@@ -41,6 +41,8 @@ export type InquirySelection = {
   engagement: string;
   offer: string;
   quantity: string;
+  newComputers?: string;
+  newServers?: string;
   custom: boolean;
   location: string;
   delivery: string;
@@ -71,12 +73,15 @@ export function inquirySelection(query: URLSearchParams): InquirySelection {
   const delivery = deliveryOption(query.get("delivery"))?.value ?? "discuss";
   const term = billingTerm(query.get("term"))?.id ?? monthlyBilling.id;
   if (requestedOffer && !offer) return { service: "", engagement: "", offer: "", quantity: "", custom: false, location, delivery, term };
+  const field = enrollmentField(offer?.id);
+  const count = field && query.get(field);
   const custom = query.get("custom") === "yes" && (Boolean(offer) || query.get("engagement") === "ongoing");
   return {
     service: offer?.service ?? serviceChoice(query.get("service"))?.value ?? "",
     engagement: offer ? "ongoing" : engagementChoice(query.get("engagement"))?.value ?? "",
     offer: offer?.id ?? "",
     quantity: offer && validQuantity(quantity, offer, custom) ? quantity : "",
+    ...(field && count && offer && validQuantity(quantity, offer, custom) && /^(0|[1-9]\d{0,2})$/.test(count) && Number(count) <= Number(quantity) && { [field]: count }),
     custom, location, delivery, term,
   };
 }

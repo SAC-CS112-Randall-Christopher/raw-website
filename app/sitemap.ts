@@ -14,7 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "utilities-and-special-districts": "2026-12-07",
     "hosted-ai-deployments": "2026-12-07",
     "responsible-ai-and-security": "2026-12-07",
-    pricing: "2026-12-18",
+    pricing: "2026-12-20",
     services: "2026-12-07",
     cybersecurity: "2026-12-11",
     "it-services": "2026-12-15",
@@ -34,7 +34,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     terms: "2026-09-30",
   };
   return [
-    { url: base + "/personal-family", changeFrequency: "monthly", priority: .9, lastModified: "2026-12-18" },
+    { url: base + "/personal-family", changeFrequency: "monthly", priority: .9, lastModified: "2026-12-20" },
+    { url: base + "/whats-included", changeFrequency: "monthly", priority: .8, lastModified: "2026-12-20" },
     { url: base, changeFrequency: "monthly", priority: 1, lastModified: "2026-12-14" },
     ...indexablePages.map((page) => ({
       url: `${base}/${page.slug}`,
@@ -42,7 +43,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ...(modifiedDates[page.slug] ? { lastModified: modifiedDates[page.slug] } : {}),
       priority: ["services", "it-services", "ai-services", "cloud-backups", "business-software", "cybersecurity", "utilities-and-special-districts", "small-businesses", "gis-and-field-operations", "responsible-ai-and-security", "local-ai-deployments", "hosted-ai-deployments", "workflow-automation-examples", "about"].includes(page.slug) ? .8 : .6,
     })),
-    ...["/service-area", "/build-your-plan", ...offers.map(packageHref)].map(path => ({ url: base + path, changeFrequency: "monthly" as const, priority: .8, lastModified: path === "/service-area" ? "2026-12-07" : "2026-12-14" })),
+    ...["/service-area", "/build-your-plan", ...offers.map(packageHref)].map(path => ({ url: base + path, changeFrequency: "monthly" as const, priority: .8, lastModified: path === "/service-area" ? "2026-12-07" : "2026-12-20" })),
     ...privacyLinks.slice(1).map(({ href }) => ({ url: base + href, changeFrequency: "monthly" as const, priority: .6, lastModified: "2026-12-09" })),
     { url: `${base}/partners`, changeFrequency: "monthly", priority: .6, lastModified: "2026-12-15" },
     { url: `${base}/microsoft-365-google-workspace`, changeFrequency: "monthly", priority: .8, lastModified: "2026-12-15" },

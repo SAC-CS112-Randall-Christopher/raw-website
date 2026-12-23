@@ -1,10 +1,10 @@
 import { type ReactNode } from "react";
 import { billingTerm, formatCents, separateChargeNote, type BillingTermId } from "../lib/launch-offer";
 import { planQuote, type PlanConfig } from "../lib/plan-builder";
-import { backupGB, extraBackup, onboardingLabel, retainedStorage } from "../lib/service-catalog";
+import { backupGB, extraBackup, retainedStorage } from "../lib/service-catalog";
 
 export function PlanSummary({ config, term, children }: { config: PlanConfig; term: BillingTermId; children: ReactNode }) {
-  const { plan, platform, quote, requested, scope, serverOnboarding, planBackupGB } = planQuote(config, term);
+  const { plan, platform, quote, requested, scope, planBackupGB } = planQuote(config, term);
   const amount = quote.amount!;
   const billing = billingTerm(term)!;
   const prefix = quote.from ? "From " : "";
@@ -41,8 +41,10 @@ export function PlanSummary({ config, term, children }: { config: PlanConfig; te
       <strong>Quote required</strong>
       <ul>{scope.map(reason => <li key={reason}>{reason}</li>)}</ul>
     </div>}
-    <p><strong>{serverOnboarding ? "Core plan setup" : "One-time setup"}</strong> · {onboardingLabel(plan)}</p>
-    {serverOnboarding && <p><strong>Server protection</strong> · {serverOnboarding}</p>}
+    {quote.setup && <div aria-live="polite">
+      <p><strong>One-time setup</strong> · {quote.setup.label}</p>
+      {!partial && quote.setup.totalCents !== undefined && <p><strong>Service plus setup to start</strong> · {prefix}{formatCents(amount.serviceTotalCents + quote.setup.totalCents)}</p>}
+    </div>}
     <details><summary>What’s separate?</summary><p>{separateChargeNote} Subscriptions and licenses are additional.</p></details>
     {children}
   </section>;
