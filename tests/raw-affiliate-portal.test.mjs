@@ -14,7 +14,7 @@ const accessAudience = "raw-ga4-portal-fixture";
 const accessIssuer = "https://raw-portal-fixture.cloudflareaccess.com";
 const sqlFile = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const schemas = [
-  ["../db/raw-portal/0001_portal.sql", "../db/raw-portal/0002_affiliate_mail.sql"].map(sqlFile).join("\n"),
+  ["../db/raw-portal/0001_portal.sql", "../db/raw-portal/0002_affiliate_mail.sql", "../db/raw-portal/0003_affiliate_tax.sql"].map(sqlFile).join("\n"),
   sqlFile("../db/marketing-metrics.sql"),
 ];
 const context = { waitUntil() {}, passThroughOnException() {} };
@@ -664,4 +664,212 @@ test("ordinary partner and owner actions isolate referrals and return accurate c
     if (source === expected) assert.equal(row.source_method, "website source (unverified)");
   }
   assert.match(await (await f.visit("/portal/analytics", owner)).text(), /Partner website link/);
+});
+
+test("active partners submit private W-9s and only the owner can review and download them", async t => {
+  const f = await environment(t);
+  const owner = (await f.signup("owner-google-subject", ownerEmail)).cookie;
+  const partner = (await f.signup("tax-partner", "tax-partner@example.invalid")).cookie;
+  const other = (await f.signup("other-tax-partner", "tax-other@example.invalid")).cookie;
+  const unaffiliated = (await f.signup("tax-applicant", "tax-applicant@example.invalid")).cookie;
+  const id = randomUUID(), otherId = randomUUID();
+  await f.success(await f.action("apply", partner, { name: "Tax fixture partner", terms: "1.0" }, id));
+  await f.success(await f.action("apply", other, { name: "Other tax fixture", terms: "1.0" }, otherId));
+
+  const detail = await f.visit("/portal/affiliates/" + id, owner);
+  const displayed = await detail.text();
+  assert.match(displayed, /Approve application/);
+  assert.match(displayed, /name="written" value="yes" required/);
+  assert.match(displayed, /queues an approval email/);
+  assert.doesNotMatch(displayed, /Tax setup and W-9/);
+  const approval = { id, version: "1", status: "approved", note: "Fixture written confirmation <sample>" };
+  const missingConfirmation = await f.action("participation", owner, approval);
+  assert.equal(missingConfirmation.status, 400);
+  const retained = await missingConfirmation.text();
+  assert.match(retained, /Confirm the enrollment and payout arrangements in writing/);
+  assert.match(retained, /Fixture written confirmation &lt;sample&gt;/);
+  assert.match(retained, /Approve application/);
+  assert.equal(f.portal.raw.prepare("SELECT status, code FROM portal_affiliates WHERE id = ?").get(id).status, "pending");
+  assert.equal(f.portal.raw.prepare("SELECT COUNT(*) AS n FROM portal_mail WHERE kind='approval'").get().n, 0);
+
+  const files = new Map();
+  let interrupted = false;
+  let storageUnavailable = false;
+  const bucket = {
+    async put(key, bytes, options) {
+      assert.equal(options.onlyIf.get("If-None-Match"), "*");
+      const reservedId = key.split("/").at(-1).slice(0, -4);
+      assert.ok(f.portal.raw.prepare("SELECT id FROM portal_tax_submissions WHERE id = ?").get(reservedId));
+      if (storageUnavailable) throw new Error("Fixture R2 write did not start");
+      if (files.has(key)) return null;
+      const object = { bytes, size: bytes.byteLength, customMetadata: options.customMetadata };
+      files.set(key, object);
+      if (interrupted) { interrupted = false; throw new Error("Fixture lost the R2 write response"); }
+      return object;
+    },
+    async head(key) { return files.get(key) ?? null; },
+    async get(key) {
+      const item = files.get(key);
+      return item ? { ...item, body: new Response(item.bytes).body } : null;
+    },
+  };
+  f.env.RAW_PORTAL_TAX_FILES = bucket;
+  assert.equal((await f.visit("/portal/tax", partner)).status, 404);
+  f.env.RAW_PORTAL_TAX_ENABLED = "true";
+  assert.equal((await f.visit("/portal/tax", partner)).status, 404);
+  assert.equal((await f.visit("/portal/tax", unaffiliated)).status, 404);
+  assert.equal((await f.visit("/portal/tax")).status, 401);
+  const healthy = { ...approval, written: "yes" };
+  await f.success(await f.action("participation", owner, healthy));
+  await f.success(await f.action("participation", owner, { ...healthy, id: otherId }));
+  const confirmed = f.portal.raw.prepare("SELECT status, code FROM portal_affiliates WHERE id = ?").get(id);
+  assert.equal(confirmed.status, "approved");
+  assert.match(confirmed.code, /^RAW-[A-Z0-9]+$/);
+  const partnerPage = await f.visit("/portal/tax", partner);
+  assert.equal(partnerPage.status, 200);
+  assert.match(partnerPage.headers.get("Cache-Control"), /private, no-store/);
+  const taxForm = await partnerPage.text();
+  assert.match(taxForm, /multipart\/form-data/);
+  assert.match(taxForm, /name="classification" required/);
+  assert.match(taxForm, /Form W-9 is for U.S. persons/);
+  assert.match(await (await f.visit("/portal/affiliates/" + id, owner)).text(), /Tax setup and W-9/);
+  assert.equal((await f.visit("/portal/tax/" + id, partner)).status, 404);
+  assert.equal((await f.visit("/portal/tax/" + id, other)).status, 404);
+  assert.equal((await f.visit("/portal/tax", partner, {}, { ...f.env, RAW_PORTAL_TAX_FILES: undefined })).status, 404);
+  assert.equal((await f.signup("tax-partner", "tax-partner@example.invalid", {}, undefined, "/portal/tax")).response.headers.get("Location"), "/portal/tax");
+
+  const pdf = "%PDF-1.7\nSynthetic document, no tax number\n%%EOF\n";
+  const newUpload = randomUUID();
+  function upload(cookie, values = {}, file = new File([pdf], "fixture.pdf", { type: "application/pdf" }), originHeader = origin) {
+    const form = new FormData();
+    for (const [key, value] of Object.entries({
+      request_id: newUpload, prior: "", legal_name: "Tax owner <fixture>", business_name: "Fixture DBA",
+      classification: "individual", address: "000 Test Road", city: "Pretend City", region: "CO",
+      postal_code: "00000", country: "United States", ...values,
+    })) form.set(key, value);
+    form.set("w9", file);
+    return f.visit("/portal/action/tax-upload", cookie, { method: "POST", headers: { Origin: originHeader }, body: form });
+  }
+  assert.equal((await upload(owner)).status, 404);
+  assert.equal((await upload(unaffiliated)).status, 404);
+  assert.equal((await upload(partner, {}, undefined, "https://different.example.invalid")).status, 403);
+  assert.equal((await upload(partner, { classification: "unrecognized" })).status, 400);
+  assert.equal((await upload(partner, {}, new File(["not a PDF"], "fixture.pdf", { type: "application/pdf" }))).status, 400);
+  const oversized = new File([new Uint8Array(5 * 1024 * 1024 + 32 * 1024)], "large.pdf", { type: "application/pdf" });
+  assert.equal((await upload(partner, {}, oversized)).status, 413);
+  assert.equal(files.size, 0);
+
+  interrupted = true;
+  const interruptedUpload = await upload(partner);
+  assert.equal(interruptedUpload.status, 503);
+  assert.doesNotMatch(await interruptedUpload.text(), /Fixture DBA|Test Road|tax number/);
+  assert.equal(f.portal.raw.prepare("SELECT COUNT(*) AS n FROM portal_tax_submissions WHERE submitted_at IS NULL").get().n, 1);
+  assert.equal((await f.visit("/portal/tax/" + id + "/" + newUpload + "/w9", owner)).status, 404);
+  assert.match(await (await f.visit("/portal/tax", partner)).text(), /Finish your last upload/);
+  assert.doesNotMatch(await (await f.visit("/portal/tax", other)).text(), /Finish your last upload/);
+  assert.equal((await f.action("tax-resume", other, { upload: newUpload })).status, 404);
+  await f.success(await f.action("tax-resume", partner, { upload: newUpload }));
+  await f.success(await upload(partner, { request_id: randomUUID() }));
+  await f.success(await upload(partner));
+  assert.equal((await upload(partner, { business_name: "Changed replay" })).status, 409);
+  assert.equal(files.size, 1);
+  assert.equal(f.portal.raw.prepare("SELECT COUNT(*) AS n FROM portal_tax_submissions").get().n, 1);
+
+  const ownerPage = "/portal/tax/" + id;
+  const ownerHtml = await (await f.visit(ownerPage, owner)).text();
+  assert.match(ownerHtml, /Tax owner &lt;fixture&gt;/);
+  assert.match(ownerHtml, /Download current signed W-9/);
+  assert.doesNotMatch(ownerHtml, /Synthetic document/);
+  const otherHtml = await (await f.visit("/portal/tax", other)).text();
+  assert.doesNotMatch(otherHtml, /Fixture DBA|Test Road/);
+  const commissions = await (await f.visit("/portal/commissions", owner)).text();
+  assert.doesNotMatch(commissions, /Fixture DBA|Test Road/);
+
+  const download = ownerPage + "/" + newUpload + "/w9";
+  for (const cookie of ["", partner, other, unaffiliated]) {
+    assert.equal((await f.visit(download, cookie)).status, 404);
+    assert.equal((await f.visit(download, cookie, { method: "HEAD" })).status, 404);
+  }
+  assert.equal((await f.visit("/portal/tax/" + otherId + "/" + newUpload + "/w9", owner)).status, 404);
+  const signed = await f.visit(download, owner);
+  assert.equal(signed.status, 200);
+  assert.equal(signed.headers.get("Content-Type"), "application/pdf");
+  assert.match(signed.headers.get("Content-Disposition"), /^attachment;/);
+  assert.match(signed.headers.get("Cache-Control"), /private, no-store/);
+  assert.equal(signed.headers.get("X-Content-Type-Options"), "nosniff");
+  assert.equal(await signed.text(), pdf);
+  const head = await f.visit(download, owner, { method: "HEAD" });
+  assert.equal(head.headers.get("Content-Length"), String(Buffer.byteLength(pdf)));
+  assert.equal(await head.text(), "");
+
+  const review = { id, upload: newUpload, version: "1", review: "needs-update" };
+  assert.equal((await f.action("tax-review", partner, review)).status, 404);
+  await f.success(await f.action("tax-review", owner, review));
+  const updatedTaxForm = await (await f.visit("/portal/tax", partner)).text();
+  assert.match(updatedTaxForm, /Chris requested an updated W-9/);
+  assert.match(updatedTaxForm, /value="individual" selected>Individual \/ sole proprietor/);
+  assert.doesNotMatch(updatedTaxForm, /value="" selected>Choose a classification/);
+  assert.doesNotMatch(await (await f.visit("/portal/tax", other)).text(), /Chris requested an updated W-9/);
+  assert.equal((await f.action("tax-review", owner, { ...review, review: "reviewed" })).status, 409);
+
+  const sameRevision = { prior: newUpload };
+  const candidateIds = [randomUUID(), randomUUID()];
+  const concurrent = await Promise.all(candidateIds.map((request_id, index) => upload(partner, { ...sameRevision, request_id, unit: String(index + 1) })));
+  assert.deepEqual(concurrent.map(result => result.status).sort(), [303, 409]);
+  const [latest] = f.portal.raw.prepare("SELECT id, version FROM portal_tax_submissions WHERE affiliate_id = ? AND submitted_at IS NOT NULL ORDER BY version DESC").all(id);
+  const abandoned = candidateIds.find(candidate => candidate !== latest.id);
+  assert.equal((await f.visit(ownerPage + "/" + abandoned + "/w9", owner)).status, 404);
+  assert.doesNotMatch(await (await f.visit("/portal/tax", partner)).text(), /Finish your last upload/);
+  for (const key of files.keys()) {
+    assert.ok(f.portal.raw.prepare("SELECT id FROM portal_tax_submissions WHERE id = ?").get(key.split("/").at(-1).slice(0, -4)));
+  }
+  assert.equal(latest.version, 2);
+  assert.equal((await f.action("tax-review", owner, { ...review, version: "2", review: "reviewed" })).status, 409);
+  const usefulReview = { id, upload: latest.id, version: "1", review: "reviewed" };
+  const reviewId = randomUUID();
+  await f.success(await f.action("tax-review", owner, usefulReview, reviewId));
+  await f.success(await f.action("tax-review", owner, usefulReview, reviewId));
+  assert.match(await (await f.visit("/portal/tax", partner)).text(), /<strong>Reviewed<\/strong>/);
+  assert.equal((await f.visit(download, owner)).status, 200);
+
+  f.env.RAW_PORTAL_TAX_ENABLED = "pilot";
+  f.env.RAW_PORTAL_TAX_PILOT_ID = "invalid";
+  assert.equal((await f.visit("/portal/tax", partner)).status, 404);
+  assert.equal((await f.visit(download, owner)).status, 404);
+  f.env.RAW_PORTAL_TAX_PILOT_ID = id;
+  assert.equal((await f.visit("/portal/tax", partner)).status, 200);
+  assert.match(await (await f.visit("/portal", partner)).text(), />Tax setup<\/a>/);
+  assert.equal((await f.visit("/portal/tax", other)).status, 404);
+  assert.doesNotMatch(await (await f.visit("/portal", other)).text(), />Tax setup<\/a>/);
+  assert.equal((await f.visit("/portal/tax/" + otherId, owner)).status, 404);
+  assert.doesNotMatch(await (await f.visit("/portal/affiliates/" + otherId, owner)).text(), /Tax setup and W-9/);
+  assert.equal((await upload(other, { request_id: randomUUID() })).status, 404);
+  assert.equal((await f.action("tax-resume", other, { upload: newUpload })).status, 404);
+  assert.equal((await f.action("tax-review", owner, { ...review, id: otherId })).status, 404);
+  assert.equal((await f.visit(download, owner)).status, 200);
+  f.env.RAW_PORTAL_TAX_ENABLED = "true";
+
+  await f.success(await f.action("affiliate-access", owner, { id, version: "2", access: "revoke", note: "Fixture revoked" }));
+  assert.equal((await upload(partner, { request_id: randomUUID(), prior: latest.id })).status, 401);
+  assert.equal((await f.visit("/portal/tax", partner)).status, 401);
+  assert.equal((await f.visit(download, owner)).status, 200);
+  const needsReselection = randomUUID();
+  storageUnavailable = true;
+  assert.equal((await upload(other, { request_id: needsReselection })).status, 503);
+  const missingPdf = await f.action("tax-resume", other, { upload: needsReselection });
+  assert.equal(missingPdf.status, 409);
+  assert.match(await missingPdf.text(), /choose the file again/);
+  storageUnavailable = false;
+  await f.success(await upload(other, { request_id: randomUUID() }));
+  const recoveredId = f.portal.raw.prepare("SELECT id FROM portal_tax_submissions WHERE affiliate_id = ? AND submitted_at IS NOT NULL").get(otherId).id;
+  assert.equal(recoveredId, needsReselection);
+  const otherDocument = "/portal/tax/" + otherId + "/" + recoveredId + "/w9";
+  assert.equal((await f.visit(otherDocument, owner)).status, 200);
+  f.env.RAW_PORTAL_TAX_ENABLED = "pilot";
+  assert.equal((await f.visit(otherDocument, owner)).status, 404);
+  assert.equal((await f.visit(otherDocument, owner, { method: "HEAD" })).status, 404);
+  assert.equal((await f.visit(download, owner)).status, 200);
+  assert.equal((await f.visit("/portal/tax", other)).status, 404);
+  assert.equal(f.portal.raw.prepare("SELECT COUNT(*) AS n FROM portal_payouts").get().n, 0);
+  assert.equal(f.portal.raw.prepare("SELECT COUNT(*) AS n FROM portal_mail WHERE kind='approval'").get().n, 2);
 });

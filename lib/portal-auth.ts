@@ -42,8 +42,8 @@ export const idPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0
 
 function safeReturn(raw: string | null) {
   if (!raw) return portalRoot;
-  if (/^\/portal(?:\/(?:overview|analytics|affiliates|referrals|commissions|questions|measurement|resources|faq))?$/.test(raw)) return raw;
-  const detail = /^\/portal\/(?:affiliates|questions|referrals)\/([^/]+)$/.exec(raw);
+  if (/^\/portal(?:\/(?:overview|analytics|affiliates|referrals|commissions|questions|measurement|resources|faq|tax))?$/.test(raw)) return raw;
+  const detail = /^\/portal\/(?:affiliates|questions|referrals|tax)\/([^/]+)$/.exec(raw);
   return detail && idPattern.test(detail[1]) ? raw : portalRoot;
 }
 
@@ -71,7 +71,7 @@ function cookie(name: string, value: string, age: number) {
   return `${name}=${value}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax`;
 }
 
-export function privateResponse(body: string | null, status = 200, extra?: HeadersInit) {
+export function privateResponse(body: BodyInit | null, status = 200, extra?: HeadersInit) {
   const headers = new Headers({
     "Cache-Control": "private, no-store, no-transform",
     "Content-Type": "text/html; charset=utf-8",

@@ -18,9 +18,9 @@ const deliveryLabels = { portal: "Saved in portal", sending: "Email delivery unc
 const ownerNav = { overview: "Overview", analytics: "Analytics", affiliates: "Affiliates", referrals: "Referrals", commissions: "Commissions", questions: "Questions", measurement: "Campaign results", resources: "Resources", faq: "Partner FAQ" };
 const partnerNav = { overview: "Overview", referrals: "My referrals", commissions: "Earnings", questions: "Ask Chris", resources: "Resources" };
 
-export function layout(title: string, body: string, actor: Actor | null, tab = "overview", note = "") {
+export function layout(title: string, body: string, actor: Actor | null, tab = "overview", note = "", taxEnabled = false) {
   const tabs = actor?.role === "owner" ? ownerNav : actor?.role === "affiliate" && actor.affiliate.status !== "pending" ? partnerNav : { overview: "Overview", resources: "Resources" };
-  const visibleTabs = actor?.role === "affiliate" && actor.affiliate.status === "approved" ? { ...tabs, faq: "Partner FAQ" } : tabs;
+  const visibleTabs = actor?.role === "affiliate" && actor.affiliate.status === "approved" ? { ...tabs, ...(taxEnabled ? { tax: "Tax setup" } : {}), faq: "Partner FAQ" } : tabs;
   const nav = actor ? `<aside><p class="workspace-name">${actor.role === "owner" ? "Owner workspace" : "Referral partner portal"}</p><nav aria-label="Portal">
     ${Object.entries(visibleTabs).map(([id, label]) => `<a href="/portal/${id}"${id === tab ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav></aside>` : "";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -34,34 +34,34 @@ export function layout(title: string, body: string, actor: Actor | null, tab = "
     <footer class="shell portal-privacy"><nav aria-label="Privacy">${privacyLinks.map(({ href, label }) => `<a href="${href}">${label}</a>`).join(" ")}</nav></footer></body></html>`;
 }
 
-function input(name: string, label: string, options: { value?: string | null; max?: number; type?: string; required?: boolean; placeholder?: string } = {}) {
-  const { value, max, type = "text", required, placeholder } = options;
-  return `<label>${h(label)}<input name="${name}" type="${type}"${value != null ? ` value="${h(value)}"` : ""}${max ? ` maxlength="${max}"` : ""}${required ? " required" : ""}${placeholder ? ` placeholder="${h(placeholder)}"` : ""}></label>`;
+export function input(name: string, label: string, options: { value?: string | null; max?: number; type?: string; required?: boolean; placeholder?: string; autocomplete?: string; accept?: string } = {}) {
+  const { value, max, type = "text", required, placeholder, autocomplete, accept } = options;
+  return `<label>${h(label)}<input name="${name}" type="${type}"${value != null ? ` value="${h(value)}"` : ""}${max ? ` maxlength="${max}"` : ""}${required ? " required" : ""}${placeholder ? ` placeholder="${h(placeholder)}"` : ""}${autocomplete ? ` autocomplete="${h(autocomplete)}"` : ""}${accept ? ` accept="${h(accept)}"` : ""}></label>`;
 }
 const textArea = (name: string, label: string, max: number, value = "", required = false) =>
   `<label>${h(label)}<textarea name="${name}" maxlength="${max}" rows="3"${required ? " required" : ""}>${h(value)}</textarea></label>`;
 const option = (key: string, label: string, current = "") =>
   `<option value="${h(key)}"${key === current ? " selected" : ""}>${h(label)}</option>`;
-const select = (name: string, label: string, options: Readonly<Record<string, string>>, current = "", empty = "") =>
-  `<label>${h(label)}<select name="${name}"${empty ? "" : " required"}>${empty ? option("", empty) : ""}${Object.entries(options).map(([key, caption]) => option(key, caption, current)).join("")}</select></label>`;
+export const select = (name: string, label: string, options: Readonly<Record<string, string>>, current = "", empty = "", required = !empty) =>
+  `<label>${h(label)}<select name="${name}"${required ? " required" : ""}>${empty ? option("", empty, current) : ""}${Object.entries(options).map(([key, caption]) => option(key, caption, current)).join("")}</select></label>`;
 const checkbox = (name: string, value: string, label: string, checked = false, required = false) =>
   `<label class="check"><input type="checkbox" name="${h(name)}" value="${h(value)}"${checked ? " checked" : ""}${required ? " required" : ""}><span>${label}</span></label>`;
-const hidden = (name: string, value: string | number) => `<input type="hidden" name="${name}" value="${h(value)}">`;
-const form = (action: string, fields: string, label: string, ids: { id?: string; version?: number } = {}) =>
-  `<form method="post" action="/portal/action/${action}" class="stack">
+export const hidden = (name: string, value: string | number) => `<input type="hidden" name="${name}" value="${h(value)}">`;
+export const form = (action: string, fields: string, label: string, ids: { id?: string; version?: number; multipart?: boolean } = {}) =>
+  `<form method="post" action="/portal/action/${action}"${ids.multipart ? ' enctype="multipart/form-data"' : ""} class="stack">
     ${hidden("request_id", crypto.randomUUID())}${ids.id ? hidden("id", ids.id) : ""}${ids.version ? hidden("version", ids.version) : ""}
     ${fields}<div><button type="submit">${h(label)}</button></div></form>`;
 const empty = (text: string) => `<p class="empty">${h(text)}</p>`;
-const panel = (title: string, content: string) => `<section class="panel"><h2>${h(title)}</h2>${content}</section>`;
+export const panel = (title: string, content: string) => `<section class="panel"><h2>${h(title)}</h2>${content}</section>`;
 const metric = (label: string, value: string | number, href?: string) =>
   `<div><dt>${h(label)}</dt><dd>${href ? `<a href="${h(href)}">${h(value)}</a>` : h(value)}</dd></div>`;
-function table(columns: string[], rows: string[][], noRecords: string) {
+export function table(columns: string[], rows: string[][], noRecords: string) {
   if (!rows.length) return empty(noRecords);
   return `<div class="scroll" tabindex="0" role="region" aria-label="${h(columns[0] + " table")}"><table><thead><tr>${columns
     .map(title => `<th scope="col">${h(title)}</th>`).join("")}</tr></thead><tbody>${rows.map(row =>
     `<tr><th scope="row">${row[0]}</th>${row.slice(1).map(value => `<td>${value}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
-function pager(url: URL, rows: number) {
+export function pager(url: URL, rows: number) {
   const current = offset(url) / (limit - 1) + 1;
   if (rows < limit && current === 1) return "";
   function pageLink(page: number, label: string) {
@@ -214,7 +214,9 @@ export async function overview(db: D1Database, actor: Actor, origin: string) {
     panel("Recent questions", threadTable(recent, false) + '<p><a href="/portal/questions">Open Ask Chris</a></p>');
 }
 
-export async function affiliateView(db: D1Database, url: URL, id: string | null) {
+type ParticipationError = { approval: boolean; written: boolean; note: string; message: string };
+
+export async function affiliateView(db: D1Database, url: URL, id: string | null, taxEnabled = false, error?: ParticipationError) {
   if (!id) {
     const rank = url.searchParams.get("rank");
     const rows = await affiliates(db, queryText(url), offset(url), { rank: rank === "accepted" || rank === "cash" ? rank : undefined });
@@ -231,17 +233,30 @@ export async function affiliateView(db: D1Database, url: URL, id: string | null)
     list<{ details: string; added_at: string }>(db, "SELECT details, added_at FROM portal_changes WHERE record_id = ? AND kind = 'participation' ORDER BY added_at DESC LIMIT 10", id),
   ]);
   if (!person) return null;
-  const alternatives = Object.fromEntries(Object.entries({ approved: "Approve / reactivate", suspended: "Suspend", ended: "End participation" }).filter(([status]) => status !== person.status));
+  const alternatives = Object.fromEntries(Object.entries({ suspended: "Suspend", ended: "End participation" }).filter(([status]) => status !== person.status));
+  const approval = error?.approval ? error : undefined;
+  const accessError = error && !error.approval ? error : undefined;
+  const approveLabel = person.status === "pending" ? "Approve application" : "Reactivate affiliate";
   return `<p><a href="/portal/affiliates">All affiliates</a></p><div class="panel"><h2>${h(person.name)}</h2>
     <p>${h(person.email)} · ${h(affiliateLabels[person.status])}</p>
     <p class="muted">Applied ${h(person.applied_at.slice(0,10))} · Terms version ${h(person.terms_version)}</p>
     ${person.note ? `<p class="message">${h(person.note)}</p>` : ""}
     ${person.code ? `<p>Referral code <code>${h(person.code)}</code></p>` : ""}
-    ${form("participation", select("status", "Participation decision", alternatives)
-      + checkbox("written", "yes", "For approval, confirm that the enrollment and payout arrangements were provided in writing.")
-      + textArea("note", "Owner decision note", 800, "", true), "Save decision", person)}
+    ${person.status !== "approved" ? `<section class="stack" aria-labelledby="approve-heading">
+      <h3 id="approve-heading">${approveLabel}</h3>
+      <p>Send the partner written confirmation of enrollment and payout arrangements first. Approval activates referrals and queues an approval email to their sign-in address.</p>
+      ${approval ? `<p class="notice" role="alert">${h(approval.message)}</p>` : ""}
+      ${form("participation", hidden("status", "approved")
+        + checkbox("written", "yes", "I provided the enrollment and payout arrangements in writing.", approval?.written, true)
+        + textArea("note", "Written confirmation reference or note", 800, approval?.note, true), approveLabel, person)}
+      </section>` : approval ? `<p class="notice" role="alert">${h(approval.message)}</p>` : ""}
+    <details${accessError ? " open" : ""}><summary>Manage participation</summary>
+      ${accessError ? `<p class="notice" role="alert">${h(accessError.message)}</p>` : ""}
+      ${form("participation", select("status", "Participation decision", alternatives)
+        + textArea("note", "Owner decision note", 800, accessError?.note, true), "Save decision", person)}
+    </details>
     <p><a href="/portal/referrals?affiliate=${h(person.id)}#offline">Record a phone or email introduction</a> ·
-      <a href="/portal/commissions?affiliate=${h(person.id)}">Commission details</a></p>
+      <a href="/portal/commissions?affiliate=${h(person.id)}">Commission details</a>${taxEnabled ? ` · <a href="/portal/tax/${h(person.id)}">Tax setup and W-9</a>` : ""}</p>
     <details><summary>${person.access_revoked ? "Restore Google sign-in" : "Revoke Google sign-in"}</summary>
       <p>This changes sign-in access. Participation history and earned commissions are retained.</p>
       ${form("affiliate-access", hidden("access", person.access_revoked ? "restore" : "revoke")
@@ -531,7 +546,7 @@ export async function commissionsView(db: D1Database, actor: Actor, url: URL) {
   ]);
   const grouped = new Map<string, typeof unpaid>();
   for (const row of unpaid) grouped.set(row.affiliate_id, [...(grouped.get(row.affiliate_id) ?? []), row]);
-  const pay = forOwner ? panel("Record completed payouts", "<p>Record a transfer after you have verified it completed. Choose the earnings it covered.</p>" +
+  const pay = forOwner ? panel("Record completed payouts", "<p>After the transfer completes, select the earnings it covered and enter the transaction ID and completion date from your payment provider.</p>" +
     (grouped.size ? [...grouped.entries()].map(([key, rows]) => `<details><summary>${h(rows[0].name)} · ${money(rows.reduce((n, row) => n + row.award_cents, 0))} shown</summary>
       ${form("payout", hidden("affiliate", key) + rows.map(row => checkbox("payment", row.id,
         h(row.business || "Customer") + " · " + h(row.cleared_day) + " · " + money(row.award_cents))).join("") +
