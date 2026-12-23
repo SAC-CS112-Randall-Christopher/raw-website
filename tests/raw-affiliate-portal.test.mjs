@@ -832,6 +832,23 @@ test("active partners submit private W-9s and only the owner can review and down
   assert.match(await (await f.visit("/portal/tax", partner)).text(), /<strong>Reviewed<\/strong>/);
   assert.equal((await f.visit(download, owner)).status, 200);
 
+  f.env.RAW_PORTAL_TAX_ENABLED = "pilot";
+  f.env.RAW_PORTAL_TAX_PILOT_ID = "invalid";
+  assert.equal((await f.visit("/portal/tax", partner)).status, 404);
+  assert.equal((await f.visit(download, owner)).status, 404);
+  f.env.RAW_PORTAL_TAX_PILOT_ID = id;
+  assert.equal((await f.visit("/portal/tax", partner)).status, 200);
+  assert.match(await (await f.visit("/portal", partner)).text(), />Tax setup<\/a>/);
+  assert.equal((await f.visit("/portal/tax", other)).status, 404);
+  assert.doesNotMatch(await (await f.visit("/portal", other)).text(), />Tax setup<\/a>/);
+  assert.equal((await f.visit("/portal/tax/" + otherId, owner)).status, 404);
+  assert.doesNotMatch(await (await f.visit("/portal/affiliates/" + otherId, owner)).text(), /Tax setup and W-9/);
+  assert.equal((await upload(other, { request_id: randomUUID() })).status, 404);
+  assert.equal((await f.action("tax-resume", other, { upload: newUpload })).status, 404);
+  assert.equal((await f.action("tax-review", owner, { ...review, id: otherId })).status, 404);
+  assert.equal((await f.visit(download, owner)).status, 200);
+  f.env.RAW_PORTAL_TAX_ENABLED = "true";
+
   await f.success(await f.action("affiliate-access", owner, { id, version: "2", access: "revoke", note: "Fixture revoked" }));
   assert.equal((await upload(partner, { request_id: randomUUID(), prior: latest.id })).status, 401);
   assert.equal((await f.visit("/portal/tax", partner)).status, 401);
@@ -846,6 +863,13 @@ test("active partners submit private W-9s and only the owner can review and down
   await f.success(await upload(other, { request_id: randomUUID() }));
   const recoveredId = f.portal.raw.prepare("SELECT id FROM portal_tax_submissions WHERE affiliate_id = ? AND submitted_at IS NOT NULL").get(otherId).id;
   assert.equal(recoveredId, needsReselection);
+  const otherDocument = "/portal/tax/" + otherId + "/" + recoveredId + "/w9";
+  assert.equal((await f.visit(otherDocument, owner)).status, 200);
+  f.env.RAW_PORTAL_TAX_ENABLED = "pilot";
+  assert.equal((await f.visit(otherDocument, owner)).status, 404);
+  assert.equal((await f.visit(otherDocument, owner, { method: "HEAD" })).status, 404);
+  assert.equal((await f.visit(download, owner)).status, 200);
+  assert.equal((await f.visit("/portal/tax", other)).status, 404);
   assert.equal(f.portal.raw.prepare("SELECT COUNT(*) AS n FROM portal_payouts").get().n, 0);
   assert.equal(f.portal.raw.prepare("SELECT COUNT(*) AS n FROM portal_mail WHERE kind='approval'").get().n, 2);
 });

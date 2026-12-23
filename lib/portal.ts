@@ -24,12 +24,30 @@ export type PortalEnv = OwnerAnalyticsEnv & {
   RAW_PORTAL_PUBLIC?: string;
   RAW_PORTAL_TEST_EMAIL?: string;
   RAW_PORTAL_TAX_ENABLED?: string;
+  RAW_PORTAL_TAX_PILOT_ID?: string;
   RAW_PORTAL_TAX_FILES?: PortalTaxFiles;
   GA4_PORTAL_WIF_PROVIDER?: string;
   GA4_PORTAL_WIF_PRIVATE_KEY?: string;
 };
 const production = "https://randallautomationworks.com";
 const cfOrigin = "https://app.connectedfrontiers.com";
+
+type TaxAccess = { files: PortalTaxFiles; pilotId?: string };
+
+function taxAccess(env: PortalEnv): TaxAccess | undefined {
+  const files = env.RAW_PORTAL_TAX_FILES;
+  if (!files) return;
+  if (env.RAW_PORTAL_TAX_ENABLED === "true") return { files };
+  const pilotId = env.RAW_PORTAL_TAX_PILOT_ID?.trim().toLowerCase();
+  if (env.RAW_PORTAL_TAX_ENABLED === "pilot" && pilotId && idPattern.test(pilotId)) return { files, pilotId };
+}
+
+function permitsTax(access: TaxAccess | undefined, actor: Actor, recordId?: string | null) {
+  if (!access) return false;
+  if (actor.role === "owner") return !access.pilotId || !recordId || recordId === access.pilotId;
+  const affiliateId = taxAffiliateId(actor);
+  return Boolean(affiliateId && (!access.pilotId || affiliateId === access.pilotId));
+}
 
 function httpsOrigin(raw?: string) {
   if (!raw) return null;
@@ -174,20 +192,23 @@ function denied(actor: Actor | null = null) {
   return privateResponse(layout("Page unavailable", "<p>Open Overview to see the options for your account.</p><p><a href=\"/portal\">Open the portal</a></p>", actor), 404);
 }
 
-async function post(request: Request, url: URL, db: D1Database, config: PortalConfig, taxFiles?: PortalTaxFiles) {
+async function post(request: Request, url: URL, db: D1Database, config: PortalConfig, tax?: TaxAccess) {
   if (!sameOriginPost(request, config.origin)) return privateResponse("Open the form directly in the RAW portal.", 403);
   if (url.pathname === "/portal/auth/google") return beginLogin(request, db, config);
   if (url.pathname === "/portal/auth/signout") return endSession(request, db);
   const action = /^\/portal\/action\/([a-z-]{1,30})$/.exec(url.pathname)?.[1];
-  if (!action || (!taxFiles && (action === "tax-upload" || action === "tax-review" || action === "tax-resume"))) return denied();
+  if (!action) return denied();
+  const taxAction = action.startsWith("tax-");
+  if (taxAction && !tax) return denied();
   const actor = await portalActor(request, db, config);
   if (!actor) return privateResponse(signInPage(true, baseFor(action), true), 401);
+  if (taxAction && !permitsTax(tax, actor)) return denied(actor);
   if (action === "tax-review" && actor.role !== "owner") return denied(actor);
   if (action === "tax-resume" && !taxAffiliateId(actor)) return denied(actor);
-  if (action === "tax-upload" && taxFiles) {
+  if (action === "tax-upload" && tax) {
     if (!taxAffiliateId(actor)) return denied(actor);
     try {
-      await submitTaxSetup(db, taxFiles, actor, request);
+      await submitTaxSetup(db, tax.files, actor, request);
       return receiptRedirect(taxSetupPath + "?notice=tax-uploaded");
     } catch (error) {
       const problem = error instanceof PortalProblem ? error : null;
@@ -202,9 +223,13 @@ async function post(request: Request, url: URL, db: D1Database, config: PortalCo
   const text = await readSubmissionText(request);
   if (text === null) return privateResponse("The form could not be read. Check the field lengths and try again.", 400);
   const fields = new URLSearchParams(text);
+  if (action === "tax-review") {
+    const affiliateId = fields.get("id")?.toLowerCase();
+    if (!affiliateId || !permitsTax(tax, actor, affiliateId)) return denied(actor);
+  }
   try {
-    if (action === "tax-resume" && taxFiles) {
-      await resumeTaxSetup(db, taxFiles, actor, fields);
+    if (action === "tax-resume" && tax) {
+      await resumeTaxSetup(db, tax.files, actor, fields);
       return receiptRedirect(taxSetupPath + "?notice=tax-uploaded");
     }
     return receiptRedirect(await mutate(db, actor, action, fields));
@@ -216,11 +241,12 @@ async function post(request: Request, url: URL, db: D1Database, config: PortalCo
     const problem = error instanceof PortalProblem ? error : null;
     if (action === "participation" && actor.role === "owner" && target && idPattern.test(target)
       && problem && (problem.status === 400 || problem.status === 409)) {
-      const body = await affiliateView(db, url, target.toLowerCase(), Boolean(taxFiles), {
+      const taxVisible = permitsTax(tax, actor, target.toLowerCase());
+      const body = await affiliateView(db, url, target.toLowerCase(), taxVisible, {
         approval: fields.get("status") === "approved", written: fields.get("written") === "yes",
         note: (fields.get("note") ?? "").slice(0, 800), message: problem.message,
       });
-      if (body) return privateResponse(layout("Affiliates", body, actor, "affiliates", "", Boolean(taxFiles)), problem.status);
+      if (body) return privateResponse(layout("Affiliates", body, actor, "affiliates", "", taxVisible), problem.status);
     }
     // Reuse the exact submitted values and request identity if the outcome is uncertain.
     const retry = !problem || problem.status === 503 ? `<form method="post" action="${h(url.pathname)}">
@@ -238,7 +264,7 @@ export async function handlePortal(request: Request, env: PortalEnv) {
   const db = env.RAW_AFFILIATE_PORTAL;
   const path = url.pathname.replace(/\/$/, "");
   const download = /^\/portal\/resources\/([a-z-]{3,42})$/.exec(path)?.[1];
-  const taxFiles = env.RAW_PORTAL_TAX_ENABLED === "true" ? env.RAW_PORTAL_TAX_FILES : undefined;
+  const tax = taxAccess(env);
   const taxDownload = /^\/portal\/tax\/([^/]+)\/([^/]+)\/w9$/.exec(path);
   const bits = /^\/portal(?:\/([a-z]+)(?:\/([a-fA-F0-9-]{36}))?)?$/.exec(path);
   const tab = bits?.[1] ?? "overview";
@@ -251,14 +277,14 @@ export async function handlePortal(request: Request, env: PortalEnv) {
   }
 
   try {
-    if (request.method === "POST") return await post(request, url, db, config, taxFiles);
+    if (request.method === "POST") return await post(request, url, db, config, tax);
     if (taxDownload) {
       const [, affiliateId, uploadId] = taxDownload;
-      if (!taxFiles || !idPattern.test(affiliateId) || !idPattern.test(uploadId)) return denied();
+      if (!tax || !idPattern.test(affiliateId) || !idPattern.test(uploadId)) return denied();
       const owner = await portalActor(request, db, config);
-      if (owner?.role !== "owner") return denied(owner);
+      if (owner?.role !== "owner" || !permitsTax(tax, owner, affiliateId.toLowerCase())) return denied(owner);
       try {
-        return await downloadTaxDocument(request, db, taxFiles, owner, affiliateId.toLowerCase(), uploadId.toLowerCase());
+        return await downloadTaxDocument(request, db, tax.files, owner, affiliateId.toLowerCase(), uploadId.toLowerCase());
       } catch (error) {
         if (error instanceof PortalProblem && error.status === 404) return denied(owner);
         return privateResponse(request.method === "HEAD" ? null : layout("W-9 unavailable",
@@ -273,11 +299,12 @@ export async function handlePortal(request: Request, env: PortalEnv) {
       return privateResponse(request.method === "HEAD" ? null : partnerResources[download as keyof typeof partnerResources].content, 200,
         { "Content-Type": "text/markdown; charset=utf-8", "Content-Disposition": 'attachment; filename="raw-' + download + '.md"' });
     }
-    if (!bits || !Object.hasOwn(title, tab) || (tab === "tax" && !taxFiles) ||
+    if (!bits || !Object.hasOwn(title, tab) || (tab === "tax" && !tax) ||
       (id && (!idPattern.test(id) || !["affiliates", "referrals", "questions", "tax"].includes(tab)))) return denied();
     const actor = await portalActor(request, db, config);
     if (!actor) return privateResponse(request.method === "HEAD" ? null : signInPage(true, path, url.searchParams.has("signin")), path === portalRoot ? 200 : 401);
-    if (!spaces(actor, tab)) return denied(actor);
+    const taxVisible = permitsTax(tax, actor, tab === "tax" || tab === "affiliates" ? id : undefined);
+    if (!spaces(actor, tab) || (tab === "tax" && !taxVisible)) return denied(actor);
 
     let body: string | null;
     let status = 200;
@@ -313,7 +340,7 @@ export async function handlePortal(request: Request, env: PortalEnv) {
         if (!raw && !cf && !ga4.live && !ga4.history && conversions === null) status = 503;
         break;
       }
-      case "affiliates": body = await affiliateView(db, url, id, Boolean(taxFiles)); break;
+      case "affiliates": body = await affiliateView(db, url, id, taxVisible); break;
       case "tax": {
         if (actor.role === "owner") {
           if (!id) return portalRedirect("/portal/affiliates");
@@ -337,7 +364,7 @@ export async function handlePortal(request: Request, env: PortalEnv) {
     const notice = url.searchParams.get("notice") ?? "";
     const showReceipt = Object.hasOwn(receipts, notice) && canShowReceipt(request, notice);
     const response = privateResponse(request.method === "HEAD" ? null : layout(viewTitle(tab, actor), body, actor, tab,
-      showReceipt ? receipts[notice] : "", Boolean(taxFiles)), status);
+      showReceipt ? receipts[notice] : "", taxVisible), status);
     if (showReceipt) clearReceipt(response);
     return response;
   } catch {
