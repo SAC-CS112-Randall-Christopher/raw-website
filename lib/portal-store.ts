@@ -163,7 +163,7 @@ async function repeat(db: D1Database, table: "portal_intake" | "portal_affiliate
   return !!prior;
 }
 
-async function change(db: D1Database, actorId: string, key: string, kind: string, target: string, details: SqlValue[], sql: string, values: SqlValue[]) {
+export async function change(db: D1Database, actorId: string, key: string, kind: string, target: string, details: SqlValue[], sql: string, values: SqlValue[]) {
   const detail = JSON.stringify(details);
   const hash = await digest(JSON.stringify([actorId, kind, target, detail]));
   const [changed] = await db.batch([

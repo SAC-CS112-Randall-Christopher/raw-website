@@ -26,6 +26,10 @@
     "database_id": "cac2c4dc-2783-4802-b163-8357d6672046",
     "migrations_dir": "db/raw-portal"
   }],
+  "r2_buckets": [{
+    "binding": "RAW_PORTAL_TAX_FILES",
+    "bucket_name": "raw-affiliate-tax-forms"
+  }],
   "observability": {
     "enabled": true,
     "logs": { "invocation_logs": false }
