@@ -315,3 +315,15 @@ test("external sharing checklist has canonical Article metadata and two incoming
   assert.match(html, /learn\.microsoft\.com\/sharepoint/);
   for (const page of ["/insights", "/insights/microsoft-365-employee-offboarding-checklist"]) assert.ok((await render(page)).includes(`href="${route}"`));
 });
+
+test("guest Wi-Fi checklist has Article metadata, evidence and useful incoming links", async () => {
+  const route = "/insights/business-guest-wifi-checklist";
+  const html = await render(route);
+  const article = schemas(html).find(node => node["@type"] === "Article");
+  assert.equal(article.datePublished, "2026-12-27");
+  assert.equal(article.mainEntityOfPage, `https://randallautomationworks.com${route}`);
+  assert.match(html, /Synthetic example/);
+  assert.match(html, /ftc\.gov\/business-guidance/);
+  assert.ok(html.includes('href="/it-services"'));
+  for (const page of ["/insights", "/insights/external-file-sharing-checklist"]) assert.ok((await render(page)).includes(`href="${route}"`));
+});

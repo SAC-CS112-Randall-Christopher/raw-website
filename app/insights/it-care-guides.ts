@@ -2,9 +2,19 @@ import { launchOffer } from "../../lib/launch-offer";
 import { backupScope, computerCoverage, corePlans, monthlyPrice, recoveryScope, supportScope } from "../../lib/service-catalog";
 
 export const itCareGuides = {
+  guestWifi: {
+    slug: "business-guest-wifi-checklist",
+    date: "2026-12-27",
+    category: "Networks and Wi-Fi",
+    title: "Small Business Guest Wi-Fi Checklist",
+    description: "Give visitors internet access without exposing business devices. Use a simple network inventory and test both allowed and blocked connections before accepting a Wi-Fi setup.",
+    sections: [],
+    next: { href: "/it-services", label: "Explore office Wi-Fi and network support" },
+  },
   externalSharing: {
     slug: "external-file-sharing-checklist",
     date: "2026-12-20",
+    dateModified: "2026-12-27",
     category: "Cloud files and access",
     title: "External File Sharing Checklist for Small Businesses",
     description: "Share files with an outside accountant or vendor without exposing the whole folder. Check guest access, verify what opens and plan how to remove it.",
