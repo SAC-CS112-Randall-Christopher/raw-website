@@ -19,7 +19,7 @@ export default function Page() {
     headline: guide.title,
     description: guide.description,
     datePublished: published,
-    dateModified: published,
+    dateModified: guide.dateModified,
     author: { "@id": siteUrl + "/#business" },
     publisher: { "@id": siteUrl + "/#business" },
   };
@@ -66,6 +66,7 @@ export default function Page() {
               <p>Once the recipient has finished, file the approved output where the business keeps its records. Then review the handoff links, direct grants and relevant group memberships. Remove only the sharing that is no longer needed, and confirm an internal owner can still open the finished work. Removing a link does not retract copies already downloaded; if the material should not leave the system, agree on an approved workflow before sharing.</p>
               <p>When comparing IT providers, ask them to demonstrate this from both sides with sample files: a guest who can do the job, a second account that cannot, and a closeout someone on your team owns. A written result is more useful than “we set permissions.”</p>
               <p><Link href="/insights/microsoft-365-employee-offboarding-checklist">Read the employee offboarding checklist</Link> if the assignment also involves transferring access or retaining a departing worker’s files.</p>
+              <p>Visitors working from your office may also need internet access. Use the <Link href="/insights/business-guest-wifi-checklist">guest Wi-Fi checklist</Link> to plan a separate connection without altering file permissions.</p>
               <p><Link href={guide.next.href}>{guide.next.label}</Link> or <Link href="/contact">ask about a specific sharing workflow</Link>.</p>
             </section>
           </div>
