@@ -85,8 +85,10 @@ test("shows trusted providers with their actual relationship, artwork and servic
     ["DigitalOcean", "Registered Channel Partner", "digitalocean.png", "/cloud-backups"],
     ["Google Cloud", "Member of the Google Cloud Partner Network", null, "/microsoft-365-google-workspace#google-workspace"],
     ["Microsoft", "Member of the Microsoft AI Cloud Partner Program", null, "/microsoft-365-google-workspace#microsoft-365"],
-    ["Pax8", "Cloud software distributor", null, "https://app.pax8.com/public/storefronts/randallautomationworkscom"],
+    ["Dell Technologies", "Member of the Dell Technologies Partner Program", null, "/it-services"],
+    ["Pax8", "Member of the Pax8 Voyager Alliance", null, "https://app.pax8.com/public/storefronts/randallautomationworkscom"],
     ["Veeam", "Member of the Veeam Value-Added Reseller program and the Veeam Cloud &amp; Service Provider program", "veeam.png", "/cloud-backups"],
+    ["Arrow Electronics", "Distributor for RAW’s Veeam licensing", null, "/cloud-backups"],
     ["Backblaze", "Backblaze B2 Cloud Storage MSP", "backblaze.png", "/cloud-backups"],
     ["Level.io", "Level Affiliate", "level.png", "/it-services"],
     ["Huntress", "Huntress MSP Partner", "huntress.png", "/cybersecurity"],
@@ -108,6 +110,8 @@ test("shows trusted providers with their actual relationship, artwork and servic
     }
   }
 
+  assert.match(main, /Veeam rental licenses through Arrow/);
+  assert.doesNotMatch(main, /Microsoft Solutions Partner|Microsoft CSP|Dell (?:Premier|Gold|Platinum|Titanium)|Cloudflare PowerUP/i);
   assert.match(main, /RAW sets up Huntress Managed EDR for supported business computers/);
   assert.doesNotMatch(main, /pilot in preparation|preparing a pilot of Huntress/);
   assert.match(main, /<a\b[^>]*\bhref="\/contact"[^>]*>Talk to Chris<\/a>/);
