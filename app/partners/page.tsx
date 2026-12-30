@@ -6,7 +6,7 @@ import { pax8Storefront } from "../../lib/storefront";
 import "./partners.css";
 
 const title = "Trusted Partners";
-const description = "Meet Randall Automation Works’ technology partners and providers for cloud hosting, backup, cybersecurity, and IT support.";
+const description = "Meet the technology partners and providers we work with for business computers, software licensing, cloud hosting, backup, and cybersecurity.";
 
 export const metadata: Metadata = {
   title,
@@ -46,14 +46,22 @@ const providers = [
   {
     name: "Microsoft",
     relationship: "Member of the Microsoft AI Cloud Partner Program",
-    description: "We help small teams choose Microsoft 365 plans, move business email to Exchange Online, and set up secure file sharing in OneDrive and SharePoint.",
+    description: "We help you compare Microsoft 365 plans, move email to Exchange Online, and set up OneDrive and SharePoint so staff can share files securely.",
     href: "/microsoft-365-google-workspace#microsoft-365",
     linkLabel: "Explore Microsoft 365 support",
     logo: null,
   },
   {
+    name: "Dell Technologies",
+    relationship: "Member of the Dell Technologies Partner Program",
+    description: "We help you choose laptops, desktops, and workstations that fit your team’s software and budget, then plan setup and file transfers.",
+    href: "/it-services",
+    linkLabel: "Explore computer setup and support",
+    logo: null,
+  },
+  {
     name: "Pax8",
-    relationship: "Cloud software distributor",
+    relationship: "Member of the Pax8 Voyager Alliance",
     description: "Browse Microsoft 365, Google Workspace, backup and security tools in RAW’s public catalog. Ask Chris for pricing and help choosing licenses.",
     href: pax8Storefront,
     linkLabel: "Browse RAW’s Pax8 storefront",
@@ -62,11 +70,19 @@ const providers = [
   {
     name: "Veeam",
     relationship: "Member of the Veeam Value-Added Reseller program and the Veeam Cloud & Service Provider program",
-    description: "We help you choose backup coverage for workstations and servers, plan retention, and test that you can restore what matters.",
+    description: "We help you compare Veeam licenses for managed backups, choose how long to keep copies, and test that you can restore files from workstations and servers.",
     href: "/cloud-backups",
     linkLabel: "Explore backup and recovery",
     // Unmodified RGB wordmark from the official Veeam logo kit.
     logo: { src: "/partners/veeam.png", width: 1737, height: 787, includesName: true },
+  },
+  {
+    name: "Arrow Electronics",
+    relationship: "Distributor for RAW’s Veeam licensing",
+    description: "We source Veeam rental licenses through Arrow. When you add a computer or server, we can review the backup coverage and licensing it needs.",
+    href: "/cloud-backups",
+    linkLabel: "Review backup options",
+    logo: null,
   },
   {
     name: "Backblaze",
@@ -112,7 +128,7 @@ export default function PartnersPage() {
       <section className="page-hero">
         <div className="shell page-hero-inner">
           <h1>Trusted partners</h1>
-          <p className="lead">Meet our technology partners and providers for cloud hosting, backup, cybersecurity, and day-to-day IT support.</p>
+          <p className="lead">{description}</p>
         </div>
       </section>
 
